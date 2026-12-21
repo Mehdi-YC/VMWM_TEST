@@ -19,7 +19,7 @@ import zlib
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 FRAMES_FILE = os.path.join(BASE, "fx", "frames.bin.z")
-FRAME_DELAY = 0.052
+FRAME_DELAY = 0.042
 
 
 def main():
