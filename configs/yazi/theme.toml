@@ -1,0 +1,53 @@
+# VMWM lab - yazi: square, flat and minimal (no rounded pills/capsules,
+# no icons, cyan accent matching the lab palette).
+
+[flavor]
+dark = ""
+light = ""
+
+[mgr]
+cwd = { fg = "#45aed1", bold = true }
+border_symbol = "│"
+border_style = { fg = "#334155" }
+find_keyword = { fg = "#45aed1", bold = true }
+find_position = { fg = "#04121b", bg = "#45aed1", bold = true }
+symlink_target = { fg = "#94a3b8" }
+
+# Square hover/current highlight bar instead of the rounded blue pill
+[indicator]
+parent = { fg = "#94a3b8" }
+current = { fg = "#04121b", bg = "#45aed1", bold = true }
+preview = {}
+padding = { open = "", close = "" }
+
+# Flat tabs without powerline separators
+[tabs]
+active = { fg = "#04121b", bg = "#45aed1", bold = true }
+inactive = { fg = "#94a3b8", bg = "reset" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+# Flat status segments (no pill separators)
+[mode]
+normal_main = { fg = "#04121b", bg = "#45aed1", bold = true }
+normal_alt = { fg = "#94a3b8", bg = "reset" }
+select_main = { fg = "#04121b", bg = "#a78bfa", bold = true }
+select_alt = { fg = "#a78bfa", bg = "reset" }
+unset_main = { fg = "#04121b", bg = "#f7768e", bold = true }
+unset_alt = { fg = "#f7768e", bg = "reset" }
+
+[status]
+overall = { fg = "#94a3b8", bg = "reset" }
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+progress_label = { bold = true }
+progress_normal = { fg = "#8fd18a", bg = "#16233b" }
+progress_error = { fg = "#f7768e", bg = "#16233b" }
+
+# No file/folder icons: plain names only
+[icon]
+globs = []
+dirs = []
+files = []
+exts = []
+conds = []
