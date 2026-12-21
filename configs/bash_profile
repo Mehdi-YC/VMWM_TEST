@@ -1,5 +1,8 @@
 # VMWM lab: start the selected Wayland compositor automatically on tty1.
-if [[ "$(tty 2>/dev/null || true)" == "/dev/tty1" ]] \
+# Only an interactive login shell may do this: Ly sources .bash_profile from
+# its non-interactive setup script, which must not start a stray compositor.
+if [[ $- == *i* ]] \
+   && [[ "$(tty 2>/dev/null || true)" == "/dev/tty1" ]] \
    && [[ -z "${WAYLAND_DISPLAY:-}" ]] \
    && [[ -z "${VMWM_NO_AUTOSTART:-}" ]] \
    && [[ -z "${VMWM_AUTOSTARTED:-}" ]]; then

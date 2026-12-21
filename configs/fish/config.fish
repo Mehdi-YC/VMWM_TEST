@@ -1,6 +1,8 @@
 # VMWM lab - fish config
-# On tty1 (login shell, no Wayland session yet) start the selected compositor.
-if status is-login
+# On tty1 (interactive login shell, no display manager / Wayland session yet)
+# start the selected compositor. Requiring interactive matters: Ly runs
+# 'fish --login -c' during setup, and that must NOT launch a compositor.
+if status is-login; and status is-interactive
     if test "$(tty 2>/dev/null)" = /dev/tty1; and not set -q WAYLAND_DISPLAY; and not set -q VMWM_AUTOSTARTED
         exec /usr/local/bin/vmwm-session
     end
