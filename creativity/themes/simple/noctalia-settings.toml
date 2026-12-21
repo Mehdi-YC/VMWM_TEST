@@ -18,7 +18,7 @@ transition_on_startup = false
 [lockscreen]
 enabled = true
 transition = [ "fade" ]
-transition_duration = 1200
+transition_duration = 700
 tint_color = "#f7f9fb"
 tint_intensity = 0.55
 blur_intensity = 0.6

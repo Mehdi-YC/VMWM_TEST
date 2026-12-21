@@ -56,7 +56,7 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 10, bezier = "smoot
 hl.animation({ leaf = "border",      enabled = true, speed = 10, bezier = "smooth" })
 hl.animation({ leaf = "fade",        enabled = true, speed = 10, bezier = "smooth" })
 hl.animation({ leaf = "layers",      enabled = true, speed = 10, bezier = "smooth" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 9, bezier = "smooth", style = "fade" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 10, bezier = "smooth", style = "fade" })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.gesture({ fingers = 3, direction = "vertical",   action = "workspace" })

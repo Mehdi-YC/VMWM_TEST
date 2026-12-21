@@ -1051,10 +1051,10 @@ error_symbol = "[❯](bold #e5526e)"
 # [lockscreen_widgets]). Output connector on the lab VM is "Virtual-1".
 EXTRA = {
     "hacker": dict(
-        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=7, popin="popin 75%",
-                  ws="slidevert", ws_speed=6),
+        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=9, popin="popin 75%",
+                  ws="slidevert", ws_speed=8),
         lock=dict(
-            transition='[ "crt" ]', duration=500, tint_color="#020604",
+            transition='[ "crt" ]', duration=400, tint_color="#020604",
             tint_intensity=0.50, blur_intensity=0.30,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1107,9 +1107,9 @@ shadow = false
     ),
     "bw": dict(
         anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=10, popin="",
-                  ws="fade", ws_speed=9),
+                  ws="fade", ws_speed=10),
         lock=dict(
-            transition='[ "fade" ]', duration=800, tint_color="#050505",
+            transition='[ "fade" ]', duration=600, tint_color="#050505",
             tint_intensity=0.45, blur_intensity=0.50,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1146,10 +1146,10 @@ shadow = false
 '''),
     ),
     "simple": dict(
-        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=2, popin="popin 95%",
-                  ws="slidevert", ws_speed=2),
+        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=8, popin="popin 95%",
+                  ws="slidevert", ws_speed=7),
         lock=dict(
-            transition='[ "fade" ]', duration=1200, tint_color="#f7f9fb",
+            transition='[ "fade" ]', duration=700, tint_color="#f7f9fb",
             tint_intensity=0.55, blur_intensity=0.60,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1189,10 +1189,10 @@ shadow = false
 '''),
     ),
     "old-era": dict(
-        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=4, popin="popin 90%",
-                  ws="slide", ws_speed=4),
+        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=8, popin="popin 90%",
+                  ws="slide", ws_speed=7),
         lock=dict(
-            transition='[ "pixel" ]', duration=900, tint_color="#17122b",
+            transition='[ "pixel" ]', duration=650, tint_color="#17122b",
             tint_intensity=0.55, blur_intensity=0.25,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1253,10 +1253,10 @@ shadow = true
 '''),
     ),
     "playful": dict(
-        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=3, popin="popin 85%",
-                  ws="slide", ws_speed=4),
+        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=8, popin="popin 85%",
+                  ws="slide", ws_speed=8),
         lock=dict(
-            transition='[ "honeycomb", "disc" ]', duration=1100, tint_color="#fff4ea",
+            transition='[ "honeycomb", "disc" ]', duration=750, tint_color="#fff4ea",
             tint_intensity=0.35, blur_intensity=0.50,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1317,12 +1317,11 @@ shadow = true
     ),
 }
 
-# Only hacker + bw wallpapers are generated here. simple / old-era / playful
+# Only the hacker wallpaper is generated here. bw / simple / old-era / playful
 # wallpapers are real internet images kept in their theme folders (see
 # creativity/SOURCES.md) and are never overwritten by this script.
 WALLPAPERS = {
     "hacker": wall_hacker,
-    "bw": wall_bw,
 }
 
 

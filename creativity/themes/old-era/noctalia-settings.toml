@@ -18,7 +18,7 @@ transition_on_startup = false
 [lockscreen]
 enabled = true
 transition = [ "pixel" ]
-transition_duration = 900
+transition_duration = 650
 tint_color = "#17122b"
 tint_intensity = 0.55
 blur_intensity = 0.25
