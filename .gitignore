@@ -1,0 +1,22 @@
+# VM images (large, downloaded/rebuilt locally by scripts/fetch-image.sh & capture-all.sh)
+images/
+*.qcow2
+*.qcow2.part
+*.iso
+
+# Runtime state and logs
+run/
+logs/
+*.pid
+*.monitor
+
+# Generated secrets / cloud-init seed (lab-only key + files, created by scripts/init.sh)
+ssh/
+cloud-init/
+
+# Editor / OS noise
+.DS_Store
+*.swp
+*~
+__pycache__/
+*.pyc

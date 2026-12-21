@@ -1,0 +1,39 @@
+# VMWM lab - Noctalia shell overrides (full-length top bar, wallpaper colors)
+
+[shell]
+setup_wizard_enabled = false
+telemetry_enabled = false
+
+[theme]
+source = "custom"
+custom_palette = "vmwm"
+mode = "dark"
+
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+transition_on_startup = false
+
+# Full-length top bar, barely rounded corners (2 px), minimal widgets:
+# launcher + workspaces | clock | network, volume, session
+[bar.default]
+enabled = true
+position = "top"
+thickness = 32
+padding = 16
+widget_spacing = 10
+margin_ends = 0
+margin_edge = 0
+margin_opposite_edge = 0
+radius = 2
+radius_top_left = 2
+radius_top_right = 2
+radius_bottom_left = 2
+radius_bottom_right = 2
+concave_edge_corners = false
+capsule = false
+border_width = 0.0
+shadow = false
+start = [ "launcher", "workspaces" ]
+center = [ "clock" ]
+end = [ "network", "session" ]

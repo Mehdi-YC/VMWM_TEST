@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Select the wallpaper used by Noctalia at next boot AND live if it is running.
+# Usage: vmwm-bg <lab|nature|bw-tree>
+set -euo pipefail
+BG="${1:-}"
+case "$BG" in
+  lab|nature|bw-tree) ;;
+  *) echo "usage: vmwm-bg <lab|nature|bw-tree>" >&2; exit 2 ;;
+esac
+mkdir -p /etc/vmwm
+printf '%s\n' "$BG" > /etc/vmwm/background
+
+# Update the running Noctalia (as the lab user, so it reaches the right socket)
+WD="$(ls /run/user/1000/wayland-? 2>/dev/null | head -1 | xargs -r basename || true)"
+if [[ -n "$WD" ]] && getent passwd lab >/dev/null 2>&1; then
+  sudo -u lab env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY="$WD" \
+    noctalia msg wallpaper-set "/usr/local/share/vmwm/wallpapers/$BG.png" >/dev/null 2>&1 || true
+fi
+echo "VMWM background set to '$BG'."

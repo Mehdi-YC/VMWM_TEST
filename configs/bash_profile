@@ -1,0 +1,12 @@
+# VMWM lab: start the selected Wayland compositor automatically on tty1.
+if [[ "$(tty 2>/dev/null || true)" == "/dev/tty1" ]] \
+   && [[ -z "${WAYLAND_DISPLAY:-}" ]] \
+   && [[ -z "${VMWM_NO_AUTOSTART:-}" ]] \
+   && [[ -z "${VMWM_AUTOSTARTED:-}" ]]; then
+  exec /usr/local/bin/vmwm-session
+fi
+
+# Normal login shell setup.
+if [[ -f ~/.bashrc ]]; then
+  . ~/.bashrc
+fi

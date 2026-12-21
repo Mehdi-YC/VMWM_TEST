@@ -1,0 +1,100 @@
+// VMWM lab - niri, same shortcuts and look as the host Hyprland config
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+    }
+    touchpad {
+        // natural-scroll   // off, same as host config
+    }
+    mod-key "Super"
+    mod-key-nested "Super"
+}
+
+layout {
+    gaps 10
+    center-focused-column "never"
+    always-center-single-column false
+    empty-workspace-above-first false
+
+    focus-ring {
+        width 3
+        active-color "#45aed1"
+        inactive-color "#334155"
+        urgent-color "#a78bfa"
+    }
+    border {
+        off
+    }
+    shadow {
+        off
+    }
+    default-column-width { proportion 0.5; }
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+prefer-no-csd
+screenshot-path null
+
+// Default niri animations stay enabled (window open/close, column movement).
+// Touchpad gestures are built in: 3-finger horizontal swipe switches
+// workspaces, 4-finger swipe up toggles the overview.
+
+// Demo window widths so fastfetch, yazi and htop all fit side by side.
+window-rule {
+    match app-id="^vmwm-fastfetch$"
+    default-column-width { proportion 0.35; }
+}
+window-rule {
+    match app-id="^vmwm-yazi$"
+    default-column-width { proportion 0.24; }
+}
+window-rule {
+    match app-id="^vmwm-htop$"
+    default-column-width { proportion 0.39; }
+}
+
+window-rule {
+    geometry-corner-radius 3
+    clip-to-geometry true
+}
+
+spawn-at-startup "sh" "-c" "/usr/local/bin/vmwm-autostart niri"
+
+binds {
+    // Applications (same keys as host Hyprland config)
+    Mod+Return { spawn "foot"; }
+    Mod+E { spawn "sh" "-c" "foot --app-id=vmwm-yazi -e yazi \"$HOME/lab-demo\""; }
+    Mod+B { spawn "firefox"; }
+    Mod+P { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+
+    // Windows
+    Mod+Q { close-window; }
+    Mod+Space { toggle-window-floating; }
+    Mod+M { fullscreen-window; }
+
+    // Focus / move (arrows)
+    Mod+Left  { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Up    { focus-window-up; }
+    Mod+Down  { focus-window-down; }
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Down  { move-window-down; }
+
+    // Workspaces 1..4
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+}

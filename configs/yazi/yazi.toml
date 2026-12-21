@@ -1,0 +1,4 @@
+# VMWM lab - yazi: hide the parent column so the demo stays readable in
+# narrow tiled columns (current dir + preview only).
+[manager]
+ratio = [0, 3, 4]

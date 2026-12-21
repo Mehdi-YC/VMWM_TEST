@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Install the lab session scripts, wallpaper and per-WM configs into a running
+# VM. Idempotent: safe to run again on the same VM. Logs to logs/provision.log.
+# Usage: provision.sh <vm-name>
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+VM="${1:-}"
+[[ -n "$VM" ]] || die "usage: provision.sh <vm-name>"
+vm_running "$VM" || die "VM '$VM' is not running (start it with run-vm.sh $VM first)"
+
+SSH_CMD=("$LAB_DIR/scripts/lab-ssh.sh" "$VM")
+LOG="$LOG_DIR/provision-$VM.log"
+mkdir -p "$LOG_DIR" "$RUN_DIR/tmp"
+
+info "uploading configs to $VM"
+STAGE='$HOME/vmwm-stage'
+tar -C "$LAB_DIR/configs" -cf - . | "${SSH_CMD[@]}" "rm -rf ~/vmwm-stage && mkdir -p ~/vmwm-stage && tar -xf - -C ~/vmwm-stage"
+cat "$LAB_DIR/shared/wallpaper.png" | "${SSH_CMD[@]}" "cat > ~/vmwm-stage/wallpaper.png"
+tar -C "$LAB_DIR/shared/wallpapers" -cf - . | "${SSH_CMD[@]}" "rm -rf ~/vmwm-stage/wallpapers && mkdir -p ~/vmwm-stage/wallpapers && tar -xf - -C ~/vmwm-stage/wallpapers"
+
+info "installing configs inside $VM (log: $LOG)"
+"${SSH_CMD[@]}" 'bash -s' >"$LOG" 2>&1 <<'REMOTE'
+set -euo pipefail
+STAGE="$HOME/vmwm-stage"
+
+# System-wide session helpers and wallpaper (root-owned)
+sudo install -Dm755 "$STAGE/bin/vmwm-session"   /usr/local/bin/vmwm-session
+sudo install -Dm755 "$STAGE/bin/vmwm-autostart" /usr/local/bin/vmwm-autostart
+sudo install -Dm755 "$STAGE/bin/vmwm-use"       /usr/local/bin/vmwm-use
+sudo install -Dm755 "$STAGE/bin/vmwm-bg"        /usr/local/bin/vmwm-bg
+sudo install -Dm644 "$STAGE/wallpaper.png"      /usr/local/share/vmwm/wallpaper.png
+sudo mkdir -p /usr/local/share/vmwm/wallpapers
+sudo cp -a "$STAGE/wallpapers/." /usr/local/share/vmwm/wallpapers/
+sudo chmod 644 /usr/local/share/vmwm/wallpapers/*
+sudo mkdir -p /etc/vmwm
+[[ -f /etc/vmwm/background ]] || echo lab | sudo tee /etc/vmwm/background >/dev/null
+
+# Per-WM user configs
+mkdir -p "$HOME/.config"/{hypr,sway,niri,river,labwc,foot,fish,noctalia,yazi}
+rm -f "$HOME/.config/hypr/hyprland.conf" "$HOME/.config/hypr/hyprland.lua"
+cp -a "$STAGE/hypr/."   "$HOME/.config/hypr/"
+cp -a "$STAGE/sway/."   "$HOME/.config/sway/"
+cp -a "$STAGE/niri/."   "$HOME/.config/niri/"
+cp -a "$STAGE/river/."  "$HOME/.config/river/"
+cp -a "$STAGE/labwc/."  "$HOME/.config/labwc/"
+install -m755 "$STAGE/river/init"       "$HOME/.config/river/init"
+install -m755 "$STAGE/labwc/autostart"  "$HOME/.config/labwc/autostart"
+install -m644 "$STAGE/wayfire.ini"      "$HOME/.config/wayfire.ini"
+install -m644 "$STAGE/foot/foot.ini"    "$HOME/.config/foot/foot.ini"
+install -m644 "$STAGE/fish/config.fish" "$HOME/.config/fish/config.fish"
+install -m644 "$STAGE/starship.toml"    "$HOME/.config/starship.toml"
+install -m644 "$STAGE/noctalia/settings.toml" "$HOME/.config/noctalia/settings.toml"
+install -m644 "$STAGE/yazi/yazi.toml" "$HOME/.config/yazi/yazi.toml"
+mkdir -p "$HOME/.config/noctalia/palettes"
+cp -a "$STAGE/noctalia/palettes/." "$HOME/.config/noctalia/palettes/"
+install -m644 "$STAGE/bash_profile"     "$HOME/.bash_profile"
+
+# fish as the login/interactive shell (tty1 autostart hook lives in config.fish)
+if [[ "$(getent passwd lab | cut -d: -f7)" != "/usr/bin/fish" ]]; then
+  sudo chsh -s /usr/bin/fish lab
+fi
+
+# Small sample tree so yazi has something nice to show in screenshots
+mkdir -p "$HOME/lab-demo/projects/src" "$HOME/lab-demo/dotfiles" "$HOME/lab-demo/notes"
+[[ -f "$HOME/lab-demo/README.md" ]] || printf '# lab-demo\n\nScratch folder for the VMWM lab (yazi preview).\n' > "$HOME/lab-demo/README.md"
+[[ -f "$HOME/lab-demo/projects/src/main.rs" ]] || printf 'fn main() {\n    println!("hello from the VMWM lab");\n}\n' > "$HOME/lab-demo/projects/src/main.rs"
+[[ -f "$HOME/lab-demo/projects/Cargo.toml" ]] || printf '[package]\nname = "vmwm-demo"\nversion = "0.1.0"\nedition = "2024"\n' > "$HOME/lab-demo/projects/Cargo.toml"
+[[ -f "$HOME/lab-demo/dotfiles/starship.toml" ]] || cp "$STAGE/starship.toml" "$HOME/lab-demo/dotfiles/starship.toml"
+[[ -f "$HOME/lab-demo/notes/shortcuts.md" ]] || printf '# Shortcuts\n\nSuper+Return foot\nSuper+E yazi\nSuper+B firefox\nSuper+P launcher\nSuper+Q close\nSuper+Space float\nSuper+M fullscreen\nSuper+1..4 workspaces\n' > "$HOME/lab-demo/notes/shortcuts.md"
+
+# tty1 autologin -> ~/.bash_profile -> vmwm-session
+sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+sudo install -m644 "$STAGE/getty-autologin.conf" \
+     /etc/systemd/system/getty@tty1.service.d/autologin.conf
+sudo systemctl daemon-reload
+
+# Default session (changes only take effect on the next boot)
+if [[ ! -f /etc/vmwm/session ]]; then
+  sudo /usr/local/bin/vmwm-use hyprland
+fi
+rm -rf "$STAGE"
+echo "PROVISION_OK"
+REMOTE
+
+grep -q PROVISION_OK "$LOG" || { tail -20 "$LOG" >&2; die "provisioning failed (see $LOG)"; }
+info "configs installed in $VM"
+info "validating configs"
+"${SSH_CMD[@]}" 'if niri validate -c "$HOME/.config/niri/config.kdl" >/dev/null 2>&1; then echo "niri config: OK"; else echo "niri config: INVALID"; fi; if sway --validate -c "$HOME/.config/sway/config" 2>&1 | grep -qiE "error parsing|unknown command|invalid|syntax error"; then echo "sway config: INVALID"; else echo "sway config: OK"; fi'

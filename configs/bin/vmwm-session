@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# VMWM lab session launcher. Reads the selected compositor from
+# /etc/vmwm/session and starts it on the current tty (tty1 autologin).
+set -u
+WM="$(tr -d '[:space:]' < /etc/vmwm/session 2>/dev/null || true)"
+WM="${WM:-hyprland}"
+
+export VMWM_AUTOSTARTED=1
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP="$WM"
+export XDG_SESSION_DESKTOP="$WM"
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+# QEMU provides virgl (virtio-vga-gl) as the EGL/GBM renderer; keep wlroots
+# software fallbacks allowed for the more exotic compositors.
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+export WLR_NO_HARDWARE_CURSORS=1
+export PATH="$HOME/.local/bin:$PATH"
+
+LOG="$HOME/vmwm-session.log"
+: > "$LOG"
+exec >"$LOG" 2>&1
+echo "== vmwm-session: starting '$WM' at $(date -Is)"
+echo "== tty=$(tty 2>/dev/null || echo '?') XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-unset}"
+
+case "$WM" in
+  hyprland) exec dbus-run-session -- Hyprland ;;
+  sway)     exec dbus-run-session -- sway ;;
+  niri)     exec dbus-run-session -- niri --session ;;
+  river)    exec dbus-run-session -- river -c 'exec sh "$HOME/.config/river/init"' ;;
+  labwc)    exec dbus-run-session -- labwc ;;
+  wayfire)  exec dbus-run-session -- wayfire ;;
+  *) echo "unknown session '$WM'"; sleep 5; exit 1 ;;
+esac

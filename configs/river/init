@@ -1,0 +1,47 @@
+#!/bin/sh
+# VMWM lab - River (classic), same shortcuts and look as the host Hyprland config
+
+riverctl background-color 0x0b1220
+riverctl border-width 3
+riverctl border-color-focused 0x45aed1
+riverctl border-color-unfocused 0x16233b
+riverctl default-layout rivertile
+riverctl spawn "/usr/local/bin/vmwm-autostart river"
+
+# Applications
+riverctl map normal Super Return spawn foot
+riverctl map normal Super E spawn "sh -c 'foot --app-id=vmwm-yazi -e yazi \"\$HOME/lab-demo\"'"
+riverctl map normal Super B spawn firefox
+riverctl map normal Super P spawn "noctalia msg panel-toggle launcher"
+
+# Windows
+riverctl map normal Super Q close
+riverctl map normal Super Space toggle-float
+riverctl map normal Super M toggle-fullscreen
+
+# Focus / move (arrows)
+riverctl map normal Super Left focus-view left
+riverctl map normal Super Right focus-view right
+riverctl map normal Super Up focus-view up
+riverctl map normal Super Down focus-view down
+riverctl map normal Super+Shift Left swap left
+riverctl map normal Super+Shift Right swap right
+riverctl map normal Super+Shift Up swap up
+riverctl map normal Super+Shift Down swap down
+
+# Workspaces 1..4 (river tags)
+riverctl map normal Super 1 set-focused-tags 1
+riverctl map normal Super 2 set-focused-tags 2
+riverctl map normal Super 3 set-focused-tags 4
+riverctl map normal Super 4 set-focused-tags 8
+riverctl map normal Super+Shift 1 set-view-tags 1
+riverctl map normal Super+Shift 2 set-view-tags 2
+riverctl map normal Super+Shift 3 set-view-tags 4
+riverctl map normal Super+Shift 4 set-view-tags 8
+
+# Mouse: Super+LMB move, Super+RMB resize
+riverctl map-pointer normal Super BTN_LEFT move-view
+riverctl map-pointer normal Super BTN_RIGHT resize-view
+
+# Tiling layout engine (gaps 5 inner / 8 outer)
+rivertile -view-padding 8 -outer-padding 12 -main-ratio 0.5 &
