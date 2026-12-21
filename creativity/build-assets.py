@@ -532,6 +532,7 @@ mode = "{c["mode"]}"
 [wallpaper]
 enabled = true
 fill_mode = "crop"
+transition_duration = 400.0
 transition_on_startup = false
 
 # Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
@@ -1051,8 +1052,8 @@ error_symbol = "[❯](bold #e5526e)"
 # [lockscreen_widgets]). Output connector on the lab VM is "Virtual-1".
 EXTRA = {
     "hacker": dict(
-        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=9, popin="popin 75%",
-                  ws="slidevert", ws_speed=8),
+        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=12, popin="popin 75%",
+                  ws="slidevert", ws_speed=11),
         lock=dict(
             transition='[ "crt" ]', duration=400, tint_color="#020604",
             tint_intensity=0.50, blur_intensity=0.30,
@@ -1106,10 +1107,10 @@ shadow = false
 '''),
     ),
     "bw": dict(
-        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=10, popin="",
-                  ws="fade", ws_speed=10),
+        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=14, popin="",
+                  ws="fade", ws_speed=14),
         lock=dict(
-            transition='[ "fade" ]', duration=600, tint_color="#050505",
+            transition='[ "fade" ]', duration=400, tint_color="#050505",
             tint_intensity=0.45, blur_intensity=0.50,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1146,10 +1147,10 @@ shadow = false
 '''),
     ),
     "simple": dict(
-        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=8, popin="popin 95%",
-                  ws="slidevert", ws_speed=7),
+        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=12, popin="popin 95%",
+                  ws="slidevert", ws_speed=11),
         lock=dict(
-            transition='[ "fade" ]', duration=700, tint_color="#f7f9fb",
+            transition='[ "fade" ]', duration=400, tint_color="#f7f9fb",
             tint_intensity=0.55, blur_intensity=0.60,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1189,10 +1190,10 @@ shadow = false
 '''),
     ),
     "old-era": dict(
-        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=8, popin="popin 90%",
-                  ws="slide", ws_speed=7),
+        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=12, popin="popin 90%",
+                  ws="slide", ws_speed=11),
         lock=dict(
-            transition='[ "pixel" ]', duration=650, tint_color="#17122b",
+            transition='[ "pixel" ]', duration=400, tint_color="#17122b",
             tint_intensity=0.55, blur_intensity=0.25,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1253,10 +1254,10 @@ shadow = true
 '''),
     ),
     "playful": dict(
-        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=8, popin="popin 85%",
-                  ws="slide", ws_speed=8),
+        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=12, popin="popin 85%",
+                  ws="slide", ws_speed=12),
         lock=dict(
-            transition='[ "honeycomb", "disc" ]', duration=750, tint_color="#fff4ea",
+            transition='[ "honeycomb", "disc" ]', duration=400, tint_color="#fff4ea",
             tint_intensity=0.35, blur_intensity=0.50,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"

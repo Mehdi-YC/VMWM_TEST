@@ -12,6 +12,7 @@ mode = "dark"
 [wallpaper]
 enabled = true
 fill_mode = "crop"
+transition_duration = 400.0
 transition_on_startup = false
 
 # Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
