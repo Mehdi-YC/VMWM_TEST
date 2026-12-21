@@ -22,9 +22,9 @@ hl.config({
     general = {
         gaps_in = 6,
         gaps_out = 10,
-        border_size = 3,
+        border_size = 4,
         col = {
-            active_border   = { colors = { "rgb(f0b35b)", "rgb(e0455a)" }, angle = 45 },
+            active_border   = { colors = { "rgb(f0b35b)", "rgb(ffd166)", "rgb(e0455a)", "rgb(f0b35b)", "rgb(ffd166)", "rgb(e0455a)", "rgb(f0b35b)" }, angle = 45 },
             inactive_border = "rgba(5fd0c933)",
         },
         layout = "dwindle",
@@ -35,7 +35,7 @@ hl.config({
         active_opacity = 1.0,
         inactive_opacity = 0.96,
         blur   = { enabled = true, size = 4, passes = 1, variant = 5, fluid_jar = { color = 0xCC7EF29A, speed = 3.7, fill_amount = 0.62, mass = 1.4, precision = 2.0, turbulence = 1.8, distortion = 7.0 } },
-        shadow = { enabled = true, range = 14, render_power = 3, color = 0x55000000 },
+        shadow = { enabled = true, range = 14, render_power = 3, color = 0x55000000 }, glow = { enabled = true, range = 20, render_power = 3, color = 0xCCF0B35B },
         -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
         wobble = { enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 },
     },
@@ -115,6 +115,9 @@ bind("SUPER + T", hl.dsp.layout("togglesplit"), "Toggle split")
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Wukong staff border: animated gold/crimson engraved bands + inner glow
+hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "linear", style = "loop" })
 
 -- THE dynamic FX: smoke + shuriken burst on window open/close
 hl.window_rule({ name = "the-fx", match = { class = "^the-fx$" }, float = true, no_focus = true, no_initial_focus = true, no_anim = true, no_shadow = true, no_blur = true, no_wobble = true, border_size = 0, rounding = 0, decorate = false, move = "0 0", opacity = "1.0" })

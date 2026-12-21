@@ -127,6 +127,7 @@ Super+LMB/RMB  Move / resize window
 [widget.shortcuts.actions]
 left = "none"
 
+
 [bar.default]
 enabled = true
 position = "top"

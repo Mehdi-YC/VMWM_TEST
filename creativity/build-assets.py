@@ -611,6 +611,7 @@ Super+LMB/RMB  Move / resize window
 
 [widget.shortcuts.actions]
 left = "none"
+{c.get("extra_widgets", "")}
 
 [bar.default]
 enabled = true
@@ -632,7 +633,7 @@ background_opacity = {b["opacity"]}
 border = "{b["border"]}"
 border_width = {b["border_width"]}
 shadow = {str(b["shadow"]).lower()}
-start = [ "launcher", "workspaces" ]
+start = {c.get("bar_start", '[ "launcher", "workspaces" ]')}
 center = [ "clock" ]
 end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session" ]
 '''
@@ -685,7 +686,7 @@ hl.config({{
         active_opacity = {h["active_opacity"]},
         inactive_opacity = {h["inactive_opacity"]},
         blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]}{h.get("blur_extra", "")} }},
-        shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }},
+        shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }}{h.get("glow_extra", "")},
         -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
         wobble = {{ enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 }},
     }},
@@ -1060,7 +1061,9 @@ error_symbol = "[❯](bold #e5526e)"
 
 THEME_DEFS["the"] = dict(
     name="the", mode="dark", title="THE", palette_base="VMWM THE",
-    hypr=dict(gaps_in=6, gaps_out=10, border=3, active=["rgb(f0b35b)", "rgb(e0455a)"], angle=45,
+    hypr=dict(gaps_in=6, gaps_out=10, border=4,
+              active=["rgb(f0b35b)", "rgb(ffd166)", "rgb(e0455a)", "rgb(f0b35b)", "rgb(ffd166)", "rgb(e0455a)", "rgb(f0b35b)"], angle=45,
+              glow_extra=', glow = { enabled = true, range = 20, render_power = 3, color = 0xCCF0B35B }',
               inactive="rgba(5fd0c933)", rounding=4, active_opacity=1.0, inactive_opacity=0.96,
               blur=True, blur_size=4, blur_passes=1,
               blur_extra=', variant = 5, fluid_jar = { color = 0xCC7EF29A, speed = 3.7, fill_amount = 0.62, mass = 1.4, precision = 2.0, turbulence = 1.8, distortion = 7.0 }',
@@ -1390,7 +1393,25 @@ shadow = true
 EXTRA["the"] = dict(
     anim=dict(curve=(0.12, 1.08, 0.22, 1.0), speed=12, popin="popin 88%",
               ws="slidevert", ws_speed=12),
+    bar_start='[ "wukong", "launcher", "workspaces" ]',
+    extra_widgets='''
+# Wukong staff ornament on the bar (decorative, no click action)
+[widget.wukong]
+type = "custom_button"
+glyph = ""
+custom_image = "/usr/local/share/vmwm/creativity/themes/the/assets/wukong-staff-icon.png"
+custom_image_colorize = false
+tooltip = "Wukong — Ruyi Jingu Bang"
+
+[widget.wukong.actions]
+left = "none"
+right = "none"
+middle = "none"
+''',
     hypr_extra='''
+-- Wukong staff border: animated gold/crimson engraved bands + inner glow
+hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "linear", style = "loop" })
+
 -- THE dynamic FX: smoke + shuriken burst on window open/close
 hl.window_rule({ name = "the-fx", match = { class = "^the-fx$" }, float = true, no_focus = true, no_initial_focus = true, no_anim = true, no_shadow = true, no_blur = true, no_wobble = true, border_size = 0, rounding = 0, decorate = false, move = "0 0", opacity = "1.0" })
 local function the_fx(kind, w)
@@ -1469,6 +1490,19 @@ background_opacity = 0.82
 background_radius = 4.0
 background_padding = 12.0
 shadow = true
+
+[lockscreen_widgets.widget.lock_staff]
+type = "sticker"
+output = "Virtual-1"
+cx = 640.0
+cy = 508.0
+box_width = 440.0
+box_height = 48.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_staff.settings]
+image_path = "/usr/local/share/vmwm/creativity/themes/the/assets/wukong-staff.png"
+opacity = 0.94
 '''),
 )
 

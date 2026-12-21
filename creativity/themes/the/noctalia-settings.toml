@@ -89,6 +89,19 @@ background_radius = 4.0
 background_padding = 12.0
 shadow = true
 
+[lockscreen_widgets.widget.lock_staff]
+type = "sticker"
+output = "Virtual-1"
+cx = 640.0
+cy = 508.0
+box_width = 440.0
+box_height = 48.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_staff.settings]
+image_path = "/usr/local/share/vmwm/creativity/themes/the/assets/wukong-staff.png"
+opacity = 0.94
+
 [shell.screenshot]
 save_to_file = true
 copy_to_clipboard = true
@@ -148,6 +161,20 @@ Super+LMB/RMB  Move / resize window
 [widget.shortcuts.actions]
 left = "none"
 
+# Wukong staff ornament on the bar (decorative, no click action)
+[widget.wukong]
+type = "custom_button"
+glyph = ""
+custom_image = "/usr/local/share/vmwm/creativity/themes/the/assets/wukong-staff-icon.png"
+custom_image_colorize = false
+tooltip = "Wukong — Ruyi Jingu Bang"
+
+[widget.wukong.actions]
+left = "none"
+right = "none"
+middle = "none"
+
+
 [bar.default]
 enabled = true
 position = "top"
@@ -168,6 +195,6 @@ background_opacity = 0.94
 border = "#f0b35b"
 border_width = 1.5
 shadow = true
-start = [ "launcher", "workspaces" ]
+start = [ "wukong", "launcher", "workspaces" ]
 center = [ "clock" ]
 end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session" ]
