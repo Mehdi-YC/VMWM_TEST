@@ -10,9 +10,16 @@ SIZES=(0 2 5 8)
 if [[ -z "${XDG_RUNTIME_DIR:-}" && -d /run/user/1000 ]]; then
   export XDG_RUNTIME_DIR=/run/user/1000
 fi
-if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -d "${XDG_RUNTIME_DIR:-/nonexistent}/hypr" ]]; then
-  sig="$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1 || true)"
-  [[ -n "$sig" ]] && export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+# Use the env signature only if its socket is alive; otherwise pick the newest
+# live Hyprland socket (a restarted Noctalia can inherit a stale signature).
+if [[ -d "${XDG_RUNTIME_DIR:-/nonexistent}/hypr" ]]; then
+  if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" || ! -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ]]; then
+    sig=""
+    while IFS= read -r d; do
+      if [[ -S "$d/.socket.sock" ]]; then sig="$(basename "$d")"; break; fi
+    done < <(ls -td "$XDG_RUNTIME_DIR"/hypr/* 2>/dev/null)
+    [[ -n "$sig" ]] && export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+  fi
 fi
 
 mkdir -p "$STATE_DIR"
