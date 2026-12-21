@@ -11,14 +11,14 @@
 # used (Hyprland, Noctalia, foot, fish, starship, yazi, htop).
 #
 # Usage: vmwm-hypr-theme [next|prev|current|list|<theme>]
-# Themes: hacker, bw, simple, old-era, playful
+# Themes: hacker, bw, simple, old-era, playful, the, the
 # Noctalia bar: click the palette icon -> next, right-click -> previous
 # Hyprland keybind: Super+Alt+T -> next
 
 set -uo pipefail
 
 THEMES_DIR="${VMWM_CREATIVITY_THEMES:-/usr/local/share/vmwm/creativity/themes}"
-THEME_LIST=(hacker bw simple old-era playful)
+THEME_LIST=(hacker bw simple old-era playful the)
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="$CONFIG_HOME/vmwm-creativity"
 STATE_FILE="$STATE_DIR/theme"
@@ -31,7 +31,7 @@ Usage: vmwm-hypr-theme [next|prev|current|list|<theme>]
 Switch the VMWM creativity Hyprland theme (Hyprland + Noctalia + foot +
 starship + yazi + wallpaper). No packages are added.
 
-Themes: hacker, bw, simple, old-era, playful
+Themes: hacker, bw, simple, old-era, playful, the
 
   next      switch to the next theme (default)
   prev      switch to the previous theme
@@ -86,7 +86,7 @@ n="${#THEME_LIST[@]}"
 case "$arg" in
   next) target="${THEME_LIST[$(((idx + 1) % n))]}" ;;
   prev) target="${THEME_LIST[$(((idx - 1 + n) % n))]}" ;;
-  hacker|bw|simple|old-era|playful) target="$arg" ;;
+  hacker|bw|simple|old-era|playful|the) target="$arg" ;;
   *) echo "vmwm-hypr-theme: unknown theme '$arg'" >&2; usage >&2; exit 2 ;;
 esac
 

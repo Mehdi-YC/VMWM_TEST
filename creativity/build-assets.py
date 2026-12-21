@@ -789,6 +789,10 @@ N_PLAY, B_PLAY = ansi(
     ["#6b5563", "#f27d9b", "#7bbf8a", "#e0a83c", "#6fa8d6", "#c88ad6", "#6cc5c9", "#efe2d8"],
     ["#9c8492", "#ff9fb8", "#9ad6a8", "#f5c76a", "#8fc2ea", "#dca9e8", "#8fe0e3", "#ffffff"])
 
+N_THE, B_THE = ansi(
+    ["#141c2e", "#e0455a", "#7ef29a", "#f0b35b", "#4f9dff", "#b17cff", "#5fd0c9", "#f3e6c8"],
+    ["#4a5878", "#ff6b7e", "#a8ffc0", "#ffd08a", "#7cc4ff", "#d0aaff", "#8fe8e2", "#ffffff"])
+
 THEME_DEFS = {
     "hacker": dict(
         name="hacker", mode="dark", title="hacker", palette_base="VMWM Hacker",
@@ -1049,6 +1053,63 @@ error_symbol = "[❯](bold #e5526e)"
 ''',
     ),
 }
+
+THEME_DEFS["the"] = dict(
+    name="the", mode="dark", title="THE", palette_base="VMWM THE",
+    hypr=dict(gaps_in=6, gaps_out=10, border=3, active=["rgb(f0b35b)", "rgb(e0455a)"], angle=45,
+              inactive="rgba(5fd0c933)", rounding=4, active_opacity=1.0, inactive_opacity=0.96,
+              blur=True, blur_size=4, blur_passes=1, shadow=True, shadow_range=14,
+              shadow_color="0x55000000", bezier=0.9, speed=5),
+    bar=dict(thickness=34, padding=16, spacing=10, margin_ends=0, margin_edge=0, radius=4,
+             opacity=0.94, border="#f0b35b", border_width=1.5, shadow=True),
+    foot=dict(alpha=0.90, term_bg="#070b14", term_fg="#f3e6c8", term_cursor="#f0b35b",
+              term_cursor_text="#070b14", term_sel_bg="#243a5e", term_sel_fg="#ffffff",
+              ansi_normal=N_THE, ansi_bright=B_THE),
+    yazi=dict(hl_fg="#070b14", hl_bg="#f0b35b", cwd="#5fd0c9", border="#2a3a5c",
+              accent="#f0b35b", dim="#8fa0bf", status="#c9d4e8",
+              sel_fg="#070b14", sel_bg="#7ef29a", warn_fg="#070b14", warn_bg="#e0455a"),
+    palette=dict(
+        primary="#f0b35b", on_primary="#1a1000",
+        primary_container="#4a3418", on_primary_container="#ffe3b8",
+        secondary="#e0455a", on_secondary="#2a0509",
+        secondary_container="#5a1a24", on_secondary_container="#ffd6dc",
+        tertiary="#5fd0c9", on_tertiary="#042a28",
+        tertiary_container="#1d4a48", on_tertiary_container="#c8fbf7",
+        error="#ff6b7e", on_error="#2a0509", error_container="#5a1622", on_error_container="#ffd6dc",
+        surface="#0e1526", on_surface="#f3e6c8", surface_variant="#1d2a44", on_surface_variant="#b9c6df",
+        surface_dim="#070b14", surface_bright="#223152",
+        surface_container_lowest="#05080f", surface_container_low="#0a101c",
+        surface_container="#121b30", surface_container_high="#192441", surface_container_highest="#213052",
+        outline="#6c7ea3", outline_variant="#2a3a5c",
+        hover="#22345a", on_hover="#ffe3b8", background="#070b14", on_background="#f3e6c8"),
+    starship='''add_newline = true
+format = "[◆ THE ](bold #f0b35b)$username$hostname$directory$git_branch$character"
+
+[username]
+show_always = true
+style_user = "bold #f0b35b"
+style_root = "bold #e0455a"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "bold #5fd0c9"
+format = "[@$hostname]($style) "
+
+[directory]
+style = "bold #f3e6c8"
+truncation_length = 3
+format = "[$path](bold #f3e6c8) "
+
+[git_branch]
+style = "bold #7ef29a"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[❯](bold #f0b35b)"
+error_symbol = "[❯](bold #e0455a)"
+''',
+)
 
 # Per-theme animation feel + lock screen widgets (Noctalia [lockscreen] /
 # [lockscreen_widgets]). Output connector on the lab VM is "Virtual-1".
@@ -1319,6 +1380,71 @@ shadow = true
 '''),
     ),
 }
+
+EXTRA["the"] = dict(
+    anim=dict(curve=(0.12, 1.08, 0.22, 1.0), speed=12, popin="popin 88%",
+              ws="slidevert", ws_speed=12),
+    lock=dict(
+        transition='[ "diamond", "golden" ]', duration=400, tint_color="#070b14",
+        tint_intensity=0.55, blur_intensity=0.45,
+        widgets='''[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 200.0
+box_width = 380.0
+box_height = 150.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "%H:%M"
+color = "#f0b35b"
+background = true
+background_color = "#070b14"
+background_opacity = 0.82
+background_radius = 4.0
+background_padding = 18.0
+font_family = "JetBrainsMono Nerd Font"
+shadow = true
+
+[lockscreen_widgets.widget.lock_date]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 300.0
+box_width = 340.0
+box_height = 45.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_date.settings]
+clock_style = "digital"
+format = "{:%A · %d %B}"
+color = "#5fd0c9"
+background = false
+shadow = true
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 430.0
+box_width = 560.0
+box_height = 86.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "WUKONG · ZED · YASUO · AKALI"
+description = "THE // League of Legends × Linux — press any key"
+color = "#f3e6c8"
+background = true
+background_color = "#121b30"
+background_opacity = 0.82
+background_radius = 4.0
+background_padding = 12.0
+shadow = true
+'''),
+)
 
 # Only the hacker wallpaper is generated here. bw / simple / old-era / playful
 # wallpapers are real internet images kept in their theme folders (see
