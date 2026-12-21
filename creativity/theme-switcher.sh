@@ -6,23 +6,22 @@
 # /usr/local/share/vmwm/creativity/themes/<theme>/.
 #
 # It swaps Hyprland / Noctalia / foot / starship / yazi configs, restarts the
-# shell + the three demo windows and applies the theme wallpaper.
+# shell and applies the theme wallpaper (no apps are auto-started).
 # No packages are installed: only files already present in the base image are
 # used (Hyprland, Noctalia, foot, fish, starship, yazi, htop).
 #
 # Usage: vmwm-hypr-theme [next|prev|current|list|<theme>]
-# Themes: hacker, bw, simple, old-era, playful
+# Themes: hacker, bw, simple, old-era
 # Noctalia bar: click the palette icon -> next, right-click -> previous
 # Hyprland keybind: Super+Alt+T -> next
 
 set -uo pipefail
 
 THEMES_DIR="${VMWM_CREATIVITY_THEMES:-/usr/local/share/vmwm/creativity/themes}"
-THEME_LIST=(hacker bw simple old-era playful)
+THEME_LIST=(hacker bw simple old-era)
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="$CONFIG_HOME/vmwm-creativity"
 STATE_FILE="$STATE_DIR/theme"
-DEMO_FASTFETCH='fastfetch -l arch --logo-type small --key-width 10 --structure "Title:OS:Kernel:Uptime:Packages:Shell:Display:WM:Terminal:CPU:GPU:Memory:Disk"'
 
 usage() {
   cat <<'EOF'
@@ -31,7 +30,7 @@ Usage: vmwm-hypr-theme [next|prev|current|list|<theme>]
 Switch the VMWM creativity Hyprland theme (Hyprland + Noctalia + foot +
 starship + yazi + wallpaper). No packages are added.
 
-Themes: hacker, bw, simple, old-era, playful
+Themes: hacker, bw, simple, old-era
 
   next      switch to the next theme (default)
   prev      switch to the previous theme
@@ -57,7 +56,7 @@ if [[ -z "${WAYLAND_DISPLAY:-}" && -n "${XDG_RUNTIME_DIR:-}" ]]; then
   [[ -n "$wd" ]] && export WAYLAND_DISPLAY="$(basename "$wd")"
 fi
 if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -d "${XDG_RUNTIME_DIR:-/nonexistent}/hypr" ]]; then
-  sig="$(ls "$XDG_RUNTIME_DIR/hypr" | head -1 || true)"
+  sig="$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1 || true)"
   [[ -n "$sig" ]] && export HYPRLAND_INSTANCE_SIGNATURE="$sig"
 fi
 
@@ -86,7 +85,7 @@ n="${#THEME_LIST[@]}"
 case "$arg" in
   next) target="${THEME_LIST[$(((idx + 1) % n))]}" ;;
   prev) target="${THEME_LIST[$(((idx - 1 + n) % n))]}" ;;
-  hacker|bw|simple|old-era|playful) target="$arg" ;;
+  hacker|bw|simple|old-era) target="$arg" ;;
   *) echo "vmwm-hypr-theme: unknown theme '$arg'" >&2; usage >&2; exit 2 ;;
 esac
 
@@ -110,6 +109,7 @@ printf '%s\n' "$target" > "$STATE_FILE"
 # 2) reload Hyprland (colours, gaps, rounding, blur, shadow, animations)
 if command -v hyprctl >/dev/null 2>&1; then
   hyprctl reload >/dev/null 2>&1 || true
+  command -v vmwm-border >/dev/null 2>&1 && vmwm-border apply >/dev/null 2>&1 || true
 fi
 
 # 3) restart Noctalia so palette / light-dark mode / bar style / lock screen
@@ -140,19 +140,5 @@ noctalia msg config-reload >/dev/null 2>&1 || true
 sleep 0.4
 noctalia msg wallpaper-set "$src/wallpaper.png" >/dev/null 2>&1 || true
 sleep 0.8
-
-# 4) restart the demo terminals (foot + starship + yazi + htop) so they pick
-#    up the new foot palette, starship prompt and yazi theme. On a real
-#    desktop set VMWM_THEME_DEMO=0 to keep your own open windows untouched.
-if [[ "${VMWM_THEME_DEMO:-1}" == "1" ]]; then
-  pkill -f "foot --app-id=vmwm-" >/dev/null 2>&1 || true
-  sleep 0.5
-  nohup foot --app-id=vmwm-fastfetch --title="vmwm: $target" -e fish -C "$DEMO_FASTFETCH" >/dev/null 2>&1 &
-  sleep 1.3
-  nohup foot --app-id=vmwm-yazi --title="vmwm: yazi" -e yazi "$HOME/lab-demo" >/dev/null 2>&1 &
-  sleep 1.3
-  nohup foot --app-id=vmwm-htop --title="vmwm: htop" -e htop >/dev/null 2>&1 &
-  sleep 2
-fi
 
 log "theme set to '$target' ($mode)"

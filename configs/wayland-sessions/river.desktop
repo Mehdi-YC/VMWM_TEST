@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=River
+Comment=VMWM lab River session (Noctalia shell)
+Exec=/usr/local/bin/vmwm-session river
+Type=Application
+DesktopNames=river

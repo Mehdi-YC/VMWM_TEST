@@ -29,7 +29,7 @@ More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
 ### Creativity: Hyprland theme switcher
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
-5 themes (`hacker`, `bw`, `simple`, `old-era`, `playful`) built without adding
+4 themes (`hacker`, `bw`, `simple`, `old-era`) built without adding
 any package; the main-branch Hyprland/Noctalia configs stay as they are.
 Switch inside the VM with `vmwm-hypr-theme [next|prev|<theme>]`, the Noctalia
 palette icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
@@ -38,9 +38,9 @@ palette icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/REA
 | --- | --- | --- |
 | ![hacker](screenshots/creativity/hacker.png) | ![bw](screenshots/creativity/bw.png) | ![simple](screenshots/creativity/simple.png) |
 
-| old-era | playful |
-| --- | --- |
-| ![old-era](screenshots/creativity/old-era.png) | ![playful](screenshots/creativity/playful.png) |
+| old-era |
+| --- |
+| ![old-era](screenshots/creativity/old-era.png) |
 
 Every theme also has its own **lock screen widgets/transition**
 (`screenshots/creativity/lockscreen-<theme>.png`), an animated cycle
@@ -58,7 +58,7 @@ Every theme also has its own **lock screen widgets/transition**
 - [x] Simple animations (Hyprland, niri, Wayfire) + touchpad gestures (Hyprland, Sway, niri, Wayfire)
 - [x] 3 wallpapers (lab / nature / black & white tree) and per-WM screenshot folders
 - [x] Shell experiment: Noctalia vs Waybar (`screenshots/shell-waybar/`)
-- [x] Creativity folder: bash Hyprland theme switcher (hacker, bw, simple, old-era, playful) + `screenshots/creativity/`
+- [x] Creativity folder: bash Hyprland theme switcher (hacker, bw, simple, old-era) + `screenshots/creativity/`
 - [x] `teardown.sh` removes everything without host residue
 
 ## Requirements (host)
@@ -118,18 +118,18 @@ directly — new VMs are created as overlays on top of it.
 ```bash
 cd /Xtra/VMWM_TEST
 
-./scripts/run-vm.sh wm-hyprland        # boot a WM overlay (virgl + egl-headless)
-./scripts/lab-ssh.sh wm-hyprland       # shell in the VM (user lab, no password)
-./scripts/screenshot.sh wm-hyprland    # grim screenshot -> screenshots/wm-hyprland-<ts>.png
-./scripts/stop-vm.sh wm-hyprland       # clean in-guest poweroff (or: stop-vm.sh --all)
+# one VM holds every compositor (Hyprland, Sway, Niri, River, labwc, Wayfire)
+# and every creativity Hyprland theme; pick one in the Ly login manager.
+./scripts/run-vm.sh creativity         # boot the single lab VM (virgl + egl-headless)
+./scripts/lab-ssh.sh creativity        # shell in the VM (user lab, no password)
+./scripts/screenshot.sh creativity     # grim screenshot -> screenshots/creativity-<ts>.png
+./scripts/stop-vm.sh creativity        # clean in-guest poweroff (or: stop-vm.sh --all)
 
-# switch compositor / wallpaper on any running VM (takes effect next boot;
-# vmwm-bg also switches the Noctalia wallpaper live)
-./scripts/lab-ssh.sh wm-hyprland 'sudo vmwm-use niri'
-./scripts/lab-ssh.sh wm-hyprland 'sudo vmwm-bg nature && sudo reboot'
+# wallpaper / default session fallback helpers
+./scripts/lab-ssh.sh creativity 'sudo vmwm-bg nature && sudo reboot'
 
 # optional plain VNC console instead of virgl (niri needs virgl)
-VMWM_GL=0 ./scripts/run-vm.sh wm-hyprland   # VNC on 127.0.0.1:5901
+VMWM_GL=0 ./scripts/run-vm.sh creativity   # VNC on 127.0.0.1:5901
 
 # rebuild all per-WM overlays + 18 screenshots from scratch (manual only —
 # screenshots/ is a frozen baseline, do not rerun unless asked)
@@ -139,13 +139,16 @@ VMWM_GL=0 ./scripts/run-vm.sh wm-hyprland   # VNC on 127.0.0.1:5901
 ```
 
 VM access: SSH `lab@127.0.0.1:2222` (key `ssh/id_lab`, passwordless `sudo`).
-TTY1 auto-logs in as `lab` (fish) and starts `/usr/local/bin/vmwm-session`,
-which reads `/etc/vmwm/session` and launches the selected compositor inside
-`dbus-run-session`. `/usr/local/bin/vmwm-autostart` starts Noctalia (top bar,
-launcher, notifications, wallpaper) and three demo terminals: fastfetch in
-fish + starship, yazi and htop. `vmwm-bg` picks `/etc/vmwm/background`
-(`lab`, `nature`, `bw-tree`). Screenshots come from `grim` inside the
-compositor because QEMU `egl-headless` has no host surface to dump.
+TTY1 runs the minimal **Ly** TUI display manager (`ly@tty1`), which lists all
+compositors and creativity Hyprland themes from `/usr/share/wayland-sessions`
+and `/usr/local/share/wayland-sessions`. Each entry launches
+`/usr/local/bin/vmwm-session <compositor> [theme]`, which installs the
+matching configs and starts the session inside `dbus-run-session`.
+`/usr/local/bin/vmwm-autostart` starts only Noctalia (top bar, launcher,
+notifications, wallpaper) — no demo apps are auto-started. `vmwm-bg` picks
+`/etc/vmwm/background` (`lab`, `nature`, `bw-tree`). Screenshots come from
+`grim` inside the compositor because QEMU `egl-headless` has no host surface
+to dump.
 
 Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 `scripts/provision.sh <vm>`, `scripts/new-vm.sh <name> --backing base_completed`,
@@ -190,15 +193,19 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 - **Windows**: 3 px borders, active `#45aed1`, rounding 3 px (Hyprland, niri,
   labwc), gaps 8 inner / 12 outer (niri 10, River 8/12), slim dark titlebars on
   labwc/Wayfire; foot dark translucent theme (JetBrainsMono Nerd Font 14 pt).
-- **Animations** (simple, visible): Hyprland popin/slide/fade/border curves +
-  vertical workspace slide; niri default open/close/movement animations;
-  Wayfire `animate` plugin defaults (zoom 400 ms). Sway, River and labwc have
-  no built-in animations. Noctalia adds its own panel/launcher transitions.
-- **Demo windows**: `vmwm-autostart` opens foot + fastfetch (fish + starship
-  prompt), foot + yazi (`configs/yazi/yazi.toml` hides the parent column so it
-  stays readable in narrow tiles) and foot + htop. Sway columns are resized
-  after launch (`yazi 24% | fastfetch 36% | htop 40%`), niri uses per-app
-  column-width rules, labwc uses explicit window rules.
+- **Animations** (snappy): Hyprland speed **2** (200 ms) for all leaves,
+  popin/slide/fade/border curves + vertical workspace slide; niri default
+  open/close/movement animations; Wayfire `animate` plugin defaults
+  (zoom 400 ms). Sway, River and labwc have no built-in animations. Noctalia
+  adds its own panel/launcher transitions. The creativity themes also use
+  speed 2.
+- **No demo auto-start**: `vmwm-autostart` starts only Noctalia; open foot,
+  yazi (`Super+E`) and htop (`foot -e htop`) yourself.
+- **Square panels & border widget**: Noctalia uses `corner_radius_scale = 0.0`
+  so the launcher/calendar/control centre match the square themes. The bar's
+  **border** widget (square icon, `border-all`) cycles the Hyprland window
+  border through **0, 2, 5 and 8 px** via `/usr/local/bin/vmwm-border`; the
+  chosen size persists across theme switches and sessions.
 - **yazi** uses a custom square, flat theme (`configs/yazi/theme.toml`):
   no rounded pill/capsule separators, no file/folder icons, a flat cyan
   highlight bar (`#45aed1` on `#04121b`), square `NOR`/size badges and
@@ -268,7 +275,7 @@ screenshots/
   labwc/     lab.png  nature.png  bw-tree.png
   wayfire/   lab.png  nature.png  bw-tree.png
   shell-waybar/  waybar-sway.png  waybar-niri.png
-  creativity/    hacker.png  bw.png  simple.png  old-era.png  playful.png
+  creativity/    hacker.png  bw.png  simple.png  old-era.png
                  lockscreen-<theme>.png  theme-cycle.gif
 ```
 
@@ -439,13 +446,20 @@ sudo chmod -R a+rX /usr/local/share/vmwm/creativity
 sudo sed -i 's/output = "Virtual-1"/output = "eDP-1"/g' \
   /usr/local/share/vmwm/creativity/themes/*/noctalia-settings.toml
 
-# Switch (VMWM_THEME_DEMO=0 keeps your own foot windows instead of spawning the 3 lab demo windows)
-VMWM_THEME_DEMO=0 vmwm-hypr-theme playful     # hacker | bw | simple | old-era | playful | next | prev
+# Switch theme (no demo windows are spawned)
+vmwm-hypr-theme bw          # hacker | bw | simple | old-era | next | prev
+
+# Optional: install the minimal Ly TUI login manager (session picker)
+# and register the theme sessions for it (see creativity/install-creativity.sh)
+sudo pacman -S --needed ly
+sudo sed -i -e 's|^waylandsessions = .*|waylandsessions = /usr/share/wayland-sessions:/usr/local/share/wayland-sessions|' -e 's|^shell = true|shell = false|' /etc/ly/config.ini
+sudo systemctl enable ly@tty1.service
+sudo systemctl mask getty@tty1.service
 ```
 
 - Bar: palette icon (click = next, right-click = previous; hover peeks the
-  theme name) and `Super+Alt+T` = next theme (reload Hyprland with
-  `hyprctl reload` after switching).
+  theme name), border icon (cycles 0/2/5/8 px) and `Super+Alt+T` = next
+  theme (reload Hyprland with `hyprctl reload` after switching).
 - Lock screen: `noctalia msg session lock`. Per-theme widgets use positions
   in `cx`/`cy` tuned for 1280×800; edit `~/.config/noctalia/settings.toml`
   or use `noctalia msg lockscreen-widgets-edit` to place them on a larger
@@ -490,7 +504,7 @@ Use the exact same commands as in **Fedora → 3**: install
 in the per-theme `noctalia-settings.toml`, then:
 
 ```bash
-VMWM_THEME_DEMO=0 vmwm-hypr-theme playful
+vmwm-hypr-theme bw
 ```
 
 On Arch, `noctalia`, `hyprland`, `foot`, `fish`, `starship`, `yazi`, `helix`,

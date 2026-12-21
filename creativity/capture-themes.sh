@@ -12,7 +12,7 @@ LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAB_DIR/scripts/lib.sh"
 
 VM="creativity"
-THEMES=(hacker bw simple old-era playful)
+THEMES=(hacker bw simple old-era)
 
 wait_ssh() {
   local vm="$1"

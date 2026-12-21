@@ -1,32 +1,19 @@
 #!/usr/bin/env bash
 # Shared desktop start-up for every compositor in the VMWM lab:
-# Noctalia shell (top bar, launcher, notifications, wallpaper) + three foot
-# windows (fastfetch in fish/starship, yazi, htop) for comparison screenshots.
+# Noctalia shell (top bar, launcher, notifications, wallpaper). Demo apps are
+# no longer auto-started; open them with the usual shortcuts.
 WM="${1:-unknown}"
 BG="$(tr -d '[:space:]' < /etc/vmwm/background 2>/dev/null || true)"
 BG="${BG:-lab}"
 WALL="/usr/local/share/vmwm/wallpapers/$BG.png"
 [[ -f "$WALL" ]] || WALL="/usr/local/share/vmwm/wallpapers/lab.png"
+THEME_FILE="$HOME/.config/vmwm-creativity/theme"
+THEME="$(tr -d '[:space:]' < "$THEME_FILE" 2>/dev/null || true)"
+THEME_DIR="/usr/local/share/vmwm/creativity/themes/$THEME"
 LOG="$HOME/vmwm-autostart.log"
 
-spawn_fastfetch() {
-  local ff
-  ff='fastfetch -l arch --logo-type small --key-width 10 --structure "Title:OS:Kernel:Uptime:Packages:Shell:Display:WM:Terminal:CPU:GPU:Memory:Disk"'
-  case "$WM" in
-    sway|niri|wayfire)  # narrower tiled columns: no ASCII logo so nothing wraps
-      ff='fastfetch -l none --key-width 10 --structure "Title:OS:Kernel:Uptime:Packages:Shell:Display:WM:Terminal:CPU:GPU:Memory:Disk"' ;;
-  esac
-  nohup foot --app-id=vmwm-fastfetch --title="vmwm: $WM" -e fish -C "$ff" >/dev/null 2>&1 &
-}
-spawn_yazi() {
-  nohup foot --app-id=vmwm-yazi --title="vmwm: yazi" -e yazi "$HOME/lab-demo" >/dev/null 2>&1 &
-}
-spawn_htop() {
-  nohup foot --app-id=vmwm-htop --title="vmwm: htop" -e htop >/dev/null 2>&1 &
-}
-
 {
-  echo "== vmwm-autostart for $WM (background: $BG) at $(date -Is)"
+  echo "== vmwm-autostart for $WM (background: $BG, theme: ${THEME:-default}) at $(date -Is)"
 
   # 1) Noctalia shell (native Wayland shell, single instance)
   if ! pgrep -x noctalia >/dev/null 2>&1; then
@@ -36,30 +23,26 @@ spawn_htop() {
     noctalia msg wallpaper-get >/dev/null 2>&1 && break
     sleep 0.25
   done
-  noctalia msg wallpaper-set "$WALL" >/dev/null 2>&1 || true
 
-  # 2) Demo windows (set VMWM_DEMO=0 for a bare session).
-  # Launch order is tuned per compositor so all three stay readable:
-  #   dwindle/master-like (Hyprland, Wayfire): fastfetch, yazi, htop
-  #   Sway/River/niri (side columns):          yazi, htop, fastfetch
-  if [[ "${VMWM_DEMO:-1}" == "1" ]]; then
-    sleep 1
-    case "$WM" in
-      sway|river|niri)
-        spawn_yazi;   sleep 1.3
-        spawn_htop;   sleep 1.3
-        spawn_fastfetch ;;
-      *)
-        spawn_fastfetch; sleep 1.3
-        spawn_yazi;      sleep 1.3
-        spawn_htop ;;
-    esac
-    # Sway: give the three columns comfortable widths (yazi 24% | fastfetch 36% | htop 40%)
-    if [[ "$WM" == "sway" ]] && command -v swaymsg >/dev/null 2>&1; then
-      sleep 1.2
-      swaymsg -q '[app_id="vmwm-yazi"] resize set width 24 ppt' 2>/dev/null || true
-      swaymsg -q '[app_id="vmwm-fastfetch"] resize set width 36 ppt' 2>/dev/null || true
-      swaymsg -q '[app_id="vmwm-htop"] resize set width 40 ppt' 2>/dev/null || true
-    fi
+  # 2) Apply the palette / mode / wallpaper for the selected session.
+  if [[ -n "$THEME" && -d "$THEME_DIR" ]]; then
+    mode="$(tr -d '[:space:]' < "$THEME_DIR/mode" 2>/dev/null || echo dark)"
+    noctalia msg color-scheme-set custom "$THEME" >/dev/null 2>&1 || true
+    noctalia msg theme-mode-set "$mode" >/dev/null 2>&1 || true
+    noctalia msg config-reload >/dev/null 2>&1 || true
+    sleep 0.4
+    noctalia msg wallpaper-set "$THEME_DIR/wallpaper.png" >/dev/null 2>&1 || true
+  else
+    noctalia msg color-scheme-set custom vmwm >/dev/null 2>&1 || true
+    noctalia msg theme-mode-set dark >/dev/null 2>&1 || true
+    noctalia msg config-reload >/dev/null 2>&1 || true
+    sleep 0.4
+    noctalia msg wallpaper-set "$WALL" >/dev/null 2>&1 || true
+  fi
+
+  # 3) Re-apply the persisted Hyprland window border size (0/2/5/8 px).
+  if [[ "$WM" == "hyprland" ]] && command -v vmwm-border >/dev/null 2>&1; then
+    sleep 0.3
+    vmwm-border apply >/dev/null 2>&1 || true
   fi
 } >>"$LOG" 2>&1

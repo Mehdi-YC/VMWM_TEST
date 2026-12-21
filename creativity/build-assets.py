@@ -4,7 +4,7 @@
 Host-side only, no extra packages: uses Pillow to draw the 5 wallpapers and
 writes every theme's config files under creativity/themes/<name>/.
 
-Themes: hacker, bw, simple, old-era, playful
+Themes: hacker, bw, simple, old-era
 Run:  python3 creativity/build-assets.py
 """
 from __future__ import annotations
@@ -309,92 +309,6 @@ def wall_old_era(path: Path):
     big.save(path, optimize=True)
 
 
-def wall_playful(path: Path):
-    """Pastel day/night diagonal split landscape."""
-    S = 2
-    w, h = W * S, H * S
-    img = Image.new("RGBA", (w, h), (255, 244, 230, 255))
-    draw = ImageDraw.Draw(img, "RGBA")
-
-    # day side sky gradient
-    sky = vgrad((w, h), [(0.0, "#fff6e8"), (0.5, "#ffe8ee"), (1.0, "#d9f2ef")]).convert("RGBA")
-    img.alpha_composite(sky)
-    draw = ImageDraw.Draw(img, "RGBA")
-
-    def E(cx, cy, rx, ry, fill):
-        draw.ellipse([(cx - rx) * S, (cy - ry) * S, (cx + rx) * S, (cy + ry) * S], fill=fill)
-
-    def P(pts, fill):
-        draw.polygon([(x * S, y * S) for x, y in pts], fill=fill)
-
-    # soft sun + halo (day side, top-left)
-    E(170, 140, 150, 150, (255, 232, 180, 120))
-    E(170, 140, 96, 96, (255, 223, 150, 255))
-    E(170, 140, 74, 74, (255, 236, 188, 255))
-
-    # clouds
-    for cx, cy, cw, ch, a in [(330, 110, 110, 30, 235), (410, 96, 80, 24, 220), (120, 250, 120, 26, 190),
-                              (520, 190, 90, 22, 200), (60, 90, 80, 20, 200)]:
-        E(cx, cy, cw, ch, (255, 255, 255, a))
-        E(cx - cw * 0.45, cy + 6, cw * 0.55, ch * 0.85, (255, 255, 255, a))
-        E(cx + cw * 0.4, cy + 5, cw * 0.5, ch * 0.8, (255, 255, 255, a))
-
-    # night side: diagonal split from top (x=560) to bottom (x=0) ?
-    # right/bottom triangle in deep teal with stars
-    night = [(560, 0), (W, 0), (W, H), (0, H)]
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).polygon([(x * S, y * S) for x, y in night], fill=255)
-    night_img = vgrad((w, h), [(0.0, "#1f3a52"), (0.6, "#24506a"), (1.0, "#2f6b78")]).convert("RGBA")
-    img.paste(night_img, (0, 0), mask)
-    draw = ImageDraw.Draw(img, "RGBA")
-
-    # stars on night side
-    r = random.Random(5)
-    for _ in range(150):
-        x, y = r.uniform(300, 1270), r.uniform(10, 520)
-        if x < 560 - (y * 0.7) + 20:  # keep on night side
-            continue
-        rad = r.choice([1.2, 1.6, 2.2, 2.8])
-        col = r.choice([(255, 250, 220), (255, 226, 236), (200, 240, 245)])
-        E(x, y, rad, rad, col + (235,))
-        if rad > 2.1:
-            draw.line([((x - 6) * S, y * S), ((x + 6) * S, y * S)], fill=col + (170,), width=2 * S)
-            draw.line([(x * S, (y - 6) * S), (x * S, (y + 6) * S)], fill=col + (170,), width=2 * S)
-
-    # crescent moon (night side)
-    E(1050, 150, 64, 64, (255, 246, 214, 255))
-    E(1078, 132, 60, 60, (39, 74, 102, 255))
-
-    # pastel hills (layered at bottom, across both sides)
-    hills = [
-        ([(0, 620), (120, 560), (260, 600), (420, 520), (600, 590), (780, 530), (960, 600), (1120, 540), (1280, 600), (1280, 800), (0, 800)], (116, 196, 186, 235)),
-        ([(0, 680), (160, 620), (340, 670), (520, 600), (720, 670), (900, 620), (1100, 680), (1280, 640), (1280, 800), (0, 800)], (255, 183, 197, 230)),
-        ([(0, 740), (180, 690), (380, 730), (600, 680), (820, 740), (1040, 690), (1280, 730), (1280, 800), (0, 800)], (168, 230, 207, 245)),
-        ([(0, 790), (240, 750), (520, 785), (820, 745), (1100, 785), (1280, 760), (1280, 800), (0, 800)], (205, 180, 246, 245)),
-    ]
-    for pts, col in hills:
-        P(pts, col)
-
-    # little pastel trees / sparkles on hills
-    def tree(x, base, s, c1, c2):
-        P([(x, base - 34 * s), (x - 16 * s, base), (x + 16 * s, base)], c1)
-        P([(x, base - 22 * s), (x - 22 * s, base + 10 * s), (x + 22 * s, base + 10 * s)], c2)
-        draw.rectangle([(x - 3 * s) * S, (base + 10 * s) * S, (x + 3 * s) * S, (base + 22 * s) * S], fill=(120, 90, 110, 255))
-
-    for x, base, s in [(92, 700, 1.1), (140, 716, 0.8), (1100, 690, 1.0), (1160, 710, 0.8), (980, 720, 0.7)]:
-        tree(x, base, s, (84, 160, 154, 255), (104, 186, 176, 255))
-
-    # soft sparkle dots foreground
-    for x, y, rad in [(300, 660, 4), (500, 640, 3), (760, 700, 4), (900, 650, 3), (430, 720, 3)]:
-        E(x, y, rad, rad, (255, 255, 255, 220))
-
-    big = img.convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
-    big.save(path, optimize=True)
-
-
-# --------------------------------------------------------------------------- #
-# palette / config templates
-# --------------------------------------------------------------------------- #
 def palette_v2(base_name: str, c: dict) -> dict:
     """Build a Noctalia v2 palette JSON (dark + light variants). c: role->hex"""
     variant = {
@@ -523,6 +437,7 @@ def noctalia_settings(c: dict) -> str:
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
+corner_radius_scale = 0.0
 
 [accessibility]
 font_scale = 1.2
@@ -612,6 +527,18 @@ Super+LMB/RMB  Move / resize window
 [widget.shortcuts.actions]
 left = "none"
 
+# Window border size (Hyprland): click cycles 0 → 2 → 5 → 8 px
+[widget.border]
+type = "custom_button"
+glyph = "border-all"
+label = "0·2·5·8"
+peek = true
+peek_delay_ms = 80
+tooltip = "Window border (Hyprland) · click: cycle 0 / 2 / 5 / 8 px"
+
+[widget.border.actions]
+left = "exec /usr/local/bin/vmwm-border cycle"
+
 
 [bar.default]
 enabled = true
@@ -635,7 +562,7 @@ border_width = {b["border_width"]}
 shadow = {str(b["shadow"]).lower()}
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session" ]
+end = [ "color_picker", "screenshot", "annotate", "border", "themeswitch", "shortcuts", "network", "session" ]
 '''
 
 
@@ -718,7 +645,7 @@ hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
 
 hl.on("hyprland.start", function()
-    -- Lab VM: starts Noctalia + the 3 demo windows. On a real desktop (no
+    -- Lab VM: starts Noctalia (no demo apps auto-started). On a real desktop (no
     -- vmwm-autostart) simply starts Noctalia.
     hl.exec_cmd("sh -c 'if [ -x /usr/local/bin/vmwm-autostart ]; then exec /usr/local/bin/vmwm-autostart hyprland; else exec noctalia; fi'")
 end)
@@ -997,70 +924,15 @@ success_symbol = "[╰─❯](bold #ffb347)"
 error_symbol = "[╰─❯](bold #ff6e8a)"
 ''',
     ),
-    "playful": dict(
-        name="playful", mode="light", title="playful", palette_base="VMWM Playful",
-        hypr=dict(gaps_in=12, gaps_out=16, border=3, active=["rgb(ff9ec7)", "rgb(7ad7e8)"], angle=45,
-                  inactive="rgba(f2dbe6cc)", rounding=14, active_opacity=1.0, inactive_opacity=0.96,
-                  blur=True, blur_size=4, blur_passes=2, shadow=True, shadow_range=14,
-                  shadow_color="0x33b06a8a", bezier=0.9, speed=5),
-        bar=dict(thickness=36, padding=16, spacing=10, margin_ends=24, margin_edge=6, radius=18,
-                 opacity=0.9, border="#f7c8d8", border_width=1.5, shadow=True),
-        foot=dict(alpha=0.90, term_bg="#fff8f0", term_fg="#5b4652", term_cursor="#f48fb1",
-                  term_cursor_text="#fff8f0", term_sel_bg="#ffd6e6", term_sel_fg="#4a3b45",
-                  ansi_normal=N_PLAY, ansi_bright=B_PLAY),
-        yazi=dict(hl_fg="#ffffff", hl_bg="#f48fb1", cwd="#d76a95", border="#f0c9d8",
-                  accent="#e0689a", dim="#a98c9c", status="#8a6a7a",
-                  sel_fg="#ffffff", sel_bg="#5fb3c4", warn_fg="#5b4652", warn_bg="#ffd166"),
-        palette=dict(
-            primary="#e0689a", on_primary="#ffffff",
-            primary_container="#ffd6e6", on_primary_container="#5a2440",
-            secondary="#5fb3c4", on_secondary="#ffffff",
-            secondary_container="#cdeef3", on_secondary_container="#123c43",
-            tertiary="#e8a93c", on_tertiary="#ffffff",
-            tertiary_container="#ffe8b8", on_tertiary_container="#4a3208",
-            error="#e5526e", on_error="#ffffff", error_container="#ffd6dc", on_error_container="#5a1420",
-            surface="#fff8f0", on_surface="#4a3b45", surface_variant="#f9dfe9", on_surface_variant="#7c6473",
-            surface_dim="#fff1f5", surface_bright="#ffffff",
-            surface_container_lowest="#ffffff", surface_container_low="#fff8f4",
-            surface_container="#fde8ef", surface_container_high="#f9dfe9", surface_container_highest="#f4d5e1",
-            outline="#b58fa3", outline_variant="#f0c9d8",
-            hover="#ffe3ee", on_hover="#4a3b45", background="#fff4ea", on_background="#4a3b45"),
-        starship='''add_newline = true
-format = "[✿ ](bold #f48fb1)$username$hostname$directory$git_branch$character"
 
-[username]
-show_always = true
-style_user = "bold #e0689a"
-style_root = "bold #e5526e"
-format = "[$user]($style)"
-
-[hostname]
-ssh_only = false
-style = "bold #5fb3c4"
-format = "[@$hostname]($style) "
-
-[directory]
-style = "bold #8a6fb0"
-truncation_length = 3
-format = "[$path](bold #8a6fb0) "
-
-[git_branch]
-style = "bold #4fa8b8"
-format = "[$branch]($style) "
-
-[character]
-success_symbol = "[❯](bold #f48fb1)"
-error_symbol = "[❯](bold #e5526e)"
-''',
-    ),
 }
 
 # Per-theme animation feel + lock screen widgets (Noctalia [lockscreen] /
 # [lockscreen_widgets]). Output connector on the lab VM is "Virtual-1".
 EXTRA = {
     "hacker": dict(
-        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=3, popin="popin 75%",
-                  ws="slidevert", ws_speed=3),
+        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=2, popin="popin 75%",
+                  ws="slidevert", ws_speed=2),
         lock=dict(
             transition='[ "crt" ]', duration=300, tint_color="#020604",
             tint_intensity=0.50, blur_intensity=0.30,
@@ -1114,8 +986,8 @@ shadow = false
 '''),
     ),
     "bw": dict(
-        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=3, popin="",
-                  ws="fade", ws_speed=3),
+        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=2, popin="",
+                  ws="fade", ws_speed=2),
         lock=dict(
             transition='[ "fade" ]', duration=300, tint_color="#050505",
             tint_intensity=0.45, blur_intensity=0.50,
@@ -1154,8 +1026,8 @@ shadow = false
 '''),
     ),
     "simple": dict(
-        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=3, popin="popin 95%",
-                  ws="slidevert", ws_speed=3),
+        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=2, popin="popin 95%",
+                  ws="slidevert", ws_speed=2),
         lock=dict(
             transition='[ "fade" ]', duration=300, tint_color="#f7f9fb",
             tint_intensity=0.55, blur_intensity=0.60,
@@ -1197,8 +1069,8 @@ shadow = false
 '''),
     ),
     "old-era": dict(
-        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=3, popin="popin 90%",
-                  ws="slide", ws_speed=3),
+        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=2, popin="popin 90%",
+                  ws="slide", ws_speed=2),
         lock=dict(
             transition='[ "pixel" ]', duration=300, tint_color="#17122b",
             tint_intensity=0.55, blur_intensity=0.25,
@@ -1260,72 +1132,10 @@ background_padding = 12.0
 shadow = true
 '''),
     ),
-    "playful": dict(
-        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=3, popin="popin 85%",
-                  ws="slide", ws_speed=3),
-        lock=dict(
-            transition='[ "honeycomb", "disc" ]', duration=300, tint_color="#fff4ea",
-            tint_intensity=0.35, blur_intensity=0.50,
-            widgets='''[lockscreen_widgets.widget.lock_clock]
-type = "clock"
-output = "Virtual-1"
-cx = 640.0
-cy = 195.0
-box_width = 360.0
-box_height = 130.0
-rotation = 0.0
 
-[lockscreen_widgets.widget.lock_clock.settings]
-clock_style = "digital"
-format = "{:%H:%M}"
-color = "#e0689a"
-background = true
-background_color = "#fff8f0"
-background_opacity = 0.86
-background_radius = 28.0
-background_padding = 18.0
-shadow = true
-
-[lockscreen_widgets.widget.lock_date]
-type = "clock"
-output = "Virtual-1"
-cx = 640.0
-cy = 285.0
-box_width = 360.0
-box_height = 45.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_date.settings]
-clock_style = "digital"
-format = "{:%A %d %B}"
-color = "#8a6fb0"
-background = false
-shadow = true
-
-[lockscreen_widgets.widget.lock_label]
-type = "label"
-output = "Virtual-1"
-cx = 640.0
-cy = 430.0
-box_width = 430.0
-box_height = 92.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_label.settings]
-title = "have a lovely day"
-description = "take a deep breath — press any key to unlock"
-color = "#5b4652"
-background = true
-background_color = "#ffe3ee"
-background_opacity = 0.86
-background_radius = 22.0
-background_padding = 14.0
-shadow = true
-'''),
-    ),
 }
 
-# Only the hacker wallpaper is generated here. bw / simple / old-era / playful
+# Only the hacker wallpaper is generated here. bw / simple / old-era
 # wallpapers are real internet images kept in their theme folders (see
 # creativity/SOURCES.md) and are never overwritten by this script.
 WALLPAPERS = {

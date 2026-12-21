@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=labwc
+Comment=VMWM lab labwc session (Noctalia shell)
+Exec=/usr/local/bin/vmwm-session labwc
+Type=Application
+DesktopNames=labwc;wlroots

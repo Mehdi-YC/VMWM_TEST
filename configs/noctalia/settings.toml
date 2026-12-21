@@ -3,6 +3,7 @@
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
+corner_radius_scale = 0.0
 
 [theme]
 source = "custom"
@@ -63,6 +64,18 @@ Super+LMB/RMB  Move / resize window
 [widget.shortcuts.actions]
 left = "none"
 
+# Window border size (Hyprland): click cycles 0 → 2 → 5 → 8 px
+[widget.border]
+type = "custom_button"
+glyph = "border-all"
+label = "0·2·5·8"
+peek = true
+peek_delay_ms = 80
+tooltip = "Window border (Hyprland) · click: cycle 0 / 2 / 5 / 8 px"
+
+[widget.border.actions]
+left = "exec /usr/local/bin/vmwm-border cycle"
+
 # Full-length top bar, barely rounded corners (2 px), minimal widgets:
 # launcher + workspaces | clock | network, volume, session
 [bar.default]
@@ -85,4 +98,4 @@ border_width = 0.0
 shadow = false
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "shortcuts", "network", "session" ]
+end = [ "color_picker", "screenshot", "annotate", "border", "shortcuts", "network", "session" ]

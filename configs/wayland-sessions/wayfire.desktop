@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Wayfire
+Comment=VMWM lab Wayfire session (Noctalia shell)
+Exec=/usr/local/bin/vmwm-session wayfire
+Type=Application
+DesktopNames=Wayfire;wlroots

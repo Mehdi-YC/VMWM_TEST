@@ -28,6 +28,7 @@ sudo install -Dm755 "$STAGE/bin/vmwm-session"   /usr/local/bin/vmwm-session
 sudo install -Dm755 "$STAGE/bin/vmwm-autostart" /usr/local/bin/vmwm-autostart
 sudo install -Dm755 "$STAGE/bin/vmwm-use"       /usr/local/bin/vmwm-use
 sudo install -Dm755 "$STAGE/bin/vmwm-bg"        /usr/local/bin/vmwm-bg
+sudo install -Dm755 "$STAGE/bin/vmwm-border"    /usr/local/bin/vmwm-border
 sudo install -Dm644 "$STAGE/wallpaper.png"      /usr/local/share/vmwm/wallpaper.png
 sudo mkdir -p /usr/local/share/vmwm/wallpapers
 sudo cp -a "$STAGE/wallpapers/." /usr/local/share/vmwm/wallpapers/
@@ -56,6 +57,26 @@ mkdir -p "$HOME/.config/noctalia/palettes"
 cp -a "$STAGE/noctalia/palettes/." "$HOME/.config/noctalia/palettes/"
 install -m644 "$STAGE/bash_profile"     "$HOME/.bash_profile"
 
+# Keep pristine copies of the main-branch configs so default sessions can
+# restore them after a creativity theme session.
+sudo mkdir -p /usr/local/share/vmwm/default-configs
+sudo install -m644 "$HOME/.config/hypr/hyprland.lua"        /usr/local/share/vmwm/default-configs/hyprland.lua
+sudo install -m644 "$HOME/.config/foot/foot.ini"            /usr/local/share/vmwm/default-configs/foot.ini
+sudo install -m644 "$HOME/.config/starship.toml"            /usr/local/share/vmwm/default-configs/starship.toml
+sudo install -m644 "$HOME/.config/yazi/theme.toml"          /usr/local/share/vmwm/default-configs/yazi-theme.toml
+sudo install -m644 "$HOME/.config/noctalia/settings.toml"   /usr/local/share/vmwm/default-configs/noctalia-settings.toml
+sudo install -m644 "$HOME/.config/noctalia/palettes/vmwm.json" /usr/local/share/vmwm/default-configs/vmwm.json
+
+# Register the VMWM lab Wayland sessions (all compositors in the same VM)
+if [[ -d "$STAGE/wayland-sessions" ]]; then
+  sudo mkdir -p /usr/share/wayland-sessions
+  sudo cp -a "$STAGE/wayland-sessions/." /usr/share/wayland-sessions/
+  sudo chmod 644 /usr/share/wayland-sessions/*.desktop
+  if ! command -v uwsm >/dev/null 2>&1; then
+    sudo rm -f /usr/share/wayland-sessions/hyprland-uwsm.desktop
+  fi
+fi
+
 # fish as the login/interactive shell (tty1 autostart hook lives in config.fish)
 if [[ "$(getent passwd lab | cut -d: -f7)" != "/usr/bin/fish" ]]; then
   sudo chsh -s /usr/bin/fish lab
@@ -69,11 +90,28 @@ mkdir -p "$HOME/lab-demo/projects/src" "$HOME/lab-demo/dotfiles" "$HOME/lab-demo
 [[ -f "$HOME/lab-demo/dotfiles/starship.toml" ]] || cp "$STAGE/starship.toml" "$HOME/lab-demo/dotfiles/starship.toml"
 [[ -f "$HOME/lab-demo/notes/shortcuts.md" ]] || printf '# Shortcuts\n\nSuper+Return foot\nSuper+E yazi\nSuper+B firefox\nSuper+P launcher\nSuper+Q close\nSuper+Space float\nSuper+M fullscreen\nSuper+1..4 workspaces\n' > "$HOME/lab-demo/notes/shortcuts.md"
 
-# tty1 autologin -> ~/.bash_profile -> vmwm-session
-sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
-sudo install -m644 "$STAGE/getty-autologin.conf" \
-     /etc/systemd/system/getty@tty1.service.d/autologin.conf
-sudo systemctl daemon-reload
+# Display manager: Ly (minimal TUI DM listing every Wayland compositor and
+# every creativity Hyprland theme). Fallback to tty1 autologin if unavailable.
+if ! command -v ly-dm >/dev/null 2>&1; then
+  sudo pacman -S --needed --noconfirm ly >/dev/null 2>&1 || true
+fi
+if command -v ly-dm >/dev/null 2>&1; then
+  sudo sed -i \
+    -e 's|^waylandsessions = .*|waylandsessions = /usr/share/wayland-sessions:/usr/local/share/wayland-sessions|' \
+    -e 's|^shell = true|shell = false|' \
+    -e 's|^initial_info_text = .*|initial_info_text = VMWM lab|' \
+    /etc/ly/config.ini
+  sudo rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf
+  sudo rmdir /etc/systemd/system/getty@tty1.service.d 2>/dev/null || true
+  sudo systemctl daemon-reload
+  sudo systemctl mask getty@tty1.service >/dev/null 2>&1 || true
+  sudo systemctl enable ly@tty1.service >/dev/null 2>&1 || true
+else
+  sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+  sudo install -m644 "$STAGE/getty-autologin.conf" \
+       /etc/systemd/system/getty@tty1.service.d/autologin.conf
+  sudo systemctl daemon-reload
+fi
 
 # Default session (changes only take effect on the next boot)
 if [[ ! -f /etc/vmwm/session ]]; then

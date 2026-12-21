@@ -47,18 +47,18 @@ hl.config({
     },
 })
 
--- Simple, visible animations (open popin, move, border pulse, fade, workspace slide)
+-- Snappy animations (speed 2 = 200 ms; higher speed = slower in Hyprland)
 hl.curve("smooth", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.0 } } })
 
-hl.animation({ leaf = "global",      enabled = true, speed = 8, bezier = "default" })
-hl.animation({ leaf = "windows",     enabled = true, speed = 4, bezier = "smooth" })
-hl.animation({ leaf = "windowsIn",   enabled = true, speed = 4, bezier = "smooth", style = "popin 90%" })
-hl.animation({ leaf = "windowsOut",  enabled = true, speed = 3, bezier = "smooth", style = "popin 80%" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "smooth" })
-hl.animation({ leaf = "border",      enabled = true, speed = 5, bezier = "smooth" })
-hl.animation({ leaf = "fade",        enabled = true, speed = 5, bezier = "smooth" })
-hl.animation({ leaf = "layers",      enabled = true, speed = 4, bezier = "smooth" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 4, bezier = "smooth", style = "slidevert" })
+hl.animation({ leaf = "global",      enabled = true, speed = 2, bezier = "default" })
+hl.animation({ leaf = "windows",     enabled = true, speed = 2, bezier = "smooth" })
+hl.animation({ leaf = "windowsIn",   enabled = true, speed = 2, bezier = "smooth", style = "popin 90%" })
+hl.animation({ leaf = "windowsOut",  enabled = true, speed = 2, bezier = "smooth", style = "popin 80%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 2, bezier = "smooth" })
+hl.animation({ leaf = "border",      enabled = true, speed = 2, bezier = "smooth" })
+hl.animation({ leaf = "fade",        enabled = true, speed = 2, bezier = "smooth" })
+hl.animation({ leaf = "layers",      enabled = true, speed = 2, bezier = "smooth" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 2, bezier = "smooth", style = "slidevert" })
 
 -- Touchpad gestures: 3-finger horizontal/vertical swipe switches workspaces
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
@@ -68,7 +68,7 @@ hl.gesture({ fingers = 3, direction = "vertical",   action = "workspace" })
 hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
 
--- ---- Start Noctalia shell + demo windows -----------------------------------
+-- ---- Start Noctalia shell (no demo apps are auto-started) ------------------
 hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/local/bin/vmwm-autostart hyprland")
 end)

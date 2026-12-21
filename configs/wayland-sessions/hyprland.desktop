@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Hyprland
+Comment=VMWM lab Hyprland session (default configs, Noctalia shell)
+Exec=/usr/local/bin/vmwm-session hyprland
+Type=Application
+DesktopNames=Hyprland
+Keywords=tiling;wayland;compositor;

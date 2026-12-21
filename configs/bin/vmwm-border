@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Cycle the Hyprland window border size (0, 2, 5 or 8 px) and persist it.
+# Usage: vmwm-border [cycle|apply|0|2|5|8]
+set -u
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="$CONFIG_HOME/vmwm-creativity"
+STATE_FILE="$STATE_DIR/border"
+SIZES=(0 2 5 8)
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d /run/user/1000 ]]; then
+  export XDG_RUNTIME_DIR=/run/user/1000
+fi
+if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -d "${XDG_RUNTIME_DIR:-/nonexistent}/hypr" ]]; then
+  sig="$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1 || true)"
+  [[ -n "$sig" ]] && export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+fi
+
+mkdir -p "$STATE_DIR"
+cur="$(tr -d '[:space:]' < "$STATE_FILE" 2>/dev/null || true)"
+case "$cur" in 0|2|5|8) ;; *) cur=2 ;; esac
+
+action="${1:-cycle}"
+case "$action" in
+  cycle)
+    idx=0
+    for i in "${!SIZES[@]}"; do [[ "${SIZES[$i]}" == "$cur" ]] && idx=$i; done
+    n="${SIZES[$(((idx + 1) % ${#SIZES[@]}))]}"
+    ;;
+  apply) n="$cur" ;;
+  0|2|5|8) n="$action" ;;
+  -h|--help) echo "usage: vmwm-border [cycle|apply|0|2|5|8]"; exit 0 ;;
+  *) echo "vmwm-border: invalid value '$action' (use 0, 2, 5 or 8)" >&2; exit 2 ;;
+esac
+printf '%s\n' "$n" > "$STATE_FILE"
+
+# Border size is a Hyprland setting; silently do nothing in other compositors.
+if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+  hyprctl eval "hl.config({ general = { border_size = $n } })" >/dev/null 2>&1 || true
+fi
+printf '%s\n' "$n"

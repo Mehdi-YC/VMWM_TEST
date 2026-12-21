@@ -1,9 +1,57 @@
 #!/usr/bin/env bash
-# VMWM lab session launcher. Reads the selected compositor from
-# /etc/vmwm/session and starts it on the current tty (tty1 autologin).
+# VMWM lab session launcher. Usage: vmwm-session [wm] [theme]
+# With no arguments reads the default compositor from /etc/vmwm/session.
+# If a creativity theme name is passed (Hyprland only), that theme's configs
+# are installed before the compositor starts.
 set -u
-WM="$(tr -d '[:space:]' < /etc/vmwm/session 2>/dev/null || true)"
+WM="${1:-$(tr -d '[:space:]' < /etc/vmwm/session 2>/dev/null || true)}"
 WM="${WM:-hyprland}"
+THEME="${2:-}"
+
+DEFAULTS="/usr/local/share/vmwm/default-configs"
+THEMES="/usr/local/share/vmwm/creativity/themes"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+restore_defaults() {
+  [[ -d "$DEFAULTS" ]] || return 0
+  mkdir -p "$CONFIG_HOME/hypr" "$CONFIG_HOME/foot" "$CONFIG_HOME/yazi" "$CONFIG_HOME/noctalia/palettes"
+  [[ -f "$DEFAULTS/hyprland.lua" ]] && install -m644 "$DEFAULTS/hyprland.lua" "$CONFIG_HOME/hypr/hyprland.lua"
+  [[ -f "$DEFAULTS/foot.ini" ]] && install -m644 "$DEFAULTS/foot.ini" "$CONFIG_HOME/foot/foot.ini"
+  [[ -f "$DEFAULTS/starship.toml" ]] && install -m644 "$DEFAULTS/starship.toml" "$CONFIG_HOME/starship.toml"
+  [[ -f "$DEFAULTS/yazi-theme.toml" ]] && install -m644 "$DEFAULTS/yazi-theme.toml" "$CONFIG_HOME/yazi/theme.toml"
+  [[ -f "$DEFAULTS/noctalia-settings.toml" ]] && install -m644 "$DEFAULTS/noctalia-settings.toml" "$CONFIG_HOME/noctalia/settings.toml"
+  [[ -f "$DEFAULTS/vmwm.json" ]] && install -m644 "$DEFAULTS/vmwm.json" "$CONFIG_HOME/noctalia/palettes/vmwm.json"
+  rm -f "$CONFIG_HOME/vmwm-creativity/theme"
+}
+
+apply_theme() {
+  local src="$THEMES/$THEME"
+  [[ -n "$THEME" && -d "$src" ]] || return 1
+  mkdir -p "$CONFIG_HOME/hypr" "$CONFIG_HOME/foot" "$CONFIG_HOME/yazi" "$CONFIG_HOME/noctalia/palettes" "$CONFIG_HOME/vmwm-creativity"
+  install -m644 "$src/hyprland.lua"          "$CONFIG_HOME/hypr/hyprland.lua"
+  install -m644 "$src/foot.ini"              "$CONFIG_HOME/foot/foot.ini"
+  install -m644 "$src/starship.toml"         "$CONFIG_HOME/starship.toml"
+  install -m644 "$src/yazi-theme.toml"       "$CONFIG_HOME/yazi/theme.toml"
+  install -m644 "$src/palette.json"          "$CONFIG_HOME/noctalia/palettes/$THEME.json"
+  install -m644 "$src/noctalia-settings.toml" "$CONFIG_HOME/noctalia/settings.toml"
+  printf '%s\n' "$THEME" > "$CONFIG_HOME/vmwm-creativity/theme"
+}
+
+if [[ -n "$THEME" && -d "$THEMES/$THEME" && "$WM" == "hyprland" ]]; then
+  apply_theme || true
+else
+  restore_defaults || true
+fi
+
+# Drop GUI-saved lockscreen overrides so theme/main lockscreen widgets apply.
+STATE_TOML="$HOME/.local/state/noctalia/settings.toml"
+if [[ -f "$STATE_TOML" ]]; then
+  awk '
+    /^[[:space:]]*\[+lockscreen/ { skip = 1; next }
+    /^[[:space:]]*\[/ { skip = 0 }
+    !skip { print }
+  ' "$STATE_TOML" > "$STATE_TOML.tmp" && mv "$STATE_TOML.tmp" "$STATE_TOML"
+fi
 
 export VMWM_AUTOSTARTED=1
 export XDG_SESSION_TYPE=wayland
@@ -21,7 +69,7 @@ export PATH="$HOME/.local/bin:$PATH"
 LOG="$HOME/vmwm-session.log"
 : > "$LOG"
 exec >"$LOG" 2>&1
-echo "== vmwm-session: starting '$WM' at $(date -Is)"
+echo "== vmwm-session: starting '$WM'${THEME:+ (theme: $THEME)} at $(date -Is)"
 echo "== tty=$(tty 2>/dev/null || echo '?') XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-unset}"
 
 case "$WM" in
