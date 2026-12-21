@@ -142,14 +142,17 @@ noctalia msg wallpaper-set "$src/wallpaper.png" >/dev/null 2>&1 || true
 sleep 0.8
 
 # 4) restart the demo terminals (foot + starship + yazi + htop) so they pick
-#    up the new foot palette, starship prompt and yazi theme.
-pkill -f "foot --app-id=vmwm-" >/dev/null 2>&1 || true
-sleep 0.5
-nohup foot --app-id=vmwm-fastfetch --title="vmwm: $target" -e fish -C "$DEMO_FASTFETCH" >/dev/null 2>&1 &
-sleep 1.3
-nohup foot --app-id=vmwm-yazi --title="vmwm: yazi" -e yazi "$HOME/lab-demo" >/dev/null 2>&1 &
-sleep 1.3
-nohup foot --app-id=vmwm-htop --title="vmwm: htop" -e htop >/dev/null 2>&1 &
-sleep 2
+#    up the new foot palette, starship prompt and yazi theme. On a real
+#    desktop set VMWM_THEME_DEMO=0 to keep your own open windows untouched.
+if [[ "${VMWM_THEME_DEMO:-1}" == "1" ]]; then
+  pkill -f "foot --app-id=vmwm-" >/dev/null 2>&1 || true
+  sleep 0.5
+  nohup foot --app-id=vmwm-fastfetch --title="vmwm: $target" -e fish -C "$DEMO_FASTFETCH" >/dev/null 2>&1 &
+  sleep 1.3
+  nohup foot --app-id=vmwm-yazi --title="vmwm: yazi" -e yazi "$HOME/lab-demo" >/dev/null 2>&1 &
+  sleep 1.3
+  nohup foot --app-id=vmwm-htop --title="vmwm: htop" -e htop >/dev/null 2>&1 &
+  sleep 2
+fi
 
 log "theme set to '$target' ($mode)"

@@ -343,125 +343,158 @@ packages on the host are untouched.
 (When booting an old image for the first time, cloud-init takes ~30 s on
 boot; that is normal.)
 
-## Install on Fedora
 
-### A. Host side (the whole VM lab — what this machine uses)
+## Install on Fedora (real desktop)
+
+How to install this Hyprland + Noctalia desktop setup on a real Fedora
+machine (not the VM lab — for the VM lab see **Quick start** / **Manual base
+rebuild** above). You need an existing graphical session / display manager
+capable of launching Hyprland.
+
+### 1. Packages
 
 ```bash
-# 1. Host tools (no libvirt / no root services needed, only KVM + user-space QEMU)
-sudo dnf install -y qemu-system-x86 qemu-img socat ImageMagick python3-pillow \
-                    curl openssh-clients tar git
-sudo usermod -aG kvm "$USER"          # only if /dev/kvm is not already writable by you
-newgrp kvm                             # or log out / back in
-ls -l /dev/kvm                         # must be rw for your user; AMD-V / VT-x enabled in BIOS
+# Hyprland + portal + Noctalia (Fedora 44+ has noctalia in the official repo)
+sudo dnf install -y hyprland xdg-desktop-portal-hyprland noctalia \
+  foot fish starship firefox htop grim slurp wl-clipboard fastfetch git curl
 
-# 2. Clone and build the frozen template (images are not stored in git)
-git clone https://github.com/Mehdi-YC/VMWM_TEST.git
-cd VMWM_TEST
-./scripts/fetch-image.sh               # downloads Arch cloud image + verifies SHA256
-./scripts/init.sh                      # lab-only SSH key + cloud-init files (nothing in ~/.ssh)
-./scripts/new-vm.sh base_completed     # overlay on top of the cloud image
-./scripts/run-vm.sh base_completed     # boots Hyprland, SSH on 127.0.0.1:2222
-./scripts/lab-ssh.sh base_completed 'sudo pacman -Syu --noconfirm && sudo reboot'
+# Older Fedora / newer Hyprland + Noctalia via COPR (optional, same as host):
+# sudo dnf copr enable lionheartp/Hyprland
+# sudo dnf install -y hyprland xdg-desktop-portal-hyprland noctalia-git
 
-# 3. Install the lab packages inside the VM (all from Arch extra)
-./scripts/lab-ssh.sh base_completed 'sudo pacman -S --needed --noconfirm \
-  hyprland sway niri river-classic labwc wayfire noctalia foot fish starship \
-  yazi helix rustup bun firefox fastfetch htop grim slurp wl-clipboard \
-  xorg-xwayland ttf-dejavu ttf-jetbrains-mono-nerd noto-fonts ttf-liberation'
-./scripts/lab-ssh.sh base_completed 'sudo reboot'
+# Fonts used by foot/yazi/starship
+sudo dnf install -y jetbrains-mono-fonts-all dejavu-sans-fonts
+# (install "JetBrainsMono Nerd Font" from nerdfonts.com if the repo package lacks the Nerd variant)
 
-# 4. Push the lab configs/scripts/wallpapers into the VM, then freeze the template
-./scripts/provision.sh base_completed
-./scripts/lab-ssh.sh base_completed 'sudo reboot'
-./scripts/stop-vm.sh base_completed && chmod 444 images/base_completed.qcow2
+# Rust apps — install from upstream if not available in your Fedora repos:
+#   rustup: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+#   yazi:   https://github.com/sxyazi/yazi/releases  (or: cargo install --locked yazi-fm yazi-cli)
+#   helix:  sudo dnf install helix  (or a release binary from github.com/helix-editor/helix/releases)
+#   bun:    curl -fsSL https://bun.sh/install | bash
 
-# 5. Create overlays / screenshots as needed
-./scripts/new-vm.sh wm-hyprland --backing base_completed
-./scripts/run-vm.sh wm-hyprland        # add VMWM_DISPLAY=gtk for a visible QEMU window
-./scripts/lab-ssh.sh wm-hyprland
+chsh -s /usr/bin/fish        # fish as your login shell
 ```
 
-> Screenshots under `screenshots/` (including `creativity/`) are a frozen
-> baseline in git — only rerun `scripts/capture-all.sh` or
-> `creativity/capture-themes.sh` when you explicitly want new captures.
-
-### B. Just the creativity themes on an existing Fedora Hyprland desktop
-
-The theme switcher only needs what a Hyprland + Noctalia desktop already
-has (`hyprland`, `noctalia`, `foot`, `fish`, `starship`, `yazi`, `htop`,
-`grim`), no additional packages:
+### 2. Copy the Hyprland, Noctalia, foot, starship and yazi configs
 
 ```bash
-git clone https://github.com/Mehdi-YC/VMWM_TEST.git && cd VMWM_TEST
+git clone https://github.com/Mehdi-YC/VMWM_TEST.git ~/VMWM_TEST
+cd ~/VMWM_TEST
 
-# install the switcher + 5 themes (script + configs, no systemd units)
+# Back up what you already have
+cp -a ~/.config/hypr ~/.config/hypr.bak 2>/dev/null || true
+cp -a ~/.config/noctalia ~/.config/noctalia.bak 2>/dev/null || true
+
+mkdir -p ~/.config/{hypr,noctalia/palettes,foot,yazi}
+cp configs/hypr/hyprland.lua            ~/.config/hypr/hyprland.lua
+cp configs/noctalia/settings.toml       ~/.config/noctalia/settings.toml
+cp configs/noctalia/palettes/vmwm.json  ~/.config/noctalia/palettes/vmwm.json
+cp configs/foot/foot.ini                ~/.config/foot/foot.ini
+cp configs/starship.toml                ~/.config/starship.toml
+cp configs/yazi/yazi.toml configs/yazi/theme.toml ~/.config/yazi/
+```
+
+- `configs/hypr/hyprland.lua` is the lab file and starts the VM demo apps via
+  `/usr/local/bin/vmwm-autostart`. On a real PC replace the
+  `hl.on("hyprland.start", ...)` block with your normal autostart, e.g.:
+
+  ```lua
+  hl.on("hyprland.start", function()
+      hl.exec_cmd("noctalia")
+  end)
+  ```
+
+  All shortcuts stay the same: `Super+Return` foot, `Super+E` yazi,
+  `Super+B` Firefox, `Super+P` launcher, `Super+C` color picker,
+  `Print` region screenshot → annotate, `Shift+Print` fullscreen screenshot,
+  `Super+Shift+D` live annotation, `Super+Q/Space/M/T`, arrows, `1..4`.
+- Set your wallpaper once Noctalia is running:
+  `noctalia msg wallpaper-set ~/Pictures/your-wallpaper.png`.
+- **fish**: do not copy `configs/fish/config.fish` verbatim (it auto-starts
+  Hyprland on tty1 for the VM). Use only:
+
+  ```fish
+  # ~/.config/fish/config.fish
+  set -g fish_greeting
+  if status is-interactive
+      starship init fish | source
+  end
+  ```
+
+- Log in by launching `Hyprland` from a TTY or selecting Hyprland in your
+  display manager. Configure Noctalia's bar (`Super+P` launcher, palette
+  widgets) and your apps from the bar.
+
+### 3. Install the creativity themes (optional)
+
+```bash
 sudo install -Dm755 creativity/theme-switcher.sh /usr/local/bin/vmwm-hypr-theme
 sudo rm -rf /usr/local/share/vmwm/creativity
 sudo mkdir -p /usr/local/share/vmwm/creativity
 sudo cp -a creativity/themes /usr/local/share/vmwm/creativity/themes
 sudo chmod -R a+rX /usr/local/share/vmwm/creativity
 
-# backup your current configs first, then try a theme
-cp -a ~/.config/hypr ~/.config/hypr.bak
-cp -a ~/.config/noctalia ~/.config/noctalia.bak
-vmwm-hypr-theme playful               # hacker, bw, simple, old-era, playful
-vmwm-hypr-theme next                  # or bind Super+Alt+T / Noctalia palette widget
+# Lock-screen widgets are authored for the 1280x800 VM; retarget the output
+# to your real monitor connector (check with: hyprctl monitors | grep Monitor)
+sudo sed -i 's/output = "Virtual-1"/output = "eDP-1"/g' \
+  /usr/local/share/vmwm/creativity/themes/*/noctalia-settings.toml
+
+# Switch (VMWM_THEME_DEMO=0 keeps your own foot windows instead of spawning the 3 lab demo windows)
+VMWM_THEME_DEMO=0 vmwm-hypr-theme playful     # hacker | bw | simple | old-era | playful | next | prev
 ```
 
-On a real desktop, edit the `output = "Virtual-1"` lines in
-`/usr/local/share/vmwm/creativity/themes/*/noctalia-settings.toml` to your
-monitor connector (`hyprctl monitors` → e.g. `eDP-1`, `DP-2`) so lock screen
-widgets target your screen. `Super+Return/E/B/P/C`, screenshots, etc. from the
-main `configs/hypr/hyprland.lua` are preserved in every theme.
+- Bar: palette icon (click = next, right-click = previous; hover peeks the
+  theme name) and `Super+Alt+T` = next theme (reload Hyprland with
+  `hyprctl reload` after switching).
+- Lock screen: `noctalia msg session lock`. Per-theme widgets use positions
+  in `cx`/`cy` tuned for 1280×800; edit `~/.config/noctalia/settings.toml`
+  or use `noctalia msg lockscreen-widgets-edit` to place them on a larger
+  monitor. The themes ship `grace_period_seconds = 30` for the lab; remove
+  that line from the theme `noctalia-settings.toml` files (and rerun the
+  switcher) if you do not want passwordless unlock after locking.
+- To return to the main lab config: restore `~/.config/hypr.bak` /
+  `~/.config/noctalia.bak` or copy `configs/hypr/hyprland.lua` and
+  `configs/noctalia/settings.toml` again.
 
-## Install on Arch Linux
+## Install on Arch Linux (real desktop)
 
-### A. Host side (run the VM lab from an Arch machine)
+Same desktop setup on a real Arch machine (again: **not** the VM lab — the
+host-side VM steps are in **Quick start** / **Manual base rebuild** above).
+
+### 1. Packages
+
+All of these are in official Arch repos:
 
 ```bash
-# 1. Host tools
-sudo pacman -S --needed qemu-full qemu-img socat imagemagick python-pillow \
-                    curl openssh tar git
-ls -l /dev/kvm                        # add yourself to kvm/video groups if needed:
-# sudo usermod -aG kvm,video "$USER" && newgrp kvm
-
-# 2. Clone and follow the same lab flow as Fedora
-git clone https://github.com/Mehdi-YC/VMWM_TEST.git
-cd VMWM_TEST
-./scripts/fetch-image.sh
-./scripts/init.sh
-./scripts/new-vm.sh base_completed
-./scripts/run-vm.sh base_completed
-# ... install the VM packages + provision as shown in "Manual base rebuild" above
+sudo pacman -S --needed hyprland xdg-desktop-portal-hyprland noctalia \
+  foot fish starship yazi helix rustup bun firefox htop fastfetch \
+  grim slurp wl-clipboard ttf-jetbrains-mono-nerd ttf-dejavu noto-fonts git curl
+chsh -s /usr/bin/fish
+# optional: rustup default stable
 ```
 
-Everything else (overlays, `vmwm-hypr-theme`, screenshots, teardown) is
-identical on both hosts. On Arch, `qemu-full` + `qemu-img` provide
-`qemu-system-x86_64` with virgl and `qemu-img`; `python-pillow` is only needed
-for `creativity/build-assets.py` and `creativity/make-gif.py`.
+### 2. Configs
 
-### B. Just the creativity themes on an existing Arch Hyprland desktop
+Use the exact same copy commands as in **Fedora → 2** (paths are identical),
+including the note about replacing the lab `hl.on("hyprland.start", ...)`
+autostart with your own (`hl.exec_cmd("noctalia")`), the fish config snippet
+and `noctalia msg wallpaper-set ...` for your wallpaper. Launch `Hyprland`
+from a TTY or via your display manager.
+
+### 3. Creativity themes
+
+Use the exact same commands as in **Fedora → 3**: install
+`creativity/theme-switcher.sh` as `/usr/local/bin/vmwm-hypr-theme`, copy
+`creativity/themes` to `/usr/local/share/vmwm/creativity/themes`, replace
+`output = "Virtual-1"` with your monitor connector (from `hyprctl monitors`)
+in the per-theme `noctalia-settings.toml`, then:
 
 ```bash
-git clone https://github.com/Mehdi-YC/VMWM_TEST.git && cd VMWM_TEST
-
-# same packages the lab VM uses (skip any you already have)
-sudo pacman -S --needed hyprland noctalia foot fish starship yazi htop grim
-
-sudo install -Dm755 creativity/theme-switcher.sh /usr/local/bin/vmwm-hypr-theme
-sudo rm -rf /usr/local/share/vmwm/creativity
-sudo mkdir -p /usr/local/share/vmwm/creativity
-sudo cp -a creativity/themes /usr/local/share/vmwm/creativity/themes
-sudo chmod -R a+rX /usr/local/share/vmwm/creativity
-
-cp -a ~/.config/hypr ~/.config/hypr.bak
-cp -a ~/.config/noctalia ~/.config/noctalia.bak
-vmwm-hypr-theme playful
-vmwm-hypr-theme next
+VMWM_THEME_DEMO=0 vmwm-hypr-theme playful
 ```
 
-Same note as Fedora: replace `output = "Virtual-1"` in the per-theme
-`noctalia-settings.toml` files with your real monitor connector for the lock
-screen widgets. Regenerate assets/wallpapers/GIF on Arch with
-`python3 creativity/build-assets.py` and `python3 creativity/make-gif.py`.
+On Arch, `noctalia`, `hyprland`, `foot`, `fish`, `starship`, `yazi`, `helix`,
+`rustup`, `bun`, `htop`, `grim`, `slurp`, `wl-clipboard` and the Nerd fonts
+all come from the official repos (no AUR needed). Regenerate themes/wallpapers
+locally with `python3 creativity/build-assets.py` (needs `python-pillow`) and
+the GIF with `python3 creativity/make-gif.py` if you change anything.

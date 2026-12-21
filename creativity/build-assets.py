@@ -717,7 +717,9 @@ hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("/usr/local/bin/vmwm-autostart hyprland")
+    -- Lab VM: starts Noctalia + the 3 demo windows. On a real desktop (no
+    -- vmwm-autostart) simply starts Noctalia.
+    hl.exec_cmd("sh -c 'if [ -x /usr/local/bin/vmwm-autostart ]; then exec /usr/local/bin/vmwm-autostart hyprland; else exec noctalia; fi'")
 end)
 
 local function bind(keys, disp, desc)
