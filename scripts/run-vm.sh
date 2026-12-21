@@ -18,7 +18,12 @@ rm -f "$(vm_monitor "$VM")" "$(vm_pidfile "$VM")"
 # Display/GPU: by default use virtio-vga-gl (virgl) + egl-headless so guests
 # get a real EGL/GBM renderer (required by niri, smoother for Hyprland and
 # Noctalia). Set VMWM_GL=0 for plain 2D virtio-vga + VNC on 127.0.0.1:5901.
-if [[ "${VMWM_GL:-1}" == "1" ]]; then
+if [[ "${VMWM_DISPLAY:-}" == "gtk" ]]; then
+  # Visible QEMU window on the current desktop session (GTK + virgl).
+  GPU_DEVICE="${VMWM_GPU:-virtio-vga-gl}"
+  DISPLAY_ARGS=(-display "gtk,gl=on")
+  GPU_MODE="gl"
+elif [[ "${VMWM_GL:-1}" == "1" ]]; then
   GPU_DEVICE="${VMWM_GPU:-virtio-vga-gl}"
   DISPLAY_ARGS=(-display "egl-headless${VMWM_EGL_OPTS:-}")
   GPU_MODE="gl"
