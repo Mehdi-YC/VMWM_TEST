@@ -2,8 +2,8 @@
 # Generate the shared wallpaper used by every WM in the lab.
 set -euo pipefail
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="$LAB_DIR/shared/wallpaper.png"
-mkdir -p "$LAB_DIR/shared"
+OUT="$LAB_DIR/shared/wallpapers/lab.png"
+mkdir -p "$LAB_DIR/shared/wallpapers"
 
 FONT_BOLD="$(fc-match -f '%{file}' 'DejaVu Sans:bold' 2>/dev/null || true)"
 FONT_REG="$(fc-match -f '%{file}' 'DejaVu Sans' 2>/dev/null || true)"
@@ -18,8 +18,9 @@ magick -size 1280x800 gradient:'#0b1220-#16233b' \
   \( -size 360x8 xc:'#22d3ee' \) -geometry +80+446 -composite \
   \( -size 220x8 xc:'#a78bfa' \) -geometry +80+462 -composite \
   -font "$FONT_BOLD" -fill '#e2e8f0' -pointsize 92 -annotate +76+390 'VMWM LAB' \
-  -font "$FONT_REG" -fill '#94a3b8' -pointsize 28 -annotate +80+530 'Arch Linux · Wayland window manager comparison' \
+  -font "$FONT_REG" -fill '#94a3b8' -pointsize 28 -annotate +80+530 'Wayland window manager comparison' \
   -fill '#64748b' -pointsize 20 -annotate +80+750 'Hyprland · Sway · niri · labwc · Wayfire' \
   "$OUT"
 
+cp -f "$OUT" "$LAB_DIR/shared/wallpaper.png"
 echo "wallpaper written: $OUT ($(magick identify -format '%wx%h' "$OUT"))"
