@@ -683,6 +683,8 @@ hl.config({{
         inactive_opacity = {h["inactive_opacity"]},
         blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]} }},
         shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }},
+        -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
+        wobble = {{ enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 }},
     }},
     animations = {{ enabled = true }},
     dwindle = {{ preserve_split = true }},

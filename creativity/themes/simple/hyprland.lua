@@ -36,6 +36,8 @@ hl.config({
         inactive_opacity = 1.0,
         blur   = { enabled = true, size = 4, passes = 1 },
         shadow = { enabled = true, range = 10, render_power = 3, color = 0x22000000 },
+        -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
+        wobble = { enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 },
     },
     animations = { enabled = true },
     dwindle = { preserve_split = true },
