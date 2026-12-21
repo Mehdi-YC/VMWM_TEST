@@ -512,6 +512,11 @@ install_user_files() {
     if DWL_CONFIG_DIR="$REPO_DIR/configs" DWL_SKIP_PKGS=1 DWL_BINDIR="$BIN" \
          bash "$REPO_DIR/scripts/dwl-build-inner.sh"; then
       info "dwl + dwlb installed in $BIN"
+    elif [[ "$PM" == "pacman" && "$(uname -m)" == "x86_64" ]] \
+         && [[ -x "$REPO_DIR/prebuilt/x86_64/dwl" && -x "$REPO_DIR/prebuilt/x86_64/dwlb" ]]; then
+      warn "dwl/dwlb build failed; installing the tested Arch x86_64 prebuilt binaries"
+      install -Dm755 "$REPO_DIR/prebuilt/x86_64/dwl"  "$BIN/dwl"
+      install -Dm755 "$REPO_DIR/prebuilt/x86_64/dwlb" "$BIN/dwlb"
     else
       warn "dwl/dwlb build failed (dwl session will not start; see message above)"
     fi

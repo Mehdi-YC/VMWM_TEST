@@ -13,7 +13,7 @@ mkdir -p "$LOG_DIR"
 
 info "uploading dwl/dwlb configs and builder to $VM"
 tar -C "$LAB_DIR" -cf - \
-  scripts/dwl-build-inner.sh configs/dwl configs/dwlb \
+  scripts/dwl-build-inner.sh configs/dwl configs/dwlb vendor \
   | "${SSH_CMD[@]}" "rm -rf ~/vmwm-dwl-build && mkdir -p ~/vmwm-dwl-build && tar -xf - -C ~/vmwm-dwl-build"
 
 info "building dwl + dwlb inside $VM (log: $LOG)"

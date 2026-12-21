@@ -159,10 +159,12 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 
 - Compositors: `hyprland` 0.57.2 (only the `Hyprland · <theme> (creativity)`
   sessions are exposed in Ly), `sway` 1.12, `niri` 26.04, `labwc` 0.20.3,
-  `wayfire` 0.11.0, and **dwl** (`666a0c4`, built from Codeberg `dwl/dwl`
-  against `wlroots0.20`) with **dwlb** (`48dbe0`, `kolunmi/dwlb`) as the bar
-  and **wmenu-run** as search/launcher. `scripts/build-dwl.sh <vm>` rebuilds
-  them from `configs/dwl/config.h` and `configs/dwlb/config.h`.
+  `wayfire` 0.11.0, and **dwl** (`666a0c4`, Codeberg `dwl/dwl` against
+  `wlroots0.20`) with **dwlb** (`48dbe0`, `kolunmi/dwlb`) as the bar and
+  **wmenu-run** as search/launcher. Their source is vendored in `vendor/`
+  (offline build), tested binaries live in `prebuilt/x86_64/` (installed by
+  `scripts/provision.sh <vm>`), and `scripts/build-dwl.sh <vm>` rebuilds from
+  `configs/dwl/config.h` and `configs/dwlb/config.h`.
 - Shell / bar / launcher / wallpaper: `noctalia` 5.8.0 (single native Wayland shell)
 - Terminal & shell: `foot` 1.29.0, `fish` 4.9.3 (login shell), `starship` 1.28.1
 - Requested apps: `yazi` 26.9.1 (Rust file manager), `helix` 25.07.1 (`hx`, Rust),

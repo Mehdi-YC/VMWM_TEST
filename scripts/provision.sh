@@ -17,6 +17,10 @@ STAGE='$HOME/vmwm-stage'
 tar -C "$LAB_DIR/configs" -cf - . | "${SSH_CMD[@]}" "rm -rf ~/vmwm-stage && mkdir -p ~/vmwm-stage && tar -xf - -C ~/vmwm-stage"
 cat "$LAB_DIR/shared/wallpaper.png" | "${SSH_CMD[@]}" "cat > ~/vmwm-stage/wallpaper.png"
 tar -C "$LAB_DIR/shared/wallpapers" -cf - . | "${SSH_CMD[@]}" "rm -rf ~/vmwm-stage/wallpapers && mkdir -p ~/vmwm-stage/wallpapers && tar -xf - -C ~/vmwm-stage/wallpapers"
+if [[ -x "$LAB_DIR/prebuilt/x86_64/dwl" && -x "$LAB_DIR/prebuilt/x86_64/dwlb" ]]; then
+  tar -C "$LAB_DIR/prebuilt/x86_64" -cf - dwl dwlb \
+    | "${SSH_CMD[@]}" "mkdir -p ~/vmwm-stage/prebuilt && tar -xf - -C ~/vmwm-stage/prebuilt"
+fi
 
 info "installing configs inside $VM (log: $LOG)"
 "${SSH_CMD[@]}" 'bash -s' >"$LOG" 2>&1 <<'REMOTE'
@@ -30,6 +34,11 @@ sudo install -Dm755 "$STAGE/bin/vmwm-use"       /usr/local/bin/vmwm-use
 sudo install -Dm755 "$STAGE/bin/vmwm-bg"        /usr/local/bin/vmwm-bg
 sudo install -Dm755 "$STAGE/bin/vmwm-radius"    /usr/local/bin/vmwm-radius
 sudo install -Dm755 "$STAGE/bin/vmwm-dwl-start" /usr/local/bin/vmwm-dwl-start
+# Minimal dwl + dwlb binaries (prebuilt x86_64, built from vendor sources)
+if [[ -x "$STAGE/prebuilt/dwl" && -x "$STAGE/prebuilt/dwlb" ]]; then
+  sudo install -Dm755 "$STAGE/prebuilt/dwl"  /usr/local/bin/dwl
+  sudo install -Dm755 "$STAGE/prebuilt/dwlb" /usr/local/bin/dwlb
+fi
 sudo rm -f /usr/local/bin/vmwm-border
 sudo install -Dm644 "$STAGE/wallpaper.png"      /usr/local/share/vmwm/wallpaper.png
 sudo mkdir -p /usr/local/share/vmwm/wallpapers

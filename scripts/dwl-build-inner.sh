@@ -9,6 +9,8 @@
 #   DWL_PREFIX      install prefix (default /usr/local)
 #   DWL_BINDIR      install directory for the binaries (default $DWL_PREFIX/bin)
 #   DWL_SKIP_PKGS   set to 1 to skip package installation (caller installed them)
+#   DWL_VENDOR_DIR  directory containing vendored dwl/ and dwlb/ sources
+#                   (default: ../vendor next to this script)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -51,6 +53,7 @@ pkg-config --exists wlroots-0.20 || die "wlroots-0.20 development files are requ
 
 BUILD_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/vmwm-dwl"
 mkdir -p "$BUILD_DIR"
+VENDOR_DIR="${DWL_VENDOR_DIR:-$SCRIPT_DIR/../vendor}"
 
 fetch_rev() { # <repo> <dir> <commit>
   local repo="$1" dir="$2" commit="$3"
@@ -65,8 +68,16 @@ fetch_rev() { # <repo> <dir> <commit>
   git -C "$dir" clean -fdq
 }
 
-fetch_rev "$DWL_REPO"  "$BUILD_DIR/dwl"  "$DWL_COMMIT"
-fetch_rev "$DWLB_REPO" "$BUILD_DIR/dwlb" "$DWLB_COMMIT"
+if [[ -f "$VENDOR_DIR/dwl/dwl.c" && -f "$VENDOR_DIR/dwlb/dwlb.c" ]]; then
+  info "using vendored dwl/dwlb sources ($VENDOR_DIR)"
+  rm -rf "$BUILD_DIR/dwl" "$BUILD_DIR/dwlb"
+  cp -a "$VENDOR_DIR/dwl" "$BUILD_DIR/dwl"
+  cp -a "$VENDOR_DIR/dwlb" "$BUILD_DIR/dwlb"
+else
+  info "vendored sources not found; fetching pinned upstream revisions"
+  fetch_rev "$DWL_REPO"  "$BUILD_DIR/dwl"  "$DWL_COMMIT"
+  fetch_rev "$DWLB_REPO" "$BUILD_DIR/dwlb" "$DWLB_COMMIT"
+fi
 
 cp "$CONFIG_DIR/dwl/config.h"  "$BUILD_DIR/dwl/config.h"
 cp "$CONFIG_DIR/dwlb/config.h" "$BUILD_DIR/dwlb/config.h"
