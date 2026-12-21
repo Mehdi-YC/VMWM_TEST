@@ -482,7 +482,7 @@ progress_error = {{ fg = "{c['warn_fg']}", bg = "{c['border']}" }}
 def foot_ini(c: dict) -> str:
     n, b = c["ansi_normal"], c["ansi_bright"]
     return f'''[main]
-font={c.get("font", "JetBrainsMono Nerd Font:size=9")}
+font={c.get("font", "JetBrainsMono Nerd Font:size=12")}
 pad=8x8
 dpi-aware=no
 
@@ -523,6 +523,9 @@ def noctalia_settings(c: dict) -> str:
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
+
+[accessibility]
+font_scale = 1.2
 
 [theme]
 source = "custom"

@@ -4,6 +4,9 @@
 setup_wizard_enabled = false
 telemetry_enabled = false
 
+[accessibility]
+font_scale = 1.2
+
 [theme]
 source = "custom"
 custom_palette = "bw"
