@@ -1,0 +1,1052 @@
+#!/usr/bin/env python3
+"""Generate the VMWM creativity Hyprland themes (assets + configs).
+
+Host-side only, no extra packages: uses Pillow to draw the 5 wallpapers and
+writes every theme's config files under creativity/themes/<name>/.
+
+Themes: hacker, bw, simple, old-era, playful
+Run:  python3 creativity/build-assets.py
+"""
+from __future__ import annotations
+
+import json
+import math
+import random
+import subprocess
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+THEMES = ROOT / "themes"
+W, H = 1280, 800
+
+
+# --------------------------------------------------------------------------- #
+# helpers
+# --------------------------------------------------------------------------- #
+def font_path(pattern: str):
+    try:
+        out = subprocess.check_output(["fc-match", "-f", "%{file}", pattern], text=True).strip()
+        if out:
+            return out
+    except Exception:
+        pass
+    return "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+
+
+def hex_rgba(h: str, a: int = 255):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def vgrad(size, stops):
+    """Vertical gradient. stops: [(pos 0..1, '#rrggbb'), ...]"""
+    w, h = size
+    img = Image.new("RGB", size)
+    px = img.load()
+    cols = [hex_rgba(s[1])[:3] for s in stops]
+    for y in range(h):
+        t = y / max(1, h - 1)
+        c = cols[-1]
+        for i in range(len(stops) - 1):
+            p0, p1 = stops[i][0], stops[i + 1][0]
+            if p0 <= t <= p1:
+                f = (t - p0) / max(1e-6, p1 - p0)
+                c = tuple(int(cols[i][k] + (cols[i + 1][k] - cols[i][k]) * f) for k in range(3))
+                break
+        for x in range(w):
+            px[x, y] = c
+    return img
+
+
+# --------------------------------------------------------------------------- #
+# wallpapers
+# --------------------------------------------------------------------------- #
+def wall_hacker(path: Path):
+    random.seed(1337)
+    img = Image.new("RGB", (W, H), (2, 6, 4))
+    draw = ImageDraw.Draw(img, "RGBA")
+    # faint grid
+    for x in range(0, W, 32):
+        draw.line([(x, 0), (x, H)], fill=(0, 255, 102, 10))
+    for y in range(0, H, 32):
+        draw.line([(0, y), (W, y)], fill=(0, 255, 102, 10))
+
+    mono = ImageFont.truetype(font_path("DejaVu Sans Mono:bold"), 14)
+    glyphs = "01010101ABCDEF0123456789abcdef<>[]{}#$%&*+=?/\\|~^"
+    cell_w, cell_h = 16, 18
+    cols = W // cell_w
+    for c in range(cols):
+        r = random.Random(1337 + c * 17)
+        n = r.randint(8, 34)
+        start = r.randint(-12, H // cell_h)
+        x = c * cell_w + 2
+        for i in range(n):
+            y = (start + i) * cell_h
+            if y < -cell_h or y > H:
+                continue
+            ch = r.choice(glyphs)
+            if i == 0:
+                col = (215, 255, 230, 240)          # bright head
+            elif i < 3:
+                col = (0, 255, 102, 235)
+            else:
+                fade = max(0.08, 1.0 - i / n)
+                col = (0, int(190 + 50 * fade), int(80 * fade + 30), int(210 * fade))
+            draw.text((x, y), ch, font=mono, fill=col)
+
+    # terminal-style prompt block
+    big = ImageFont.truetype(font_path("DejaVu Sans Mono:bold"), 30)
+    small = ImageFont.truetype(font_path("DejaVu Sans Mono"), 17)
+    draw.rectangle([72, 560, 690, 690], fill=(2, 10, 6, 205), outline=(0, 255, 102, 170), width=1)
+    draw.text((94, 578), "root@vmwm:~# ./themes --hacker", font=small, fill=(0, 255, 102, 235))
+    draw.text((94, 610), "SYSTEM OWNED", font=big, fill=(185, 255, 213, 240))
+    draw.text((94, 656), "> access granted _", font=small, fill=(0, 255, 180, 220))
+
+    # scanlines + vignette
+    for y in range(0, H, 3):
+        draw.line([(0, y), (W, y)], fill=(0, 0, 0, 36))
+    vig = Image.new("L", (W, H), 0)
+    vd = ImageDraw.Draw(vig)
+    vd.ellipse([-260, -200, W + 260, H + 220], fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(170))
+    dark = Image.new("RGB", (W, H), (0, 0, 0))
+    img = Image.composite(img, dark, vig)
+    img.save(path, optimize=True)
+
+
+def wall_bw(path: Path):
+    random.seed(42)
+    img = Image.new("RGB", (W, H), (6, 6, 6))
+    draw = ImageDraw.Draw(img, "RGBA")
+    cx, cy = 760, 400
+    # op-art concentric squares with alternating stroke weights
+    for i in range(44):
+        half = 12 + i * 19
+        w = 1 + (i % 4) * 2
+        shade = 255 if i % 3 else 150
+        draw.rectangle([cx - half, cy - half * 0.72, cx + half, cy + half * 0.72],
+                       outline=(shade, shade, shade, 220), width=w)
+    # solid white disc + black horizon cut for contrast
+    draw.ellipse([cx - 92, cy - 92, cx + 92, cy + 92], fill=(250, 250, 250, 255))
+    draw.rectangle([0, 560, W, 566], fill=(255, 255, 255, 230))
+    # halftone dot field on the left
+    for gy in range(80, 760, 14):
+        for gx in range(50, 420, 14):
+            d = math.hypot(gx - 210, gy - 380)
+            rad = max(0.0, 4.4 - d / 62.0)
+            if rad > 0.3:
+                draw.ellipse([gx - rad, gy - rad, gx + rad, gy + rad], fill=(240, 240, 240, 210))
+    # film grain
+    px = img.load()
+    for _ in range(120000):
+        x, y = random.randrange(W), random.randrange(H)
+        v = max(0, min(255, px[x, y][0] + random.randint(-14, 14)))
+        px[x, y] = (v, v, v)
+    img.save(path, optimize=True)
+
+
+def wall_simple(path: Path):
+    img = vgrad((W, H), [(0.0, "#f9fafb"), (0.55, "#f1f4f7"), (1.0, "#e7edf2")]).convert("RGBA")
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.ellipse([760, -160, 1500, 560], fill=(120, 156, 186, 36))
+    od.ellipse([-220, 520, 460, 1100], fill=(143, 180, 160, 32))
+    od.ellipse([500, 180, 940, 620], fill=(255, 255, 255, 90))
+    overlay = overlay.filter(ImageFilter.GaussianBlur(58))
+    img.alpha_composite(overlay)
+    draw = ImageDraw.Draw(img, "RGBA")
+    # thin arcs + horizon
+    draw.arc([620, 140, 1220, 740], 200, 340, fill=(91, 124, 153, 110), width=2)
+    draw.arc([660, 180, 1180, 700], 200, 340, fill=(91, 124, 153, 60), width=2)
+    draw.line([(80, 638), (1200, 638)], fill=(117, 136, 154, 90), width=1)
+    draw.ellipse([682, 284, 742, 344], fill=(91, 124, 153, 170))
+    # quiet text block
+    f1 = ImageFont.truetype(font_path("DejaVu Sans:bold"), 54)
+    f2 = ImageFont.truetype(font_path("DejaVu Sans"), 21)
+    draw.text((84, 380), "less, but better.", font=f1, fill=(54, 70, 86, 220))
+    draw.text((88, 462), "calm surfaces · clear focus · nothing extra", font=f2, fill=(104, 122, 139, 210))
+    # subtle paper noise
+    px = img.convert("RGB").load()
+    r = random.Random(7)
+    for _ in range(60000):
+        x, y = r.randrange(W), r.randrange(H)
+        c = px[x, y]
+        d = r.randint(-4, 4)
+        px[x, y] = tuple(max(0, min(255, c[k] + d)) for k in range(3))
+    img.convert("RGB").save(path, optimize=True)
+
+
+def wall_old_era(path: Path):
+    """320x200 pixel-art dusk castle, upscaled x4 nearest (crisp pixels)."""
+    random.seed(1987)
+    w, h = 320, 200
+    img = Image.new("RGB", (w, h), (20, 22, 56))
+    px = img.load()
+
+    def rect(x0, y0, x1, y1, c):
+        for y in range(max(0, y0), min(h, y1)):
+            for x in range(max(0, x0), min(w, x1)):
+                px[x, y] = c
+
+    # banded dusk sky
+    stops = [(0, (24, 26, 70)), (28, (37, 42, 96)), (55, (66, 78, 140)),
+             (82, (120, 126, 174)), (104, (198, 158, 150)), (122, (240, 190, 142)),
+             (132, (226, 156, 128)), (140, (72, 82, 132)), (200, (18, 24, 52))]
+    for y in range(h):
+        c = stops[-1][1]
+        for i in range(len(stops) - 1):
+            if stops[i][0] <= y <= stops[i + 1][0]:
+                f = (y - stops[i][0]) / max(1, stops[i + 1][0] - stops[i][0])
+                c = tuple(int(stops[i][1][k] + (stops[i + 1][1][k] - stops[i][1][k]) * f) for k in range(3))
+                break
+        for x in range(w):
+            px[x, y] = c
+
+    # stars
+    for _ in range(90):
+        x, y = random.randint(0, w - 1), random.randint(0, 70)
+        px[x, y] = random.choice([(255, 255, 255), (214, 228, 255), (255, 236, 200)])
+
+    # pixel clouds
+    for cx, cy, cw, c in [(38, 34, 46, (160, 178, 214)), (48, 42, 30, (204, 216, 236)),
+                          (214, 26, 54, (150, 168, 208)), (232, 33, 30, (208, 220, 240)),
+                          (270, 56, 36, (172, 186, 220))]:
+        rect(cx, cy, cx + cw, cy + 3, c)
+        rect(cx + 6, cy - 3, cx + cw - 8, cy, c)
+
+    # pixel moon with halo
+    for r, col in [(16, (238, 206, 170)), (14, (255, 228, 186)), (11, (255, 244, 214))]:
+        for y in range(-r, r + 1):
+            for x in range(-r, r + 1):
+                if x * x + y * y <= r * r and 0 <= 248 + x < w and 0 <= 34 + y < h:
+                    px[248 + x, 34 + y] = col
+
+    # far mountains
+    def ridge(base, amp, seed, col, step=4):
+        r = random.Random(seed)
+        ph = r.uniform(0, 6)
+        prev = None
+        for x in range(0, w + step, step):
+            yy = int(base - amp * (0.55 * math.sin(x / 43.0 + ph) + 0.3 * math.sin(x / 17.0 + ph * 2) + 0.15 * math.sin(x / 8.0)))
+            if prev is not None:
+                rect(x - step, yy, x, base + 40, col)
+            prev = yy
+
+    ridge(112, 26, 3, (56, 70, 122))
+    ridge(122, 18, 9, (40, 52, 98))
+    # snow caps on far ridge
+    for x in range(0, w, 9):
+        yy = int(112 - 26 * (0.55 * math.sin(x / 43.0 + 0.8) + 0.3 * math.sin(x / 17.0 + 1.6)))
+        rect(x, yy, x + 3, yy + 2, (226, 232, 246))
+
+    # river / waterfall highlights
+    for y in range(126, 200, 2):
+        wid = 10 + (y - 126) // 6
+        cx = 118 + int(4 * math.sin(y / 7.0))
+        rect(cx - wid, y, cx + wid, y + 1, (88, 142, 190))
+        if y % 6 == 0:
+            rect(cx - wid + 4, y, cx + wid - 6, y + 1, (168, 212, 236))
+
+    # castle on the right cliff
+    stone, stone_d, stone_l = (44, 38, 72), (30, 26, 54), (66, 58, 100)
+    roof, roof_l = (206, 78, 122), (240, 132, 162)
+    win = (255, 209, 102)
+    # cliff
+    for x in range(176, 320):
+        top = 118 + int(10 * math.sin(x / 23.0))
+        rect(x, top, x + 1, 200, (24, 24, 52))
+    # main keep
+    rect(220, 74, 268, 128, stone)
+    rect(220, 74, 224, 128, stone_l)
+    rect(264, 74, 268, 128, stone_d)
+    # battlements
+    for x in range(220, 268, 6):
+        rect(x, 69, x + 3, 74, stone)
+    # towers
+    for tx, tw, th, rh in [(204, 16, 74, 32), (268, 16, 86, 36), (238, 12, 60, 26)]:
+        ty = 128 - th
+        rect(tx, ty, tx + tw, 128, stone)
+        rect(tx, ty, tx + 3, 128, stone_l)
+        rect(tx + tw - 3, ty, tx + tw, 128, stone_d)
+        # conical roof steps
+        for i in range(rh):
+            half = max(1, int((i + 1) * (tw / 2 + 2) / rh))
+            rect(tx + tw // 2 - half, ty - rh + i, tx + tw // 2 + half, ty - rh + i + 1, roof if i % 3 else roof_l)
+        # lit windows
+        for wy in range(ty + 8, 122, 12):
+            rect(tx + tw // 2 - 1, wy, tx + tw // 2 + 2, wy + 4, win)
+    # keep windows
+    for wx in (228, 240, 252, 260):
+        for wy in (84, 98, 112):
+            rect(wx, wy, wx + 3, wy + 5, win if (wx + wy) % 5 else (255, 236, 170))
+    # gate
+    rect(238, 112, 250, 128, (22, 16, 34))
+    rect(241, 109, 247, 112, (22, 16, 34))
+
+    # foreground pines left & right
+    def pine(x, base, hgt, col=(10, 14, 30)):
+        for i in range(hgt // 3):
+            half = 1 + i
+            rect(x - half, base - i * 3 - 3, x + half + 1, base - i * 3, col)
+
+    for x, base, hgt in [(8, 192, 62), (22, 200, 74), (38, 190, 54), (58, 200, 66), (74, 184, 48),
+                         (290, 196, 60), (304, 190, 54), (312, 200, 72), (170, 188, 40)]:
+        pine(x, base, hgt)
+
+    # water reflection of moon + windows
+    for y in range(142, 196, 3):
+        ww = max(2, 10 - (y - 142) // 5)
+        rect(246 - ww // 2, y, 246 + ww // 2, y + 1, (255, 218, 170))
+
+    # upscale crisp
+    big = img.resize((W, H), Image.Resampling.NEAREST)
+    # subtle CRT scanlines
+    bd = ImageDraw.Draw(big, "RGBA")
+    for y in range(0, H, 4):
+        bd.line([(0, y), (W, y)], fill=(0, 0, 0, 26))
+    big.save(path, optimize=True)
+
+
+def wall_playful(path: Path):
+    """Pastel day/night diagonal split landscape."""
+    S = 2
+    w, h = W * S, H * S
+    img = Image.new("RGBA", (w, h), (255, 244, 230, 255))
+    draw = ImageDraw.Draw(img, "RGBA")
+
+    # day side sky gradient
+    sky = vgrad((w, h), [(0.0, "#fff6e8"), (0.5, "#ffe8ee"), (1.0, "#d9f2ef")]).convert("RGBA")
+    img.alpha_composite(sky)
+    draw = ImageDraw.Draw(img, "RGBA")
+
+    def E(cx, cy, rx, ry, fill):
+        draw.ellipse([(cx - rx) * S, (cy - ry) * S, (cx + rx) * S, (cy + ry) * S], fill=fill)
+
+    def P(pts, fill):
+        draw.polygon([(x * S, y * S) for x, y in pts], fill=fill)
+
+    # soft sun + halo (day side, top-left)
+    E(170, 140, 150, 150, (255, 232, 180, 120))
+    E(170, 140, 96, 96, (255, 223, 150, 255))
+    E(170, 140, 74, 74, (255, 236, 188, 255))
+
+    # clouds
+    for cx, cy, cw, ch, a in [(330, 110, 110, 30, 235), (410, 96, 80, 24, 220), (120, 250, 120, 26, 190),
+                              (520, 190, 90, 22, 200), (60, 90, 80, 20, 200)]:
+        E(cx, cy, cw, ch, (255, 255, 255, a))
+        E(cx - cw * 0.45, cy + 6, cw * 0.55, ch * 0.85, (255, 255, 255, a))
+        E(cx + cw * 0.4, cy + 5, cw * 0.5, ch * 0.8, (255, 255, 255, a))
+
+    # night side: diagonal split from top (x=560) to bottom (x=0) ?
+    # right/bottom triangle in deep teal with stars
+    night = [(560, 0), (W, 0), (W, H), (0, H)]
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).polygon([(x * S, y * S) for x, y in night], fill=255)
+    night_img = vgrad((w, h), [(0.0, "#1f3a52"), (0.6, "#24506a"), (1.0, "#2f6b78")]).convert("RGBA")
+    img.paste(night_img, (0, 0), mask)
+    draw = ImageDraw.Draw(img, "RGBA")
+
+    # stars on night side
+    r = random.Random(5)
+    for _ in range(150):
+        x, y = r.uniform(300, 1270), r.uniform(10, 520)
+        if x < 560 - (y * 0.7) + 20:  # keep on night side
+            continue
+        rad = r.choice([1.2, 1.6, 2.2, 2.8])
+        col = r.choice([(255, 250, 220), (255, 226, 236), (200, 240, 245)])
+        E(x, y, rad, rad, col + (235,))
+        if rad > 2.1:
+            draw.line([((x - 6) * S, y * S), ((x + 6) * S, y * S)], fill=col + (170,), width=2 * S)
+            draw.line([(x * S, (y - 6) * S), (x * S, (y + 6) * S)], fill=col + (170,), width=2 * S)
+
+    # crescent moon (night side)
+    E(1050, 150, 64, 64, (255, 246, 214, 255))
+    E(1078, 132, 60, 60, (39, 74, 102, 255))
+
+    # pastel hills (layered at bottom, across both sides)
+    hills = [
+        ([(0, 620), (120, 560), (260, 600), (420, 520), (600, 590), (780, 530), (960, 600), (1120, 540), (1280, 600), (1280, 800), (0, 800)], (116, 196, 186, 235)),
+        ([(0, 680), (160, 620), (340, 670), (520, 600), (720, 670), (900, 620), (1100, 680), (1280, 640), (1280, 800), (0, 800)], (255, 183, 197, 230)),
+        ([(0, 740), (180, 690), (380, 730), (600, 680), (820, 740), (1040, 690), (1280, 730), (1280, 800), (0, 800)], (168, 230, 207, 245)),
+        ([(0, 790), (240, 750), (520, 785), (820, 745), (1100, 785), (1280, 760), (1280, 800), (0, 800)], (205, 180, 246, 245)),
+    ]
+    for pts, col in hills:
+        P(pts, col)
+
+    # little pastel trees / sparkles on hills
+    def tree(x, base, s, c1, c2):
+        P([(x, base - 34 * s), (x - 16 * s, base), (x + 16 * s, base)], c1)
+        P([(x, base - 22 * s), (x - 22 * s, base + 10 * s), (x + 22 * s, base + 10 * s)], c2)
+        draw.rectangle([(x - 3 * s) * S, (base + 10 * s) * S, (x + 3 * s) * S, (base + 22 * s) * S], fill=(120, 90, 110, 255))
+
+    for x, base, s in [(92, 700, 1.1), (140, 716, 0.8), (1100, 690, 1.0), (1160, 710, 0.8), (980, 720, 0.7)]:
+        tree(x, base, s, (84, 160, 154, 255), (104, 186, 176, 255))
+
+    # soft sparkle dots foreground
+    for x, y, rad in [(300, 660, 4), (500, 640, 3), (760, 700, 4), (900, 650, 3), (430, 720, 3)]:
+        E(x, y, rad, rad, (255, 255, 255, 220))
+
+    big = img.convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+    big.save(path, optimize=True)
+
+
+# --------------------------------------------------------------------------- #
+# palette / config templates
+# --------------------------------------------------------------------------- #
+def palette_v2(base_name: str, c: dict) -> dict:
+    """Build a Noctalia v2 palette JSON (dark + light variants). c: role->hex"""
+    variant = {
+        "source_color": c["primary"],
+        "primary": c["primary"], "on_primary": c["on_primary"],
+        "primary_container": c["primary_container"], "on_primary_container": c["on_primary_container"],
+        "primary_fixed": c["primary_container"], "primary_fixed_dim": c["primary"],
+        "on_primary_fixed": c["on_primary"], "on_primary_fixed_variant": c["on_primary_container"],
+        "surface_tint": c["primary"],
+        "secondary": c["secondary"], "on_secondary": c["on_secondary"],
+        "secondary_container": c["secondary_container"], "on_secondary_container": c["on_secondary_container"],
+        "tertiary": c["tertiary"], "on_tertiary": c["on_tertiary"],
+        "tertiary_container": c["tertiary_container"], "on_tertiary_container": c["on_tertiary_container"],
+        "error": c["error"], "on_error": c["on_error"],
+        "error_container": c["error_container"], "on_error_container": c["on_error_container"],
+        "surface": c["surface"], "on_surface": c["on_surface"],
+        "surface_variant": c["surface_variant"], "on_surface_variant": c["on_surface_variant"],
+        "surface_dim": c["surface_dim"], "surface_bright": c["surface_bright"],
+        "surface_container_lowest": c["surface_container_lowest"],
+        "surface_container_low": c["surface_container_low"],
+        "surface_container": c["surface_container"],
+        "surface_container_high": c["surface_container_high"],
+        "surface_container_highest": c["surface_container_highest"],
+        "outline": c["outline"], "outline_variant": c["outline_variant"],
+        "shadow": "#000000", "scrim": "#000000",
+        "hover": c["hover"], "on_hover": c["on_hover"],
+        "inverse_surface": c["on_surface"], "inverse_on_surface": c["surface"],
+        "inverse_primary": c["primary_container"],
+        "background": c["background"], "on_background": c["on_background"],
+        "terminal": {
+            "background": c["term_bg"], "foreground": c["term_fg"],
+            "cursor": c["term_cursor"], "cursor_text": c["term_cursor_text"],
+            "selection_bg": c["term_sel_bg"], "selection_fg": c["term_sel_fg"],
+            "normal": c["ansi_normal"],
+            "bright": c["ansi_bright"],
+        },
+    }
+    return {"version": 2, "base": base_name, "dark": variant, "light": variant}
+
+
+def yazi_theme_toml(c: dict) -> str:
+    return f'''# VMWM creativity - yazi square/flat theme ({c["name"]})
+[flavor]
+dark = ""
+light = ""
+
+[mgr]
+cwd = {{ fg = "{c['cwd']}", bold = true }}
+border_symbol = "│"
+border_style = {{ fg = "{c['border']}" }}
+find_keyword = {{ fg = "{c['accent']}", bold = true }}
+find_position = {{ fg = "{c['hl_fg']}", bg = "{c['hl_bg']}", bold = true }}
+symlink_target = {{ fg = "{c['dim']}" }}
+
+[indicator]
+parent = {{ fg = "{c['dim']}" }}
+current = {{ fg = "{c['hl_fg']}", bg = "{c['hl_bg']}", bold = true }}
+preview = {{}}
+padding = {{ open = "", close = "" }}
+
+[tabs]
+active = {{ fg = "{c['hl_fg']}", bg = "{c['hl_bg']}", bold = true }}
+inactive = {{ fg = "{c['dim']}", bg = "reset" }}
+sep_inner = {{ open = "", close = "" }}
+sep_outer = {{ open = "", close = "" }}
+
+[mode]
+normal_main = {{ fg = "{c['hl_fg']}", bg = "{c['hl_bg']}", bold = true }}
+normal_alt = {{ fg = "{c['dim']}", bg = "reset" }}
+select_main = {{ fg = "{c['sel_fg']}", bg = "{c['sel_bg']}", bold = true }}
+select_alt = {{ fg = "{c['sel_bg']}", bg = "reset" }}
+unset_main = {{ fg = "{c['warn_fg']}", bg = "{c['warn_bg']}", bold = true }}
+unset_alt = {{ fg = "{c['warn_bg']}", bg = "reset" }}
+
+[status]
+overall = {{ fg = "{c['status']}", bg = "reset" }}
+sep_left = {{ open = "", close = "" }}
+sep_right = {{ open = "", close = "" }}
+progress_label = {{ bold = true }}
+progress_normal = {{ fg = "{c['cwd']}", bg = "{c['border']}" }}
+progress_error = {{ fg = "{c['warn_fg']}", bg = "{c['border']}" }}
+
+[icon]
+globs = []
+dirs = []
+files = []
+exts = []
+conds = []
+'''
+
+
+def foot_ini(c: dict) -> str:
+    n, b = c["ansi_normal"], c["ansi_bright"]
+    return f'''[main]
+font={c.get("font", "JetBrainsMono Nerd Font:size=9")}
+pad=8x8
+dpi-aware=no
+
+[scrollback]
+lines=2000
+
+[colors-dark]
+alpha={c["alpha"]}
+background={c["term_bg"].lstrip("#")}
+foreground={c["term_fg"].lstrip("#")}
+regular0={n["black"].lstrip("#")}
+regular1={n["red"].lstrip("#")}
+regular2={n["green"].lstrip("#")}
+regular3={n["yellow"].lstrip("#")}
+regular4={n["blue"].lstrip("#")}
+regular5={n["magenta"].lstrip("#")}
+regular6={n["cyan"].lstrip("#")}
+regular7={n["white"].lstrip("#")}
+bright0={b["black"].lstrip("#")}
+bright1={b["red"].lstrip("#")}
+bright2={b["green"].lstrip("#")}
+bright3={b["yellow"].lstrip("#")}
+bright4={b["blue"].lstrip("#")}
+bright5={b["magenta"].lstrip("#")}
+bright6={b["cyan"].lstrip("#")}
+bright7={b["white"].lstrip("#")}
+'''
+
+
+def starship_toml(c: dict) -> str:
+    return c["starship"]
+
+
+def noctalia_settings(c: dict) -> str:
+    b = c["bar"]
+    return f'''# VMWM creativity - Noctalia settings ({c["name"]} theme)
+
+[shell]
+setup_wizard_enabled = false
+telemetry_enabled = false
+
+[theme]
+source = "custom"
+custom_palette = "{c["name"]}"
+mode = "{c["mode"]}"
+
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+transition_on_startup = false
+
+[shell.screenshot]
+save_to_file = true
+copy_to_clipboard = true
+directory = "~/Pictures/Screenshots"
+format = "png"
+annotate = true
+freeze_screen = true
+
+[widget.screenshot]
+glyph = "screenshot"
+
+[widget.annotate]
+type = "custom_button"
+glyph = "pencil"
+tooltip = "Screen annotation (live) · Super+Shift+D"
+
+[widget.annotate.actions]
+left = "annotate"
+
+# Click the palette icon to cycle the Hyprland colour theme
+[widget.themeswitch]
+type = "custom_button"
+glyph = "palette"
+tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
+
+[widget.themeswitch.actions]
+left = "exec /usr/local/bin/vmwm-hypr-theme next"
+right = "exec /usr/local/bin/vmwm-hypr-theme prev"
+
+[widget.shortcuts]
+type = "custom_button"
+glyph = "keyboard"
+tooltip = """
+Super+Alt+T    Next colour theme ({c["name"]})
+Super+Return   Terminal (foot)
+Super+E        Files (yazi)
+Super+B        Firefox
+Super+P        Launcher
+Super+C        Color picker
+Print          Screenshot → annotate
+Shift+Print    Fullscreen screenshot
+Super+Shift+D  Screen annotation (live)
+Super+Q        Close window
+Super+Space    Float / maximize
+Super+M        Fullscreen
+Super+T        Toggle split
+Super+Arrows   Focus window
+Super+Shift+Arrows  Move window
+Super+1..4     Workspaces 1–4
+Super+Shift+1..4    Move to workspace
+Super+LMB/RMB  Move / resize window
+"""
+
+[widget.shortcuts.actions]
+left = "none"
+
+[bar.default]
+enabled = true
+position = "top"
+thickness = {b["thickness"]}
+padding = {b["padding"]}
+widget_spacing = {b["spacing"]}
+margin_ends = {b["margin_ends"]}
+margin_edge = {b["margin_edge"]}
+margin_opposite_edge = 0
+radius = {b["radius"]}
+radius_top_left = {b["radius"]}
+radius_top_right = {b["radius"]}
+radius_bottom_left = {b["radius"]}
+radius_bottom_right = {b["radius"]}
+concave_edge_corners = false
+capsule = false
+background_opacity = {b["opacity"]}
+border = "{b["border"]}"
+border_width = {b["border_width"]}
+shadow = {str(b["shadow"]).lower()}
+start = [ "launcher", "workspaces" ]
+center = [ "clock" ]
+end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session" ]
+'''
+
+
+def hyprland_lua(c: dict) -> str:
+    h = c["hypr"]
+    active_colors = ", ".join(f'"{x}"' for x in h["active"])
+    angle = f', angle = {h["angle"]}' if len(h["active"]) > 1 else ""
+    blur = "true" if h["blur"] else "false"
+    shadow = "true" if h["shadow"] else "false"
+    return f'''-- VMWM creativity - Hyprland "{c["name"]}" theme (switch with: vmwm-hypr-theme {c["name"]})
+hl.config({{ autogenerated = false }})
+
+local home         = os.getenv("HOME") or "/home/lab"
+local terminal     = "foot"
+local file_manager = "foot --app-id=vmwm-yazi -e yazi " .. home .. "/lab-demo"
+local browser      = "firefox"
+local launcher     = "noctalia msg panel-toggle launcher"
+local themeswitch  = "/usr/local/bin/vmwm-hypr-theme next"
+
+hl.monitor({{ output = "", mode = "preferred", position = "auto", scale = 1 }})
+
+hl.config({{
+    input = {{
+        kb_layout = "us",
+        numlock_by_default = true,
+        follow_mouse = 1,
+        sensitivity = 0,
+        touchpad = {{ natural_scroll = false }},
+    }},
+    general = {{
+        gaps_in = {h["gaps_in"]},
+        gaps_out = {h["gaps_out"]},
+        border_size = {h["border"]},
+        col = {{
+            active_border   = {{ colors = {{ {active_colors} }}{angle} }},
+            inactive_border = "{h["inactive"]}",
+        }},
+        layout = "dwindle",
+        allow_tearing = false,
+    }},
+    decoration = {{
+        rounding = {h["rounding"]},
+        active_opacity = {h["active_opacity"]},
+        inactive_opacity = {h["inactive_opacity"]},
+        blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]} }},
+        shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }},
+    }},
+    animations = {{ enabled = true }},
+    dwindle = {{ preserve_split = true }},
+    master  = {{ new_status = "master" }},
+    misc = {{
+        force_default_wallpaper = 0,
+        disable_hyprland_logo = true,
+    }},
+}})
+
+hl.curve("smooth", {{ type = "bezier", points = {{ {{ 0.05, {h["bezier"]} }}, {{ 0.1, 1.0 }} }} }})
+
+hl.animation({{ leaf = "global",      enabled = true, speed = {h["speed"]}, bezier = "default" }})
+hl.animation({{ leaf = "windows",     enabled = true, speed = {h["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "windowsIn",   enabled = true, speed = {h["speed"]}, bezier = "smooth", style = "popin 90%" }})
+hl.animation({{ leaf = "windowsOut",  enabled = true, speed = {h["speed"]}, bezier = "smooth", style = "popin 80%" }})
+hl.animation({{ leaf = "windowsMove", enabled = true, speed = {h["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "border",      enabled = true, speed = {h["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "fade",        enabled = true, speed = {h["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "layers",      enabled = true, speed = {h["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "workspaces",  enabled = true, speed = {h["speed"]}, bezier = "smooth", style = "slidevert" }})
+
+hl.gesture({{ fingers = 3, direction = "horizontal", action = "workspace" }})
+hl.gesture({{ fingers = 3, direction = "vertical",   action = "workspace" }})
+
+hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
+hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("/usr/local/bin/vmwm-autostart hyprland")
+end)
+
+local function bind(keys, disp, desc)
+    hl.bind(keys, disp, {{ description = desc }})
+end
+
+bind("SUPER + RETURN", hl.dsp.exec_cmd(terminal),     "Terminal")
+bind("SUPER + E",      hl.dsp.exec_cmd(file_manager), "File manager (yazi)")
+bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Firefox)")
+bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
+bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
+bind("SUPER + ALT + T", hl.dsp.exec_cmd(themeswitch), "Next Hyprland colour theme")
+
+bind("PRINT",            hl.dsp.exec_cmd("noctalia msg screenshot-region"),     "Region screenshot → annotate")
+bind("SHIFT + PRINT",    hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"), "Fullscreen screenshot → annotate")
+bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("noctalia msg annotate"),            "Screen annotation (live)")
+
+bind("SUPER + Q",     hl.dsp.window.close(), "Close window")
+bind("SUPER + SPACE", hl.dsp.window.float({{ action = "toggle" }}), "Toggle floating")
+bind("SUPER + M",     hl.dsp.window.fullscreen({{ mode = "fullscreen", action = "toggle" }}), "Fullscreen")
+
+for _, d in ipairs({{ "left", "right", "up", "down" }}) do
+    bind("SUPER + " .. d:upper(),         hl.dsp.focus({{ direction = d }}),       "Focus " .. d)
+    bind("SUPER + SHIFT + " .. d:upper(), hl.dsp.window.move({{ direction = d }}), "Move window " .. d)
+end
+
+for i = 1, 4 do
+    bind("SUPER + " .. i,         hl.dsp.focus({{ workspace = i }}),       "Workspace " .. i)
+    bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({{ workspace = i }}), "Move window to workspace " .. i)
+end
+
+bind("SUPER + T", hl.dsp.layout("togglesplit"), "Toggle split")
+
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   {{ mouse = true }})
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), {{ mouse = true }})
+'''
+
+
+# --------------------------------------------------------------------------- #
+# theme definitions
+# --------------------------------------------------------------------------- #
+def ansi(normal, bright):
+    keys = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]
+    return dict(zip(keys, normal)), dict(zip(keys, bright))
+
+
+N_HACK, B_HACK = ansi(
+    ["#06140b", "#ff5f6d", "#00d95f", "#d7ff5f", "#3dd6c6", "#57e389", "#00ffc8", "#b8ffd0"],
+    ["#1f5c36", "#ff8a93", "#55ff99", "#e9ff8a", "#7ff0e4", "#8ff5ae", "#7dffe0", "#eafff1"])
+N_BW, B_BW = ansi(
+    ["#141414", "#cfcfcf", "#bdbdbd", "#dedede", "#a8a8a8", "#c4c4c4", "#d6d6d6", "#ececec"],
+    ["#5a5a5a", "#ffffff", "#e6e6e6", "#f2f2f2", "#cccccc", "#e0e0e0", "#f0f0f0", "#ffffff"])
+N_SIMPLE, B_SIMPLE = ansi(
+    ["#2b3440", "#c0566a", "#4f8a6b", "#a97a2f", "#4f7ca8", "#8265a8", "#3f8f9a", "#cfd8e0"],
+    ["#7b8794", "#d97a8c", "#6fae8e", "#c99a4f", "#6f9cc8", "#a184c8", "#5fb3bd", "#ffffff"])
+N_OLD, B_OLD = ansi(
+    ["#241b3f", "#ff6e8a", "#b8e986", "#ffc857", "#7aa2f7", "#ff8fb3", "#7fe3e0", "#f3e4c8"],
+    ["#4a3a75", "#ff9db1", "#d6f5a8", "#ffe08a", "#a3c0ff", "#ffb7cf", "#a8f2ef", "#fff6e3"])
+N_PLAY, B_PLAY = ansi(
+    ["#6b5563", "#f27d9b", "#7bbf8a", "#e0a83c", "#6fa8d6", "#c88ad6", "#6cc5c9", "#efe2d8"],
+    ["#9c8492", "#ff9fb8", "#9ad6a8", "#f5c76a", "#8fc2ea", "#dca9e8", "#8fe0e3", "#ffffff"])
+
+THEME_DEFS = {
+    "hacker": dict(
+        name="hacker", mode="dark", title="hacker", palette_base="VMWM Hacker",
+        hypr=dict(gaps_in=6, gaps_out=10, border=2, active=["rgb(00ff66)"], angle=45,
+                  inactive="rgba(00ff6633)", rounding=0, active_opacity=1.0, inactive_opacity=0.96,
+                  blur=False, blur_size=3, blur_passes=1, shadow=False, shadow_range=8,
+                  shadow_color="0x88000000", bezier=0.9, speed=5),
+        bar=dict(thickness=28, padding=14, spacing=8, margin_ends=0, margin_edge=0, radius=0,
+                 opacity=0.92, border="#00ff66", border_width=1.0, shadow=False),
+        foot=dict(alpha=0.88, term_bg="#020604", term_fg="#b8ffd0", term_cursor="#00ff66",
+                  term_cursor_text="#020604", term_sel_bg="#0f5a2c", term_sel_fg="#eafff1",
+                  ansi_normal=N_HACK, ansi_bright=B_HACK),
+        yazi=dict(hl_fg="#020604", hl_bg="#00ff66", cwd="#00ff66", border="#0f5a2c",
+                  accent="#00ff66", dim="#4f9f6e", status="#7ddc9c",
+                  sel_fg="#020604", sel_bg="#00ffc8", warn_fg="#020604", warn_bg="#ff5f6d"),
+        palette=dict(
+            primary="#00ff66", on_primary="#02140a",
+            primary_container="#0f4a26", on_primary_container="#c8ffd9",
+            secondary="#7ddc9c", on_secondary="#06210f",
+            secondary_container="#12402a", on_secondary_container="#d5ffe3",
+            tertiary="#00ffc8", on_tertiary="#00241b",
+            tertiary_container="#0d4a40", on_tertiary_container="#c8fff2",
+            error="#ff5f6d", on_error="#2a0507", error_container="#5a1017", on_error_container="#ffd6d9",
+            surface="#05100a", on_surface="#c8ffd9", surface_variant="#0f2a1a", on_surface_variant="#7ed69a",
+            surface_dim="#020604", surface_bright="#123a22",
+            surface_container_lowest="#010302", surface_container_low="#040d08",
+            surface_container="#07170e", surface_container_high="#0a2015", surface_container_highest="#0e2c1c",
+            outline="#1f6b3c", outline_variant="#0f3a22",
+            hover="#0f3a22", on_hover="#c8ffd9", background="#020604", on_background="#c8ffd9"),
+        starship='''add_newline = true
+format = "$username$hostname$directory$git_branch$character"
+
+[username]
+show_always = true
+style_user = "bold #00ff66"
+style_root = "bold #ff5f6d"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "bold #00b34a"
+format = "[@$host](bold #00b34a) "
+
+[directory]
+style = "bold #00ff66"
+truncation_length = 3
+format = "[$path](bold #00ff66) "
+
+[git_branch]
+style = "bold #00ffc8"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[➜](bold #00ff66)"
+error_symbol = "[➜](bold #ff5f6d)"
+''',
+    ),
+    "bw": dict(
+        name="bw", mode="dark", title="b&w", palette_base="VMWM Black & White",
+        hypr=dict(gaps_in=8, gaps_out=12, border=3, active=["rgb(ffffff)"], angle=45,
+                  inactive="rgba(88888866)", rounding=0, active_opacity=1.0, inactive_opacity=0.96,
+                  blur=False, blur_size=3, blur_passes=1, shadow=False, shadow_range=8,
+                  shadow_color="0x88000000", bezier=0.9, speed=4),
+        bar=dict(thickness=30, padding=14, spacing=8, margin_ends=0, margin_edge=0, radius=0,
+                 opacity=1.0, border="#ffffff", border_width=1.0, shadow=False),
+        foot=dict(alpha=0.90, term_bg="#0a0a0a", term_fg="#f2f2f2", term_cursor="#ffffff",
+                  term_cursor_text="#0a0a0a", term_sel_bg="#3a3a3a", term_sel_fg="#ffffff",
+                  ansi_normal=N_BW, ansi_bright=B_BW),
+        yazi=dict(hl_fg="#050505", hl_bg="#ffffff", cwd="#ffffff", border="#555555",
+                  accent="#ffffff", dim="#8a8a8a", status="#bdbdbd",
+                  sel_fg="#050505", sel_bg="#d0d0d0", warn_fg="#050505", warn_bg="#a8a8a8"),
+        palette=dict(
+            primary="#ffffff", on_primary="#050505",
+            primary_container="#3a3a3a", on_primary_container="#ffffff",
+            secondary="#c8c8c8", on_secondary="#111111",
+            secondary_container="#2e2e2e", on_secondary_container="#f0f0f0",
+            tertiary="#9a9a9a", on_tertiary="#0a0a0a",
+            tertiary_container="#262626", on_tertiary_container="#ededed",
+            error="#e0e0e0", on_error="#111111", error_container="#3a3a3a", on_error_container="#ffffff",
+            surface="#0c0c0c", on_surface="#f2f2f2", surface_variant="#242424", on_surface_variant="#c8c8c8",
+            surface_dim="#050505", surface_bright="#2a2a2a",
+            surface_container_lowest="#050505", surface_container_low="#0a0a0a",
+            surface_container="#141414", surface_container_high="#1c1c1c", surface_container_highest="#242424",
+            outline="#6a6a6a", outline_variant="#3a3a3a",
+            hover="#2e2e2e", on_hover="#ffffff", background="#050505", on_background="#f2f2f2"),
+        starship='''add_newline = true
+format = "$directory$git_branch$character"
+
+[directory]
+style = "bold #ffffff"
+truncation_length = 3
+format = "[$path](bold #ffffff) "
+
+[git_branch]
+style = "bold #a8a8a8"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[❯](bold #ffffff)"
+error_symbol = "[❯](bold #8a8a8a)"
+''',
+    ),
+    "simple": dict(
+        name="simple", mode="light", title="simple", palette_base="VMWM Simple",
+        hypr=dict(gaps_in=10, gaps_out=16, border=2, active=["rgb(4f7ca8)"], angle=45,
+                  inactive="rgba(aab7c4aa)", rounding=4, active_opacity=1.0, inactive_opacity=1.0,
+                  blur=True, blur_size=4, blur_passes=1, shadow=True, shadow_range=10,
+                  shadow_color="0x22000000", bezier=0.9, speed=4),
+        bar=dict(thickness=30, padding=16, spacing=10, margin_ends=0, margin_edge=0, radius=4,
+                 opacity=0.96, border="#cfd7df", border_width=0.0, shadow=False),
+        foot=dict(alpha=0.92, term_bg="#fbfcfd", term_fg="#2b3440", term_cursor="#4f7ca8",
+                  term_cursor_text="#fbfcfd", term_sel_bg="#cfe0f0", term_sel_fg="#1c2833",
+                  ansi_normal=N_SIMPLE, ansi_bright=B_SIMPLE),
+        yazi=dict(hl_fg="#ffffff", hl_bg="#4f7ca8", cwd="#446a8a", border="#cfd7df",
+                  accent="#4f7ca8", dim="#8795a3", status="#4a5866",
+                  sel_fg="#ffffff", sel_bg="#7a9b8e", warn_fg="#ffffff", warn_bg="#c0566a"),
+        palette=dict(
+            primary="#4f7ca8", on_primary="#ffffff",
+            primary_container="#d8e7f5", on_primary_container="#17324a",
+            secondary="#6f8fa8", on_secondary="#ffffff",
+            secondary_container="#dde8f0", on_secondary_container="#1f3346",
+            tertiary="#7a9b8e", on_tertiary="#ffffff",
+            tertiary_container="#dcebe4", on_tertiary_container="#1e3a31",
+            error="#c0566a", on_error="#ffffff", error_container="#f6d7dd", on_error_container="#4a1620",
+            surface="#fbfcfd", on_surface="#26313c", surface_variant="#e7ebef", on_surface_variant="#566370",
+            surface_dim="#eef1f4", surface_bright="#ffffff",
+            surface_container_lowest="#ffffff", surface_container_low="#f6f8fa",
+            surface_container="#eef1f4", surface_container_high="#e7ebef", surface_container_highest="#dfe5ea",
+            outline="#8795a3", outline_variant="#cfd7df",
+            hover="#e3ebf2", on_hover="#1f2b36", background="#f7f9fb", on_background="#26313c"),
+        starship='''add_newline = true
+format = "$directory$git_branch$character"
+
+[directory]
+style = "bold #3b5f80"
+truncation_length = 3
+format = "[$path](bold #3b5f80) "
+
+[git_branch]
+style = "bold #7a9b8e"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[❯](bold #4f7ca8)"
+error_symbol = "[❯](bold #c0566a)"
+''',
+    ),
+    "old-era": dict(
+        name="old-era", mode="dark", title="old era", palette_base="VMWM Old Era",
+        hypr=dict(gaps_in=6, gaps_out=10, border=3, active=["rgb(ffb347)", "rgb(ff5e8a)"], angle=45,
+                  inactive="rgba(4a3a75cc)", rounding=0, active_opacity=1.0, inactive_opacity=0.96,
+                  blur=False, blur_size=3, blur_passes=1, shadow=True, shadow_range=10,
+                  shadow_color="0x66000000", bezier=0.95, speed=4),
+        bar=dict(thickness=34, padding=16, spacing=10, margin_ends=0, margin_edge=0, radius=0,
+                 opacity=0.96, border="#ffb347", border_width=2.0, shadow=True),
+        foot=dict(alpha=0.85, term_bg="#17122b", term_fg="#ffe8bd", term_cursor="#ffb347",
+                  term_cursor_text="#17122b", term_sel_bg="#4a3a75", term_sel_fg="#fff3da",
+                  ansi_normal=N_OLD, ansi_bright=B_OLD),
+        yazi=dict(hl_fg="#17122b", hl_bg="#ffb347", cwd="#ffd166", border="#4a3a75",
+                  accent="#ffb347", dim="#9a88c8", status="#c9b8ff",
+                  sel_fg="#17122b", sel_bg="#ff8fb3", warn_fg="#17122b", warn_bg="#ff6e8a"),
+        palette=dict(
+            primary="#ffb347", on_primary="#2a1a05",
+            primary_container="#5a3d1e", on_primary_container="#ffe8bd",
+            secondary="#ff8fb3", on_secondary="#3a1020",
+            secondary_container="#5c2a44", on_secondary_container="#ffd6e4",
+            tertiary="#7fe3e0", on_tertiary="#04262a",
+            tertiary_container="#1d4c52", on_tertiary_container="#c8fbf8",
+            error="#ff6e8a", on_error="#2a0510", error_container="#5a1a2c", on_error_container="#ffd6df",
+            surface="#1f1838", on_surface="#ffe8bd", surface_variant="#3a2f63", on_surface_variant="#c9b8ff",
+            surface_dim="#120e22", surface_bright="#372a5a",
+            surface_container_lowest="#0e0a1c", surface_container_low="#17122b",
+            surface_container="#1f1838", surface_container_high="#261e44", surface_container_highest="#2f2552",
+            outline="#7a68a8", outline_variant="#4a3a75",
+            hover="#3d2f6b", on_hover="#ffe8bd", background="#120e22", on_background="#ffe8bd"),
+        starship='''add_newline = true
+format = "$username$hostname$directory$git_branch$character"
+
+[username]
+show_always = true
+style_user = "bold #ffb347"
+style_root = "bold #ff6e8a"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+format = "[@$host](bold #ff8fb3) "
+
+[directory]
+style = "bold #ffd166"
+truncation_length = 3
+format = "in [$path](bold #ffd166) "
+
+[git_branch]
+style = "bold #7fe3e0"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[╰─❯](bold #ffb347)"
+error_symbol = "[╰─❯](bold #ff6e8a)"
+''',
+    ),
+    "playful": dict(
+        name="playful", mode="light", title="playful", palette_base="VMWM Playful",
+        hypr=dict(gaps_in=12, gaps_out=16, border=3, active=["rgb(ff9ec7)", "rgb(7ad7e8)"], angle=45,
+                  inactive="rgba(f2dbe6cc)", rounding=14, active_opacity=1.0, inactive_opacity=0.96,
+                  blur=True, blur_size=4, blur_passes=2, shadow=True, shadow_range=14,
+                  shadow_color="0x33b06a8a", bezier=0.9, speed=5),
+        bar=dict(thickness=36, padding=16, spacing=10, margin_ends=24, margin_edge=6, radius=18,
+                 opacity=0.9, border="#f7c8d8", border_width=1.5, shadow=True),
+        foot=dict(alpha=0.90, term_bg="#fff8f0", term_fg="#5b4652", term_cursor="#f48fb1",
+                  term_cursor_text="#fff8f0", term_sel_bg="#ffd6e6", term_sel_fg="#4a3b45",
+                  ansi_normal=N_PLAY, ansi_bright=B_PLAY),
+        yazi=dict(hl_fg="#ffffff", hl_bg="#f48fb1", cwd="#d76a95", border="#f0c9d8",
+                  accent="#e0689a", dim="#a98c9c", status="#8a6a7a",
+                  sel_fg="#ffffff", sel_bg="#5fb3c4", warn_fg="#5b4652", warn_bg="#ffd166"),
+        palette=dict(
+            primary="#e0689a", on_primary="#ffffff",
+            primary_container="#ffd6e6", on_primary_container="#5a2440",
+            secondary="#5fb3c4", on_secondary="#ffffff",
+            secondary_container="#cdeef3", on_secondary_container="#123c43",
+            tertiary="#e8a93c", on_tertiary="#ffffff",
+            tertiary_container="#ffe8b8", on_tertiary_container="#4a3208",
+            error="#e5526e", on_error="#ffffff", error_container="#ffd6dc", on_error_container="#5a1420",
+            surface="#fff8f0", on_surface="#4a3b45", surface_variant="#f9dfe9", on_surface_variant="#7c6473",
+            surface_dim="#fff1f5", surface_bright="#ffffff",
+            surface_container_lowest="#ffffff", surface_container_low="#fff8f4",
+            surface_container="#fde8ef", surface_container_high="#f9dfe9", surface_container_highest="#f4d5e1",
+            outline="#b58fa3", outline_variant="#f0c9d8",
+            hover="#ffe3ee", on_hover="#4a3b45", background="#fff4ea", on_background="#4a3b45"),
+        starship='''add_newline = true
+format = "[✿ ](bold #f48fb1)$username$hostname$directory$git_branch$character"
+
+[username]
+show_always = true
+style_user = "bold #e0689a"
+style_root = "bold #e5526e"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+format = "[@$host](bold #5fb3c4) "
+
+[directory]
+style = "bold #8a6fb0"
+truncation_length = 3
+format = "[$path](bold #8a6fb0) "
+
+[git_branch]
+style = "bold #4fa8b8"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[❯](bold #f48fb1)"
+error_symbol = "[❯](bold #e5526e)"
+''',
+    ),
+}
+
+WALLPAPERS = {
+    "hacker": wall_hacker,
+    "bw": wall_bw,
+    "simple": wall_simple,
+    "old-era": wall_old_era,
+    "playful": wall_playful,
+}
+
+
+def build():
+    THEMES.mkdir(parents=True, exist_ok=True)
+    for name, t in THEME_DEFS.items():
+        d = THEMES / name
+        d.mkdir(parents=True, exist_ok=True)
+        WALLPAPERS[name](d / "wallpaper.png")
+        # merge palette/foot/yazi/starship dicts into one flat color dict
+        colors = {}
+        colors.update(t["foot"])
+        colors.update(t["yazi"])
+        colors.update(t["palette"])
+        colors["name"] = name
+        (d / "palette.json").write_text(json.dumps(palette_v2(t["palette_base"], colors), indent=2) + "\n")
+        (d / "noctalia-settings.toml").write_text(noctalia_settings({**t, "bar": t["bar"]}))
+        (d / "hyprland.lua").write_text(hyprland_lua({**t, "hypr": t["hypr"]}))
+        (d / "foot.ini").write_text(foot_ini({**t, **t["foot"], "name": name}))
+        (d / "starship.toml").write_text(t["starship"])
+        (d / "yazi-theme.toml").write_text(yazi_theme_toml({**t["yazi"], "name": name}))
+        (d / "mode").write_text(t["mode"] + "\n")
+        print(f"built theme: {name} ({t['title']}) -> {d}")
+
+
+if __name__ == "__main__":
+    build()

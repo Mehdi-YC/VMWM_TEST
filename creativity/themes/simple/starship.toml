@@ -1,0 +1,15 @@
+add_newline = true
+format = "$directory$git_branch$character"
+
+[directory]
+style = "bold #3b5f80"
+truncation_length = 3
+format = "[$path](bold #3b5f80) "
+
+[git_branch]
+style = "bold #7a9b8e"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[❯](bold #4f7ca8)"
+error_symbol = "[❯](bold #c0566a)"

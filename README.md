@@ -26,6 +26,22 @@ on the host (no `sudo`, no libvirt, no packages, no `~/.ssh` edits), and
 
 More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
 
+### Creativity: Hyprland theme switcher
+
+A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
+5 themes (`hacker`, `bw`, `simple`, `old-era`, `playful`) built without adding
+any package; the main-branch Hyprland/Noctalia configs stay as they are.
+Switch inside the VM with `vmwm-hypr-theme [next|prev|<theme>]`, the Noctalia
+palette icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
+
+| hacker | bw | simple |
+| --- | --- | --- |
+| ![hacker](screenshots/creativity/hacker.png) | ![bw](screenshots/creativity/bw.png) | ![simple](screenshots/creativity/simple.png) |
+
+| old-era | playful |
+| --- | --- |
+| ![old-era](screenshots/creativity/old-era.png) | ![playful](screenshots/creativity/playful.png) |
+
 ## Status
 
 - [x] Arch cloud image downloaded + SHA256 verified, provisioned frozen template `base_completed.qcow2`
@@ -37,6 +53,7 @@ More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
 - [x] Simple animations (Hyprland, niri, Wayfire) + touchpad gestures (Hyprland, Sway, niri, Wayfire)
 - [x] 3 wallpapers (lab / nature / black & white tree) and per-WM screenshot folders
 - [x] Shell experiment: Noctalia vs Waybar (`screenshots/shell-waybar/`)
+- [x] Creativity folder: bash Hyprland theme switcher (hacker, bw, simple, old-era, playful) + `screenshots/creativity/`
 - [x] `teardown.sh` removes everything without host residue
 
 ## Requirements (host)

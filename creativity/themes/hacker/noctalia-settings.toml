@@ -1,0 +1,95 @@
+# VMWM creativity - Noctalia settings (hacker theme)
+
+[shell]
+setup_wizard_enabled = false
+telemetry_enabled = false
+
+[theme]
+source = "custom"
+custom_palette = "hacker"
+mode = "dark"
+
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+transition_on_startup = false
+
+[shell.screenshot]
+save_to_file = true
+copy_to_clipboard = true
+directory = "~/Pictures/Screenshots"
+format = "png"
+annotate = true
+freeze_screen = true
+
+[widget.screenshot]
+glyph = "screenshot"
+
+[widget.annotate]
+type = "custom_button"
+glyph = "pencil"
+tooltip = "Screen annotation (live) · Super+Shift+D"
+
+[widget.annotate.actions]
+left = "annotate"
+
+# Click the palette icon to cycle the Hyprland colour theme
+[widget.themeswitch]
+type = "custom_button"
+glyph = "palette"
+tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
+
+[widget.themeswitch.actions]
+left = "exec /usr/local/bin/vmwm-hypr-theme next"
+right = "exec /usr/local/bin/vmwm-hypr-theme prev"
+
+[widget.shortcuts]
+type = "custom_button"
+glyph = "keyboard"
+tooltip = """
+Super+Alt+T    Next colour theme (hacker)
+Super+Return   Terminal (foot)
+Super+E        Files (yazi)
+Super+B        Firefox
+Super+P        Launcher
+Super+C        Color picker
+Print          Screenshot → annotate
+Shift+Print    Fullscreen screenshot
+Super+Shift+D  Screen annotation (live)
+Super+Q        Close window
+Super+Space    Float / maximize
+Super+M        Fullscreen
+Super+T        Toggle split
+Super+Arrows   Focus window
+Super+Shift+Arrows  Move window
+Super+1..4     Workspaces 1–4
+Super+Shift+1..4    Move to workspace
+Super+LMB/RMB  Move / resize window
+"""
+
+[widget.shortcuts.actions]
+left = "none"
+
+[bar.default]
+enabled = true
+position = "top"
+thickness = 28
+padding = 14
+widget_spacing = 8
+margin_ends = 0
+margin_edge = 0
+margin_opposite_edge = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+concave_edge_corners = false
+capsule = false
+background_opacity = 0.92
+border = "#00ff66"
+border_width = 1.0
+shadow = false
+start = [ "launcher", "workspaces" ]
+center = [ "clock" ]
+end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session" ]

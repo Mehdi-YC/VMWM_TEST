@@ -45,9 +45,9 @@ progress_normal = { fg = "#8fd18a", bg = "#16233b" }
 progress_error = { fg = "#f7768e", bg = "#16233b" }
 
 # No file/folder icons: plain names only
-[icon]
-globs = []
-dirs = []
-files = []
-exts = []
-conds = []
+#[icon]
+#globs = []
+#dirs = []
+#files = []
+#exts = []
+#conds = []
