@@ -1,165 +1,177 @@
 #!/usr/bin/env python3
-"""Generate THE theme's window open/close smoke + shuriken burst frames.
+"""Generate THE theme's window open/close smoke animation data.
 
-Output: creativity/themes/the/fx/frame_00.ans .. frame_09.ans
-Each frame is 24 lines x 72 terminal cells (upper/lower half-block pixels =
-72x48 pixel canvas) of truecolor ANSI for the transparent foot overlay.
+Output: creativity/themes/the/fx/frames.bin.z  (zlib-compressed raw RGBA frames)
+Canvas: 144x90 px, 12 frames. Guest runtime: creativity/themes/the/the-fx-render.py
+(pure stdlib Python 3, which ships in the base image) stretches the frames to the
+exact rectangle of the window that opened/closed and draws them as truecolor
+ANSI half-blocks in a transparent foot overlay.
 
-Runtime guest deps: bash + foot only (both in the base image, no packages).
+Look: a full-window puff of jet-black magician smoke with cool silver-violet
+rim light, swirling tendrils, ragged wisps that clear to reveal the window and
+tiny gold/white magic sparkles. No extra packages needed (bash + foot + python3).
 Run: python3 creativity/make-fx-frames.py
 """
 from __future__ import annotations
 
 import math
 import random
+import struct
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "themes" / "the" / "fx"
-COLS, ROWS = 72, 24          # terminal cells for the burst
-PW, PH = COLS, ROWS * 2      # pixel canvas (72 x 48)
-FRAMES = 10
-
-PALETTE = [
-    (126, 242, 154),   # Akali green
-    (95, 208, 201),    # Yasuo teal
-    (170, 120, 255),   # shroud violet
-    (224, 69, 90),     # Zed crimson
-    (240, 179, 91),    # Wukong gold
-]
+CW, CH = 144, 90
+FRAMES = 12
 
 
-def render_frame(t_index: int, kind: str = "open"):
-    t = t_index / (FRAMES - 1)
-    rng = random.Random(777 + t_index * 13 + (100 if kind == "close" else 0))
-    cx, cy = PW / 2, PH / 2
-    # moving metaball puffs
+def build_puffs(seed=777):
+    rng = random.Random(seed)
     puffs = []
-    n = 11
-    for i in range(n):
-        ang = (i / n) * math.tau + rng.uniform(-0.25, 0.25)
-        speed = rng.uniform(0.55, 1.25)
-        ease = 1 - (1 - t) ** 2.2
-        if kind == "close":
-            # collapse inward then drift up as smoke
-            dist = (1 - ease) * 15.0 + ease * 4.0
-            drift = -ease * 6.0
-        else:
-            dist = ease * 15.0 * speed
-            drift = -ease * 5.0 * speed
-        px = cx + math.cos(ang) * dist
-        py = cy + math.sin(ang) * dist * 0.72 + drift
-        # swirl
-        swirl = math.sin(t * math.pi + i) * 2.2
-        px += math.cos(ang + math.pi / 2) * swirl
-        py += math.sin(ang + math.pi / 2) * swirl
-        rad = (3.2 + 3.8 * ease) * rng.uniform(0.8, 1.25) + (1.5 if kind == "open" else 1.0)
-        fade = (1 - t) ** 0.85
-        color = PALETTE[(i + (1 if kind == "close" else 0)) % len(PALETTE)]
-        puffs.append((px, py, rad, fade, color))
+    # grid of billowing puffs across the whole window + a few big ones
+    for gy in range(3):
+        for gx in range(5):
+            px = (gx + 0.5) / 5 * CW + rng.uniform(-7, 7)
+            py = (gy + 0.5) / 3 * CH + rng.uniform(-6, 6)
+            rad = rng.uniform(10.0, 17.0)
+            amp = rng.uniform(0.75, 1.15)
+            ph = rng.uniform(0, math.tau)
+            puffs.append((px, py, rad, amp, ph))
+    for _ in range(4):
+        puffs.append((CW / 2 + rng.uniform(-24, 24), CH / 2 + rng.uniform(-16, 16),
+                      rng.uniform(15, 22), rng.uniform(0.8, 1.1), rng.uniform(0, math.tau)))
+    return puffs
 
-    grid = [[None] * PW for _ in range(PH)]
-    for y in range(PH):
-        for x in range(PW):
-            dens = 0.0
-            best_d = 0.0
-            best_col = PALETTE[0]
-            for px, py, rad, fade, col in puffs:
-                dx = x - px
-                dy = (y - py) * 1.25
-                # curl turbulence makes wisps instead of a round blob
-                dx += math.sin(y * 0.55 + t_index * 0.9 + px) * 1.8
-                dy += math.cos(x * 0.47 - t_index * 0.7 + py) * 1.2
-                d2 = dx * dx + dy * dy
-                if d2 > rad * rad * 5:
-                    continue
-                d = math.exp(-d2 / (2 * rad * rad * 0.82)) * fade
-                dens += d
-                if d > best_d:
-                    best_d = d
-                    best_col = col
-            if dens < 0.075:
+
+PUFFS = build_puffs()
+
+
+def density_at(x, y, t):
+    # smoke rises and swirls as it clears
+    wx = x + math.sin(y * 0.11 + t * 4.2) * 5.0 + math.sin((x + y) * 0.07 - t * 2.8) * 3.4
+    wy = y + math.cos(x * 0.10 - t * 3.6) * 4.4 + math.sin((x - y) * 0.08 + t * 2.2) * 3.0
+    wy += t * 8.0  # lift smoke up while sampling (so it appears to rise)
+    d = 0.0
+    for (px, py, rad, amp, ph) in PUFFS:
+        # puffs drift slightly apart/up over time
+        ox = px + math.sin(ph + t * 2.0) * 5.0 * t
+        oy = py - (0.6 + 0.4 * math.sin(ph)) * 9.0 * t
+        dx = wx - ox
+        dy = (wy - oy) * 1.15
+        sig = rad * (0.82 + 0.35 * t)
+        d2 = dx * dx + dy * dy
+        if d2 > sig * sig * 5.5:
+            continue
+        d += amp * math.exp(-d2 / (2.0 * sig * sig))
+    if d <= 0.0:
+        return 0.0
+    # ragged wisps / swirls
+    u, v = x / CW, y / CH
+    edge = min(u, 1 - u, v, 1 - v) * 2.0  # 0 at edge, 1 at half
+    ragged = (math.sin(x * 0.31 + y * 0.17 + t * 5.0)
+              + 0.6 * math.sin(x * 0.13 - y * 0.27 + t * 3.3 + 1.7)) * 0.5
+    # keep a solid billowing body early, break into wisps as it clears
+    threshold = 0.16 + 0.92 * (t ** 1.05) + (1 - min(1.0, edge * 4.5)) * 0.18
+    dd = d * (1.0 + 0.35 * ragged) - threshold * (0.75 + 0.35 * (0.5 + 0.5 * ragged))
+    if dd <= 0.0:
+        return 0.0
+    dd *= (1.0 - 0.55 * (t ** 0.9))
+    # tendrils
+    ridge = abs(math.sin(x * 0.21 + y * 0.15 + t * 5.4 + math.sin(y * 0.12) * 2.0))
+    dd += (ridge ** 3.2) * 0.18 * (0.35 + 0.65 * t)
+    return max(0.0, dd)
+
+
+def render_frame(i):
+    t = i / (FRAMES - 1)
+    dens = [[density_at(x, y, t) for x in range(CW)] for y in range(CH)]
+    # fade very end
+    fade_all = 1.0 if t < 0.55 else max(0.0, 1.0 - (t - 0.55) / 0.43)
+
+    def smp(x, y):
+        if 0 <= x < CW and 0 <= y < CH:
+            return dens[y][x]
+        return 0.0
+
+    px_buf = bytearray(CW * CH * 4)
+    for y in range(CH):
+        for x in range(CW):
+            d = dens[y][x]
+            if d <= 0.04:
                 continue
-            # ragged smoke modulation (ridged noise) so edges break into wisps
-            wisp = (math.sin(x * 1.9 + y * 0.7 + t_index * 1.7 + math.sin(y * 0.5) * 1.5)
-                    + math.sin(x * 0.6 - y * 2.1 + t_index) * 0.7) * 0.5
-            dens += wisp * 0.11
-            if dens < 0.11:
-                continue
-            # two-tone shroud: Akali green <-> Zed violet/crimson depending on angle
-            ang = math.atan2(y - cy, x - cx)
-            mix = 0.5 + 0.5 * math.sin(ang + 0.5 + t * 1.1 + math.sin(t_index * 0.8) * 0.3)
-            if mix < 0.5:
-                f = mix * 2.0
-                r = 126 + (170 - 126) * f; g = 242 + (120 - 242) * f; b = 154 + (255 - 154) * f
+            # volumetric lighting from density gradient (light coming from top-left)
+            gx = smp(x - 1, y) - smp(x + 1, y)
+            gy = smp(x, y - 1) - smp(x, y + 1)
+            rim = max(0.0, gx * 0.72 + gy * 0.85) * 1.9
+            # body: near-black core -> deep violet-grey -> lilac wisps at edges
+            if d < 0.22:
+                f = d / 0.22
+                base = (int(62 + 40 * f), int(56 + 36 * f), int(92 + 44 * f))
+            elif d < 0.55:
+                f = (d - 0.22) / 0.33
+                base = (int(46 - 28 * f), int(42 - 26 * f), int(68 - 42 * f))
             else:
-                f = (mix - 0.5) * 2.0
-                r = 170 + (224 - 170) * f; g = 120 + (69 - 120) * f; b = 255 + (90 - 255) * f
-            # dark smoky body, brighter ridges, fade with time
-            lum = min(1.12, 0.26 + dens * 1.05) * (0.62 + 0.38 * (1 - t))
-            grid[y][x] = (int(min(255, r * lum)), int(min(255, g * lum)), int(min(255, b * lum)))
+                base = (10, 9, 15)
+            hl = min(1.0, rim * 1.25) * (0.32 + 0.68 * (1 - t * 0.85))
+            r = base[0] + int((198 - base[0]) * hl * 0.88)
+            g = base[1] + int((190 - base[1]) * hl * 0.88)
+            b = base[2] + int((232 - base[2]) * hl * 0.88)
+            k = 0.86 + 0.14 * min(1.0, d * 1.5)
+            r = int(r * k); g = int(g * k); b = int(b * k)
+            # thin wisps are softer; fade_all dissolves the whole cloud at the end
+            a0 = 255 if d > 0.10 else int(min(255, 110 + (d - 0.04) / 0.06 * 145))
+            a = int(a0 * fade_all)
+            idx = (y * CW + x) * 4
+            px_buf[idx:idx + 4] = bytes((min(255, r), min(255, g), min(255, b), a))
 
-    # spinning shuriken (Zed) flying up-right, sits above smoke
-    if t_index <= 6:
-        st = t_index / 6.0
-        sx = cx + 4 + st * 16
-        sy = cy - 2 - st * 11
-        rot = st * math.pi * 1.6
-        srad = 7.4 * (1 - 0.22 * st)
-        bright = int(255 * (1 - 0.45 * st))
-        col = (bright, bright, min(255, bright + 20))
-        rim = (224, 69, 90)
-        for y in range(int(sy - srad - 4), int(sy + srad + 5)):
-            for x in range(int(sx - srad - 4), int(sx + srad + 5)):
-                if not (0 <= x < PW and 0 <= y < PH):
-                    continue
-                dx, dy = x - sx, y - sy
-                r = math.hypot(dx, dy)
-                a = math.atan2(dy, dx) - rot
-                # three-point blade star
-                lobe = math.cos(a * 3)
-                if 1.4 < r < srad * (0.55 + 0.55 * max(0.0, lobe) ** 2):
-                    grid[y][x] = col if r < srad * 0.8 else rim
-                elif r <= 1.5:
-                    grid[y][x] = (255, 230, 170)
+    # magic sparkles (white/gold twinkling stars drifting up around the cloud)
+    rng = random.Random(31415)
+    cx, cy = CW / 2, CH / 2
 
-    # a couple of kunai streaks in the smoke
-    if 2 <= t_index <= 6:
-        for k_i, (ox, oy, ang) in enumerate([(-11, 3, -0.9), (9, 8, -2.2)]):
-            st = (t_index - 2) / 4.0
-            kx = cx + ox * (1 - 0.3 * st) + st * 9 * math.cos(ang)
-            ky = cy + oy * (1 - 0.3 * st) + st * 6 * math.sin(ang)
-            for s in range(4):
-                px = int(round(kx + s * math.cos(ang)))
-                py = int(round(ky + s * math.sin(ang)))
-                if 0 <= px < PW and 0 <= py < PH:
-                    grid[py][px] = (230, 230, 240) if s < 3 else (126, 242, 154)
+    def put(x, y, col):
+        if 0 <= x < CW and 0 <= y < CH:
+            idx = (y * CW + x) * 4
+            px_buf[idx:idx + 4] = bytes((*col, 255))
 
-    # convert pixel canvas to ANSI half-block rows (upper pixel = fg, lower = bg when both)
-    lines = []
-    for row in range(ROWS):
-        out = []
-        for col in range(COLS):
-            top = grid[row * 2][col]
-            bot = grid[row * 2 + 1][col]
-            if top is None and bot is None:
-                out.append("\x1b[0m ")
-            elif top is not None and bot is None:
-                out.append(f"\x1b[38;2;{top[0]};{top[1]};{top[2]}m\u2580\x1b[0m")
-            elif top is None and bot is not None:
-                out.append(f"\x1b[38;2;{bot[0]};{bot[1]};{bot[2]}m\u2584\x1b[0m")
-            else:
-                out.append(f"\x1b[38;2;{top[0]};{top[1]};{top[2]}m\x1b[48;2;{bot[0]};{bot[1]};{bot[2]}m\u2580\x1b[0m")
-        lines.append("".join(out))
-    return lines
+    for s in range(46):
+        ang = rng.uniform(0, math.tau)
+        spd = rng.uniform(0.35, 1.15)
+        delay = rng.uniform(0.0, 0.35)
+        tt = max(0.0, min(1.0, (t - delay) / 0.65))
+        if tt <= 0.0:
+            continue
+        # spread across the whole rectangle
+        bx = rng.uniform(4, CW - 5)
+        by = rng.uniform(4, CH - 5)
+        sx = bx + math.cos(ang) * tt * 11.0 * spd
+        sy = by + math.sin(ang) * tt * 7.0 * spd - tt * 9.0
+        tw = 0.5 + 0.5 * math.sin(t * 32.0 + s * 2.3)
+        al = (1.0 - tt * 0.85) * (0.35 + 0.65 * tw)
+        if al < 0.16:
+            continue
+        gold = (s % 3 != 0)
+        col = (255, 236, 180) if gold else (242, 242, 255)
+        col = tuple(int(c * al) for c in col)
+        x2, y2 = int(round(sx)), int(round(sy))
+        put(x2, y2, (min(255, col[0] + 25), min(255, col[1] + 25), min(255, col[2] + 25)))
+        if s % 4 == 0 and tt < 0.7:
+            for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                put(x2 + ox, y2 + oy, col)
+    return px_buf
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("frame_*.ans"):
+        old.unlink()
+    raw = bytearray()
+    raw += struct.pack("<III", CW, CH, FRAMES)
     for i in range(FRAMES):
-        lines = render_frame(i, "open")
-        (OUT / f"frame_{i:02d}.ans").write_text("\n".join(lines) + "\n")
-    print(f"wrote {FRAMES} frames to {OUT} ({sum(p.stat().st_size for p in OUT.glob('*.ans')) // 1024} KiB)")
+        raw += render_frame(i)
+    comp = zlib.compress(bytes(raw), 9)
+    (OUT / "frames.bin.z").write_bytes(comp)
+    print(f"wrote {OUT / 'frames.bin.z'} ({len(comp) // 1024} KiB, {FRAMES} frames of {CW}x{CH} RGBA)")
 
 
 if __name__ == "__main__":

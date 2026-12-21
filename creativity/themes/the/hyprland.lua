@@ -122,12 +122,15 @@ local function the_fx(kind, w)
     if not w then return end
     local cls = w.class or ""
     if cls == "the-fx" then return end
-    local cx, cy = 960, 600
+    local x, y, sw, sh = 480, 300, 960, 600
     pcall(function()
-        cx = math.floor((w.at.x or 0) + (w.size.x or 0) / 2)
-        cy = math.floor((w.at.y or 0) + (w.size.y or 0) / 2)
+        x = math.floor(w.at.x or 0)
+        y = math.floor(w.at.y or 0)
+        sw = math.floor(w.size.x or 0)
+        sh = math.floor(w.size.y or 0)
     end)
-    hl.exec_cmd("/usr/local/share/vmwm/creativity/themes/the/the-fx.sh " .. kind .. " " .. cx .. " " .. cy .. " >/dev/null 2>&1 &")
+    if sw < 16 or sh < 16 then x, y, sw, sh = 480, 300, 960, 600 end
+    hl.exec_cmd("/usr/local/share/vmwm/creativity/themes/the/the-fx.sh " .. kind .. " " .. x .. " " .. y .. " " .. sw .. " " .. sh .. " >/dev/null 2>&1 &")
 end
 hl.on("window.open", function(w) the_fx("open", w) end)
 hl.on("window.close", function(w) the_fx("close", w) end)
