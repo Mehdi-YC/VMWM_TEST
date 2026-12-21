@@ -38,10 +38,3 @@ sep_right = { open = "", close = "" }
 progress_label = { bold = true }
 progress_normal = { fg = "#00ff66", bg = "#0f5a2c" }
 progress_error = { fg = "#020604", bg = "#0f5a2c" }
-
-[icon]
-globs = []
-dirs = []
-files = []
-exts = []
-conds = []

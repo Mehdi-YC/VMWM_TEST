@@ -21,7 +21,9 @@ rm -f "$(vm_monitor "$VM")" "$(vm_pidfile "$VM")"
 if [[ "${VMWM_DISPLAY:-}" == "gtk" ]]; then
   # Visible QEMU window on the current desktop session (GTK + virgl).
   GPU_DEVICE="${VMWM_GPU:-virtio-vga-gl}"
-  DISPLAY_ARGS=(-display "gtk,gl=on")
+  # Full-screen GTK window; grab keyboard on hover so Super/Alt shortcuts go to
+  # the guest instead of the host desktop.
+  DISPLAY_ARGS=(-display "gtk,gl=on,full-screen=on,grab-on-hover=on,show-menubar=off")
   GPU_MODE="gl"
 elif [[ "${VMWM_GL:-1}" == "1" ]]; then
   GPU_DEVICE="${VMWM_GPU:-virtio-vga-gl}"

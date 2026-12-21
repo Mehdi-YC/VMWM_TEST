@@ -25,7 +25,13 @@ echo "== vmwm-session: starting '$WM' at $(date -Is)"
 echo "== tty=$(tty 2>/dev/null || echo '?') XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-unset}"
 
 case "$WM" in
-  hyprland) exec dbus-run-session -- Hyprland ;;
+  hyprland)
+    # Let Hyprland/start-hyprland manage XDG_CURRENT_DESKTOP itself (avoids the
+    # "managed externally" warning) and start it through its watchdog wrapper
+    # (avoids the "started without start-hyprland" warning).
+    unset XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP
+    exec dbus-run-session -- start-hyprland
+    ;;
   sway)     exec dbus-run-session -- sway ;;
   niri)     exec dbus-run-session -- niri --session ;;
   river)    exec dbus-run-session -- river -c 'exec sh "$HOME/.config/river/init"' ;;

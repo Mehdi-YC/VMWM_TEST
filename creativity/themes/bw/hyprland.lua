@@ -12,7 +12,8 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 hl.config({
     input = {
-        kb_layout = "us",
+        kb_layout = "fr",
+        kb_variant = "azerty",
         numlock_by_default = true,
         follow_mouse = 1,
         sensitivity = 0,
@@ -93,9 +94,19 @@ for _, d in ipairs({ "left", "right", "up", "down" }) do
     bind("SUPER + SHIFT + " .. d:upper(), hl.dsp.window.move({ direction = d }), "Move window " .. d)
 end
 
-for i = 1, 4 do
-    bind("SUPER + " .. i,         hl.dsp.focus({ workspace = i }),       "Workspace " .. i)
-    bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }), "Move window to workspace " .. i)
+-- Workspaces: digits + AZERTY symbols (& é ' — key 3 has no extra symbol bind)
+local ws_binds = {
+    { 1, "1", "AMPERSAND" },
+    { 2, "2", "EACUTE" },
+    { 3, "3" },
+    { 4, "4", "APOSTROPHE" },
+}
+for _, w in ipairs(ws_binds) do
+    for j = 2, #w do
+        local k = w[j]
+        bind("SUPER + " .. k,         hl.dsp.focus({ workspace = w[1] }),       "Workspace " .. w[1])
+        bind("SUPER + SHIFT + " .. k, hl.dsp.window.move({ workspace = w[1] }), "Move window to workspace " .. w[1])
+    end
 end
 
 bind("SUPER + T", hl.dsp.layout("togglesplit"), "Toggle split")
