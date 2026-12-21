@@ -507,6 +507,7 @@ tooltip = """
 Super+Alt+T    Next colour theme ({c["name"]})
 Super+Return   Terminal (foot)
 Super+E        Files (yazi)
+Super+Shift+E  Files (Thunar)
 Super+B        Firefox
 Super+P        Launcher
 Super+C        Color picker
@@ -564,6 +565,29 @@ start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
 end = [ "color_picker", "screenshot", "annotate", "border", "themeswitch", "shortcuts", "network", "session" ]
 '''
+
+
+
+def gtk_settings_ini(name: str, mode: str) -> str:
+    dark = mode != "light"
+    return f"""# VMWM creativity - GTK3 settings ({name})
+[Settings]
+gtk-theme-name={'Adwaita-dark' if dark else 'Adwaita'}
+gtk-application-prefer-dark-theme={1 if dark else 0}
+gtk-icon-theme-name=Adwaita
+gtk-font-name=JetBrainsMono Nerd Font 10
+gtk-enable-animations=true
+"""
+
+
+def gtk_css(name: str, pal: dict) -> str:
+    return f"""/* VMWM creativity - GTK3 accent colours ({name}) */
+@define-color theme_selected_bg_color {pal['primary']};
+@define-color theme_selected_fg_color {pal['on_primary']};
+@define-color accent_color {pal['primary']};
+@define-color accent_bg_color {pal['primary']};
+@define-color accent_fg_color {pal['on_primary']};
+"""
 
 
 def hyprland_lua(c: dict) -> str:
@@ -656,6 +680,7 @@ end
 
 bind("SUPER + RETURN", hl.dsp.exec_cmd(terminal),     "Terminal")
 bind("SUPER + E",      hl.dsp.exec_cmd(file_manager), "File manager (yazi)")
+bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("thunar"), "File manager (Thunar)")
 bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Firefox)")
 bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
 bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
@@ -1166,6 +1191,10 @@ def build():
         (d / "starship.toml").write_text(t["starship"])
         (d / "yazi-theme.toml").write_text(yazi_theme_toml({**t["yazi"], "name": name}))
         (d / "mode").write_text(t["mode"] + "\n")
+        gtk_dir = d / "gtk-3.0"
+        gtk_dir.mkdir(exist_ok=True)
+        (gtk_dir / "settings.ini").write_text(gtk_settings_ini(name, t["mode"]))
+        (gtk_dir / "gtk.css").write_text(gtk_css(name, t["palette"]))
         print(f"built theme: {name} ({t['title']}) -> {d}")
 
 

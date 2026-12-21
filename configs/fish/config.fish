@@ -8,6 +8,12 @@ end
 
 set -g fish_greeting
 
+# lazydocker / docker-compose clients talk to podman's Docker-compatible socket
+set -l _vmwm_uid (id -u)
+if test -S /run/user/$_vmwm_uid/podman/podman.sock
+    set -gx DOCKER_HOST "unix:///run/user/$_vmwm_uid/podman/podman.sock"
+end
+
 if status is-interactive
     starship init fish | source
 end

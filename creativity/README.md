@@ -42,7 +42,10 @@ wallpapers.
 - **yazi**: square/flat theme (no icons/rounded pills) in the theme palette.
 
 No applications are auto-started: open foot, yazi or htop yourself with the
-usual shortcuts and they use the selected theme colours.
+usual shortcuts and they use the selected theme colours. `Super+Shift+E`
+opens **Thunar** (GTK3) with the theme's dark/light Adwaita variant and accent
+selection (`gtk-3.0/{settings.ini,gtk.css}` generated per theme and applied by
+the switcher/session launcher).
 
 The Noctalia panels (launcher, calendar, control centre) use
 `corner_radius_scale = 0.0` so they are square like the themes, and the bar

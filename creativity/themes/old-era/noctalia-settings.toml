@@ -129,6 +129,7 @@ tooltip = """
 Super+Alt+T    Next colour theme (old-era)
 Super+Return   Terminal (foot)
 Super+E        Files (yazi)
+Super+Shift+E  Files (Thunar)
 Super+B        Firefox
 Super+P        Launcher
 Super+C        Color picker

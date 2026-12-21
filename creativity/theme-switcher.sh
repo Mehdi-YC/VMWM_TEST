@@ -97,13 +97,15 @@ fi
 mode="$(tr -d '[:space:]' < "$src/mode" 2>/dev/null || echo dark)"
 
 # 1) install the theme's config files
-mkdir -p "$CONFIG_HOME/hypr" "$CONFIG_HOME/foot" "$CONFIG_HOME/yazi" "$CONFIG_HOME/noctalia/palettes"
+mkdir -p "$CONFIG_HOME/hypr" "$CONFIG_HOME/foot" "$CONFIG_HOME/yazi" "$CONFIG_HOME/noctalia/palettes" "$CONFIG_HOME/gtk-3.0"
 install -m644 "$src/hyprland.lua"        "$CONFIG_HOME/hypr/hyprland.lua"
 install -m644 "$src/foot.ini"            "$CONFIG_HOME/foot/foot.ini"
 install -m644 "$src/starship.toml"       "$CONFIG_HOME/starship.toml"
 install -m644 "$src/yazi-theme.toml"     "$CONFIG_HOME/yazi/theme.toml"
 install -m644 "$src/palette.json"        "$CONFIG_HOME/noctalia/palettes/$target.json"
 install -m644 "$src/noctalia-settings.toml" "$CONFIG_HOME/noctalia/settings.toml"
+[[ -f "$src/gtk-3.0/settings.ini" ]] && install -m644 "$src/gtk-3.0/settings.ini" "$CONFIG_HOME/gtk-3.0/settings.ini"
+[[ -f "$src/gtk-3.0/gtk.css" ]] && install -m644 "$src/gtk-3.0/gtk.css" "$CONFIG_HOME/gtk-3.0/gtk.css"
 printf '%s\n' "$target" > "$STATE_FILE"
 
 # 2) reload Hyprland (colours, gaps, rounding, blur, shadow, animations)

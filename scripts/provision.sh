@@ -51,6 +51,8 @@ install -m644 "$STAGE/foot/foot.ini"    "$HOME/.config/foot/foot.ini"
 install -m644 "$STAGE/fish/config.fish" "$HOME/.config/fish/config.fish"
 install -m644 "$STAGE/starship.toml"    "$HOME/.config/starship.toml"
 install -m644 "$STAGE/noctalia/settings.toml" "$HOME/.config/noctalia/settings.toml"
+mkdir -p "$HOME/.config/gtk-3.0"
+cp -a "$STAGE/gtk-3.0/." "$HOME/.config/gtk-3.0/"
 install -m644 "$STAGE/yazi/yazi.toml" "$HOME/.config/yazi/yazi.toml"
 install -m644 "$STAGE/yazi/theme.toml" "$HOME/.config/yazi/theme.toml"
 mkdir -p "$HOME/.config/noctalia/palettes"
@@ -66,6 +68,8 @@ sudo install -m644 "$HOME/.config/starship.toml"            /usr/local/share/vmw
 sudo install -m644 "$HOME/.config/yazi/theme.toml"          /usr/local/share/vmwm/default-configs/yazi-theme.toml
 sudo install -m644 "$HOME/.config/noctalia/settings.toml"   /usr/local/share/vmwm/default-configs/noctalia-settings.toml
 sudo install -m644 "$HOME/.config/noctalia/palettes/vmwm.json" /usr/local/share/vmwm/default-configs/vmwm.json
+sudo install -m644 "$HOME/.config/gtk-3.0/settings.ini" /usr/local/share/vmwm/default-configs/gtk3-settings.ini
+sudo install -m644 "$HOME/.config/gtk-3.0/gtk.css"      /usr/local/share/vmwm/default-configs/gtk3.css
 
 # Register the VMWM lab Wayland sessions (all compositors in the same VM)
 if [[ -d "$STAGE/wayland-sessions" ]]; then

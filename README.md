@@ -51,7 +51,8 @@ Every theme also has its own **lock screen widgets/transition**
 
 - [x] Arch cloud image downloaded + SHA256 verified, provisioned frozen template `base_completed.qcow2`
 - [x] 6 WMs: Hyprland, Sway, niri, River (classic), labwc, Wayfire
-- [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, firefox, htop
+- [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, firefox, htop, thunar
+- [x] Dev/containers: opencode (+ripgrep), git, podman (rootless), podman-compose, lazydocker
 - [x] Noctalia top bar: full length, 2 px corners, theme `vmwm` (slate + cyan `#45aed1`)
 - [x] Bar right side: color picker, screenshot, annotate + hoverable shortcut cheat-sheet (keyboard icon)
 - [x] Shortcuts mirroring host `~/.config/hypr/hyprland.lua`
@@ -164,6 +165,16 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 - Requested apps: `yazi` 26.9.1 (Rust file manager), `helix` 25.07.1 (`hx`, Rust),
   `rustup` 1.29.4 (Rust toolchain installer, run `rustup default stable` on demand),
   `bun` 1.4.5, `firefox` 162.0.1, `fastfetch`, `htop` 3.5.3
+- GUI file manager: `thunar` 4.20.11 with `gvfs` 1.62 (trash, USB mounting,
+  network), `tumbler` 4.20.2 (thumbnails), `thunar-volman` 4.20, `xdg-utils`
+  1.2.1. GTK3 (and Thunar) use Adwaita-dark + a per-theme accent selection
+  in `~/.config/gtk-3.0/{settings.ini,gtk.css}`.
+- Dev / containers: `opencode` 2.6.7 (+ `ripgrep` 16.0), `git` 2.56.1,
+  `podman` 6.2.1 (rootless, `passt` + `crun` + `netavark`, user unit
+  `podman.socket` enabled), `podman-compose` 1.6.0, `lazydocker` 0.25.2.
+  `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock` is exported in fish
+  when the socket exists, so `lazydocker` (and docker clients) see podman.
+  Package count with all of this: **514** (`pacman -Q`, 49 explicit).
 - Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `swaybg`
   (Waybar experiment), `JetBrainsMono Nerd Font`, `DejaVu Sans`
 
@@ -200,7 +211,12 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   adds its own panel/launcher transitions. The creativity themes also use
   speed 2.
 - **No demo auto-start**: `vmwm-autostart` starts only Noctalia; open foot,
-  yazi (`Super+E`) and htop (`foot -e htop`) yourself.
+  yazi (`Super+E`), Thunar (`Super+Shift+E`) and htop (`foot -e htop`)
+  yourself.
+- **Thunar (GUI file manager)**: `Super+Shift+E` opens Thunar (yazi stays on
+  `Super+E`). Uses dark Adwaita with the current theme's accent for selection
+  (`~/.config/gtk-3.0/`, generated per theme); trash, USB auto-mount and
+  network browsing work through `gvfs`.
 - **Square panels & border widget**: Noctalia uses `corner_radius_scale = 0.0`
   so the launcher/calendar/control centre match the square themes. The bar's
   **border** widget (square icon, `border-all`) cycles the Hyprland window
@@ -217,6 +233,7 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 ## Shortcuts (same as host `~/.config/hypr/hyprland.lua`)
 
 Apps: `Super+Return` terminal (foot), `Super+E` file manager (yazi),
+`Super+Shift+E` GUI file manager (Thunar),
 `Super+B` browser (Firefox), `Super+P` Noctalia launcher
 (`noctalia msg panel-toggle launcher`), `Super+C` Noctalia color picker,
 `Print` region screenshot → annotate editor, `Shift+Print` fullscreen
@@ -234,6 +251,7 @@ real equivalent are bound:
 | --- | --- | --- | --- | --- | --- | --- |
 | `Super+Return` foot | yes | yes | yes | yes | yes | yes |
 | `Super+E` yazi | yes | yes | yes | yes | yes | yes |
+| `Super+Shift+E` Thunar | yes | – | – | – | – | – |
 | `Super+B` Firefox | yes | yes | yes | yes | yes | yes |
 | `Super+P` Noctalia launcher | yes | yes | yes | yes | yes | yes |
 | `Super+C` color picker | yes | yes | yes | yes | yes | yes |
@@ -482,7 +500,9 @@ All of these are in official Arch repos:
 ```bash
 sudo pacman -S --needed hyprland xdg-desktop-portal-hyprland noctalia \
   foot fish starship yazi helix rustup bun firefox htop fastfetch \
-  grim slurp wl-clipboard ttf-jetbrains-mono-nerd ttf-dejavu noto-fonts git curl
+  grim slurp wl-clipboard ttf-jetbrains-mono-nerd ttf-dejavu noto-fonts git curl \
+  thunar gvfs tumbler thunar-volman xdg-utils \
+  opencode podman podman-compose lazydocker
 chsh -s /usr/bin/fish
 # optional: rustup default stable
 ```
