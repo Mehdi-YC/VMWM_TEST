@@ -1059,8 +1059,8 @@ error_symbol = "[❯](bold #e5526e)"
 # [lockscreen_widgets]). Output connector on the lab VM is "Virtual-1".
 EXTRA = {
     "hacker": dict(
-        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=18, popin="popin 75%",
-                  ws="slidevert", ws_speed=18),
+        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=5, popin="popin 75%",
+                  ws="slidevert", ws_speed=5),
         lock=dict(
             transition='[ "crt" ]', duration=300, tint_color="#020604",
             tint_intensity=0.50, blur_intensity=0.30,
@@ -1114,8 +1114,8 @@ shadow = false
 '''),
     ),
     "bw": dict(
-        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=20, popin="",
-                  ws="fade", ws_speed=20),
+        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=5, popin="",
+                  ws="fade", ws_speed=5),
         lock=dict(
             transition='[ "fade" ]', duration=300, tint_color="#050505",
             tint_intensity=0.45, blur_intensity=0.50,
@@ -1154,8 +1154,8 @@ shadow = false
 '''),
     ),
     "simple": dict(
-        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=18, popin="popin 95%",
-                  ws="slidevert", ws_speed=18),
+        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=5, popin="popin 95%",
+                  ws="slidevert", ws_speed=5),
         lock=dict(
             transition='[ "fade" ]', duration=300, tint_color="#f7f9fb",
             tint_intensity=0.55, blur_intensity=0.60,
@@ -1197,8 +1197,8 @@ shadow = false
 '''),
     ),
     "old-era": dict(
-        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=18, popin="popin 90%",
-                  ws="slide", ws_speed=18),
+        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=5, popin="popin 90%",
+                  ws="slide", ws_speed=5),
         lock=dict(
             transition='[ "pixel" ]', duration=300, tint_color="#17122b",
             tint_intensity=0.55, blur_intensity=0.25,
@@ -1261,8 +1261,8 @@ shadow = true
 '''),
     ),
     "playful": dict(
-        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=18, popin="popin 85%",
-                  ws="slide", ws_speed=18),
+        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=5, popin="popin 85%",
+                  ws="slide", ws_speed=5),
         lock=dict(
             transition='[ "honeycomb", "disc" ]', duration=300, tint_color="#fff4ea",
             tint_intensity=0.35, blur_intensity=0.50,
