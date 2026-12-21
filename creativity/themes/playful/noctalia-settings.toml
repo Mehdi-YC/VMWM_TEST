@@ -14,6 +14,76 @@ enabled = true
 fill_mode = "crop"
 transition_on_startup = false
 
+# Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
+[lockscreen]
+enabled = true
+transition = [ "honeycomb", "disc" ]
+transition_duration = 1100
+tint_color = "#fff4ea"
+tint_intensity = 0.35
+blur_intensity = 0.5
+blurred_desktop = false
+wallpaper = ""
+grace_period_seconds = 30
+
+[lockscreen_widgets]
+enabled = true
+[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 195.0
+box_width = 360.0
+box_height = 130.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "{:%H:%M}"
+color = "#e0689a"
+background = true
+background_color = "#fff8f0"
+background_opacity = 0.86
+background_radius = 28.0
+background_padding = 18.0
+shadow = true
+
+[lockscreen_widgets.widget.lock_date]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 285.0
+box_width = 360.0
+box_height = 45.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_date.settings]
+clock_style = "digital"
+format = "{:%A %d %B}"
+color = "#8a6fb0"
+background = false
+shadow = true
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 430.0
+box_width = 430.0
+box_height = 92.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "have a lovely day"
+description = "take a deep breath — press any key to unlock"
+color = "#5b4652"
+background = true
+background_color = "#ffe3ee"
+background_opacity = 0.86
+background_radius = 22.0
+background_padding = 14.0
+shadow = true
+
 [shell.screenshot]
 save_to_file = true
 copy_to_clipboard = true
@@ -33,10 +103,13 @@ tooltip = "Screen annotation (live) · Super+Shift+D"
 [widget.annotate.actions]
 left = "annotate"
 
-# Click the palette icon to cycle the Hyprland colour theme
+# Click the palette icon to cycle the Hyprland colour theme (label peeks on hover)
 [widget.themeswitch]
 type = "custom_button"
 glyph = "palette"
+label = "playful"
+peek = true
+peek_delay_ms = 80
 tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
 
 [widget.themeswitch.actions]

@@ -14,6 +14,77 @@ enabled = true
 fill_mode = "crop"
 transition_on_startup = false
 
+# Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
+[lockscreen]
+enabled = true
+transition = [ "pixel" ]
+transition_duration = 900
+tint_color = "#17122b"
+tint_intensity = 0.55
+blur_intensity = 0.25
+blurred_desktop = false
+wallpaper = ""
+grace_period_seconds = 30
+
+[lockscreen_widgets]
+enabled = true
+[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 200.0
+box_width = 380.0
+box_height = 150.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "%H:%M"
+color = "#ffb347"
+background = true
+background_color = "#17122b"
+background_opacity = 0.82
+background_radius = 0.0
+background_padding = 18.0
+font_family = "JetBrainsMono Nerd Font"
+shadow = true
+
+[lockscreen_widgets.widget.lock_date]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 300.0
+box_width = 320.0
+box_height = 50.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_date.settings]
+clock_style = "digital"
+format = "{:%Y · %m · %d}"
+color = "#ffd166"
+background = false
+shadow = true
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 175.0
+cy = 62.0
+box_width = 310.0
+box_height = 84.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "OLD ERA"
+description = "the castle sleeps — press any key"
+color = "#ffe8bd"
+background = true
+background_color = "#1f1838"
+background_opacity = 0.80
+background_radius = 0.0
+background_padding = 12.0
+shadow = true
+
 [shell.screenshot]
 save_to_file = true
 copy_to_clipboard = true
@@ -33,10 +104,13 @@ tooltip = "Screen annotation (live) · Super+Shift+D"
 [widget.annotate.actions]
 left = "annotate"
 
-# Click the palette icon to cycle the Hyprland colour theme
+# Click the palette icon to cycle the Hyprland colour theme (label peeks on hover)
 [widget.themeswitch]
 type = "custom_button"
 glyph = "palette"
+label = "old era"
+peek = true
+peek_delay_ms = 80
 tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
 
 [widget.themeswitch.actions]

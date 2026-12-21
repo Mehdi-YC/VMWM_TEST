@@ -40,6 +40,15 @@ for theme in "${THEMES[@]}"; do
   "$LAB_DIR/scripts/lab-ssh.sh" "$VM" "vmwm-hypr-theme $theme"
   sleep 5
   "$LAB_DIR/scripts/screenshot.sh" "$VM" "$LAB_DIR/screenshots/creativity/$theme.png"
+
+  # Theme lock screen (30 s passwordless grace window in the lab themes: any key unlocks)
+  info "=== lock screen: $theme ==="
+  "$LAB_DIR/scripts/lab-ssh.sh" "$VM" \
+    'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1; noctalia msg session lock >/dev/null 2>&1 || true'
+  sleep 3
+  "$LAB_DIR/scripts/screenshot.sh" "$VM" "$LAB_DIR/screenshots/creativity/lockscreen-$theme.png"
+  printf 'sendkey a\n' | timeout 5 socat - "UNIX-CONNECT:$LAB_DIR/run/$VM.monitor" >/dev/null 2>&1 || true
+  sleep 2
 done
 
 "$LAB_DIR/scripts/stop-vm.sh" "$VM" >/dev/null

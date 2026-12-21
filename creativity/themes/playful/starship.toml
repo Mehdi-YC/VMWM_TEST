@@ -9,7 +9,8 @@ format = "[$user]($style)"
 
 [hostname]
 ssh_only = false
-format = "[@$host](bold #5fb3c4) "
+style = "bold #5fb3c4"
+format = "[@$hostname]($style) "
 
 [directory]
 style = "bold #8a6fb0"

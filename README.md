@@ -42,6 +42,11 @@ palette icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/REA
 | --- | --- |
 | ![old-era](screenshots/creativity/old-era.png) | ![playful](screenshots/creativity/playful.png) |
 
+Every theme also has its own **lock screen widgets/transition**
+(`screenshots/creativity/lockscreen-<theme>.png`), an animated cycle
+(`screenshots/creativity/theme-cycle.gif`) and an interactive gallery page:
+[`creativity/gallery/index.html`](creativity/gallery/index.html).
+
 ## Status
 
 - [x] Arch cloud image downloaded + SHA256 verified, provisioned frozen template `base_completed.qcow2`
@@ -263,6 +268,8 @@ screenshots/
   labwc/     lab.png  nature.png  bw-tree.png
   wayfire/   lab.png  nature.png  bw-tree.png
   shell-waybar/  waybar-sway.png  waybar-niri.png
+  creativity/    hacker.png  bw.png  simple.png  old-era.png  playful.png
+                 lockscreen-<theme>.png  theme-cycle.gif
 ```
 
 `hyprland/launcher.png` shows the Noctalia launcher opened with `Super+P`
@@ -324,7 +331,7 @@ packages on the host are untouched.
 ./scripts/init.sh                  # lab SSH key + cloud-init files
 ./scripts/new-vm.sh base_completed # overlay backed by the cloud image
 ./scripts/run-vm.sh base_completed # boots into Hyprland; SSH on 127.0.0.1:2222
-./scripts/lab-ssh.sh base 'sudo pacman -Syu --noconfirm && sudo reboot'
+./scripts/lab-ssh.sh base_completed 'sudo pacman -Syu --noconfirm && sudo reboot'
 # install: hyprland sway niri river-classic labwc wayfire noctalia foot fish
 #          starship yazi helix rustup bun firefox fastfetch htop grim slurp
 #          wl-clipboard xorg-xwayland fonts (see logs/base-pacman-*.log)
@@ -335,3 +342,126 @@ packages on the host are untouched.
 
 (When booting an old image for the first time, cloud-init takes ~30 s on
 boot; that is normal.)
+
+## Install on Fedora
+
+### A. Host side (the whole VM lab — what this machine uses)
+
+```bash
+# 1. Host tools (no libvirt / no root services needed, only KVM + user-space QEMU)
+sudo dnf install -y qemu-system-x86 qemu-img socat ImageMagick python3-pillow \
+                    curl openssh-clients tar git
+sudo usermod -aG kvm "$USER"          # only if /dev/kvm is not already writable by you
+newgrp kvm                             # or log out / back in
+ls -l /dev/kvm                         # must be rw for your user; AMD-V / VT-x enabled in BIOS
+
+# 2. Clone and build the frozen template (images are not stored in git)
+git clone https://github.com/Mehdi-YC/VMWM_TEST.git
+cd VMWM_TEST
+./scripts/fetch-image.sh               # downloads Arch cloud image + verifies SHA256
+./scripts/init.sh                      # lab-only SSH key + cloud-init files (nothing in ~/.ssh)
+./scripts/new-vm.sh base_completed     # overlay on top of the cloud image
+./scripts/run-vm.sh base_completed     # boots Hyprland, SSH on 127.0.0.1:2222
+./scripts/lab-ssh.sh base_completed 'sudo pacman -Syu --noconfirm && sudo reboot'
+
+# 3. Install the lab packages inside the VM (all from Arch extra)
+./scripts/lab-ssh.sh base_completed 'sudo pacman -S --needed --noconfirm \
+  hyprland sway niri river-classic labwc wayfire noctalia foot fish starship \
+  yazi helix rustup bun firefox fastfetch htop grim slurp wl-clipboard \
+  xorg-xwayland ttf-dejavu ttf-jetbrains-mono-nerd noto-fonts ttf-liberation'
+./scripts/lab-ssh.sh base_completed 'sudo reboot'
+
+# 4. Push the lab configs/scripts/wallpapers into the VM, then freeze the template
+./scripts/provision.sh base_completed
+./scripts/lab-ssh.sh base_completed 'sudo reboot'
+./scripts/stop-vm.sh base_completed && chmod 444 images/base_completed.qcow2
+
+# 5. Create overlays / screenshots as needed
+./scripts/new-vm.sh wm-hyprland --backing base_completed
+./scripts/run-vm.sh wm-hyprland        # add VMWM_DISPLAY=gtk for a visible QEMU window
+./scripts/lab-ssh.sh wm-hyprland
+```
+
+> Screenshots under `screenshots/` (including `creativity/`) are a frozen
+> baseline in git — only rerun `scripts/capture-all.sh` or
+> `creativity/capture-themes.sh` when you explicitly want new captures.
+
+### B. Just the creativity themes on an existing Fedora Hyprland desktop
+
+The theme switcher only needs what a Hyprland + Noctalia desktop already
+has (`hyprland`, `noctalia`, `foot`, `fish`, `starship`, `yazi`, `htop`,
+`grim`), no additional packages:
+
+```bash
+git clone https://github.com/Mehdi-YC/VMWM_TEST.git && cd VMWM_TEST
+
+# install the switcher + 5 themes (script + configs, no systemd units)
+sudo install -Dm755 creativity/theme-switcher.sh /usr/local/bin/vmwm-hypr-theme
+sudo rm -rf /usr/local/share/vmwm/creativity
+sudo mkdir -p /usr/local/share/vmwm/creativity
+sudo cp -a creativity/themes /usr/local/share/vmwm/creativity/themes
+sudo chmod -R a+rX /usr/local/share/vmwm/creativity
+
+# backup your current configs first, then try a theme
+cp -a ~/.config/hypr ~/.config/hypr.bak
+cp -a ~/.config/noctalia ~/.config/noctalia.bak
+vmwm-hypr-theme playful               # hacker, bw, simple, old-era, playful
+vmwm-hypr-theme next                  # or bind Super+Alt+T / Noctalia palette widget
+```
+
+On a real desktop, edit the `output = "Virtual-1"` lines in
+`/usr/local/share/vmwm/creativity/themes/*/noctalia-settings.toml` to your
+monitor connector (`hyprctl monitors` → e.g. `eDP-1`, `DP-2`) so lock screen
+widgets target your screen. `Super+Return/E/B/P/C`, screenshots, etc. from the
+main `configs/hypr/hyprland.lua` are preserved in every theme.
+
+## Install on Arch Linux
+
+### A. Host side (run the VM lab from an Arch machine)
+
+```bash
+# 1. Host tools
+sudo pacman -S --needed qemu-full qemu-img socat imagemagick python-pillow \
+                    curl openssh tar git
+ls -l /dev/kvm                        # add yourself to kvm/video groups if needed:
+# sudo usermod -aG kvm,video "$USER" && newgrp kvm
+
+# 2. Clone and follow the same lab flow as Fedora
+git clone https://github.com/Mehdi-YC/VMWM_TEST.git
+cd VMWM_TEST
+./scripts/fetch-image.sh
+./scripts/init.sh
+./scripts/new-vm.sh base_completed
+./scripts/run-vm.sh base_completed
+# ... install the VM packages + provision as shown in "Manual base rebuild" above
+```
+
+Everything else (overlays, `vmwm-hypr-theme`, screenshots, teardown) is
+identical on both hosts. On Arch, `qemu-full` + `qemu-img` provide
+`qemu-system-x86_64` with virgl and `qemu-img`; `python-pillow` is only needed
+for `creativity/build-assets.py` and `creativity/make-gif.py`.
+
+### B. Just the creativity themes on an existing Arch Hyprland desktop
+
+```bash
+git clone https://github.com/Mehdi-YC/VMWM_TEST.git && cd VMWM_TEST
+
+# same packages the lab VM uses (skip any you already have)
+sudo pacman -S --needed hyprland noctalia foot fish starship yazi htop grim
+
+sudo install -Dm755 creativity/theme-switcher.sh /usr/local/bin/vmwm-hypr-theme
+sudo rm -rf /usr/local/share/vmwm/creativity
+sudo mkdir -p /usr/local/share/vmwm/creativity
+sudo cp -a creativity/themes /usr/local/share/vmwm/creativity/themes
+sudo chmod -R a+rX /usr/local/share/vmwm/creativity
+
+cp -a ~/.config/hypr ~/.config/hypr.bak
+cp -a ~/.config/noctalia ~/.config/noctalia.bak
+vmwm-hypr-theme playful
+vmwm-hypr-theme next
+```
+
+Same note as Fedora: replace `output = "Virtual-1"` in the per-theme
+`noctalia-settings.toml` files with your real monitor connector for the lock
+screen widgets. Regenerate assets/wallpapers/GIF on Arch with
+`python3 creativity/build-assets.py` and `python3 creativity/make-gif.py`.

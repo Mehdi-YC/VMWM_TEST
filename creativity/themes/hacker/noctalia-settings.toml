@@ -14,6 +14,68 @@ enabled = true
 fill_mode = "crop"
 transition_on_startup = false
 
+# Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
+[lockscreen]
+enabled = true
+transition = [ "crt" ]
+transition_duration = 500
+tint_color = "#020604"
+tint_intensity = 0.5
+blur_intensity = 0.3
+blurred_desktop = false
+wallpaper = ""
+grace_period_seconds = 30
+
+[lockscreen_widgets]
+enabled = true
+[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 215.0
+box_width = 560.0
+box_height = 170.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "[ %H:%M:%S ]"
+color = "#00ff66"
+background = false
+shadow = false
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 250.0
+cy = 62.0
+box_width = 390.0
+box_height = 70.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "root@vmwm:~#"
+description = "SYSTEM LOCKED // press any key to authenticate"
+color = "#00ff66"
+background = false
+shadow = false
+
+[lockscreen_widgets.widget.lock_date]
+type = "clock"
+output = "Virtual-1"
+cx = 1110.0
+cy = 60.0
+box_width = 220.0
+box_height = 60.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_date.settings]
+clock_style = "digital"
+format = "{:%Y-%m-%d}"
+color = "#00ffc8"
+background = false
+shadow = false
+
 [shell.screenshot]
 save_to_file = true
 copy_to_clipboard = true
@@ -33,10 +95,13 @@ tooltip = "Screen annotation (live) · Super+Shift+D"
 [widget.annotate.actions]
 left = "annotate"
 
-# Click the palette icon to cycle the Hyprland colour theme
+# Click the palette icon to cycle the Hyprland colour theme (label peeks on hover)
 [widget.themeswitch]
 type = "custom_button"
 glyph = "palette"
+label = "hacker"
+peek = true
+peek_delay_ms = 80
 tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
 
 [widget.themeswitch.actions]

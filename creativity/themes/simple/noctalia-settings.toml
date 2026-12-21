@@ -14,6 +14,56 @@ enabled = true
 fill_mode = "crop"
 transition_on_startup = false
 
+# Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
+[lockscreen]
+enabled = true
+transition = [ "fade" ]
+transition_duration = 1200
+tint_color = "#f7f9fb"
+tint_intensity = 0.55
+blur_intensity = 0.6
+blurred_desktop = false
+wallpaper = ""
+grace_period_seconds = 30
+
+[lockscreen_widgets]
+enabled = true
+[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 200.0
+box_width = 560.0
+box_height = 110.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "{:%A %d %B · %H:%M}"
+color = "#26313c"
+background = true
+background_color = "#ffffff"
+background_opacity = 0.82
+background_radius = 6.0
+background_padding = 16.0
+shadow = false
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 190.0
+cy = 58.0
+box_width = 300.0
+box_height = 64.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "less, but better."
+description = "vmwm · simple"
+color = "#4f7ca8"
+background = false
+shadow = false
+
 [shell.screenshot]
 save_to_file = true
 copy_to_clipboard = true
@@ -33,10 +83,13 @@ tooltip = "Screen annotation (live) · Super+Shift+D"
 [widget.annotate.actions]
 left = "annotate"
 
-# Click the palette icon to cycle the Hyprland colour theme
+# Click the palette icon to cycle the Hyprland colour theme (label peeks on hover)
 [widget.themeswitch]
 type = "custom_button"
 glyph = "palette"
+label = "simple"
+peek = true
+peek_delay_ms = 80
 tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
 
 [widget.themeswitch.actions]

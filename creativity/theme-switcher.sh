@@ -112,7 +112,17 @@ if command -v hyprctl >/dev/null 2>&1; then
   hyprctl reload >/dev/null 2>&1 || true
 fi
 
-# 3) restart Noctalia so palette / light-dark mode / bar style are re-read
+# 3) restart Noctalia so palette / light-dark mode / bar style / lock screen
+#    widgets are re-read. Drop GUI-saved lockscreen overrides so the theme's
+#    own [lockscreen] / [lockscreen_widgets] tables take effect.
+STATE_TOML="$HOME/.local/state/noctalia/settings.toml"
+if [[ -f "$STATE_TOML" ]]; then
+  awk '
+    /^[[:space:]]*\[+lockscreen/ { skip = 1; next }
+    /^[[:space:]]*\[/ { skip = 0 }
+    !skip { print }
+  ' "$STATE_TOML" > "$STATE_TOML.tmp" && mv "$STATE_TOML.tmp" "$STATE_TOML"
+fi
 pkill -x noctalia >/dev/null 2>&1 || true
 for _ in $(seq 1 25); do
   pgrep -x noctalia >/dev/null 2>&1 || break
