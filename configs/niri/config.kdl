@@ -3,7 +3,8 @@
 input {
     keyboard {
         xkb {
-            layout "us"
+            layout "fr"
+            variant "azerty"
         }
     }
     touchpad {
@@ -103,4 +104,14 @@ binds {
     Mod+Shift+2 { move-column-to-workspace 2; }
     Mod+Shift+3 { move-column-to-workspace 3; }
     Mod+Shift+4 { move-column-to-workspace 4; }
+
+    // Workspaces 1..4 on AZERTY symbols (& é " ')
+    Mod+ampersand { focus-workspace 1; }
+    Mod+eacute { focus-workspace 2; }
+    Mod+quotedbl { focus-workspace 3; }
+    Mod+apostrophe { focus-workspace 4; }
+    Mod+Shift+ampersand { move-column-to-workspace 1; }
+    Mod+Shift+eacute { move-column-to-workspace 2; }
+    Mod+Shift+quotedbl { move-column-to-workspace 3; }
+    Mod+Shift+apostrophe { move-column-to-workspace 4; }
 }

@@ -66,6 +66,11 @@ export VMWM_AUTOSTARTED=1
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP="$WM"
 export XDG_SESSION_DESKTOP="$WM"
+# French AZERTY by default for every compositor (wlroots/compositors read the
+# XKB_DEFAULT_* variables; explicit configs already say fr/azerty too).
+export XKB_DEFAULT_LAYOUT="${XKB_DEFAULT_LAYOUT:-fr}"
+export XKB_DEFAULT_VARIANT="${XKB_DEFAULT_VARIANT:-azerty}"
+export XKB_DEFAULT_MODEL="${XKB_DEFAULT_MODEL:-pc105}"
 export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM=wayland
 export ELECTRON_OZONE_PLATFORM_HINT=auto

@@ -5,6 +5,12 @@ set $files foot --app-id=vmwm-yazi -e yazi ~/lab-demo
 set $browser firefox
 set $launcher noctalia msg panel-toggle launcher
 
+# French AZERTY keyboard
+input "type:keyboard" {
+    xkb_layout fr
+    xkb_variant azerty
+}
+
 # Wallpaper is owned by Noctalia (set in vmwm-autostart)
 exec /usr/local/bin/vmwm-autostart sway
 
@@ -59,6 +65,15 @@ bindsym $mod+Shift+1 move container to workspace number 1
 bindsym $mod+Shift+2 move container to workspace number 2
 bindsym $mod+Shift+3 move container to workspace number 3
 bindsym $mod+Shift+4 move container to workspace number 4
+# AZERTY symbols (& é " ')
+bindsym $mod+ampersand workspace number 1
+bindsym $mod+eacute workspace number 2
+bindsym $mod+quotedbl workspace number 3
+bindsym $mod+apostrophe workspace number 4
+bindsym $mod+Shift+ampersand move container to workspace number 1
+bindsym $mod+Shift+eacute move container to workspace number 2
+bindsym $mod+Shift+quotedbl move container to workspace number 3
+bindsym $mod+Shift+apostrophe move container to workspace number 4
 
 # Layout
 bindsym $mod+t layout toggle split

@@ -715,12 +715,12 @@ for _, d in ipairs({{ "left", "right", "up", "down" }}) do
     bind("SUPER + SHIFT + " .. d:upper(), hl.dsp.window.move({{ direction = d }}), "Move window " .. d)
 end
 
--- Workspaces: digits + AZERTY symbols (& é ' — key 3 has no extra symbol bind)
+-- Workspaces: digits + AZERTY symbols (& é " ')
 local ws_binds = {{
-    {{ 1, "1", "AMPERSAND" }},
-    {{ 2, "2", "EACUTE" }},
-    {{ 3, "3" }},
-    {{ 4, "4", "APOSTROPHE" }},
+    {{ 1, "1", "ampersand" }},
+    {{ 2, "2", "eacute" }},
+    {{ 3, "3", "quotedbl" }},
+    {{ 4, "4", "apostrophe" }},
 }}
 for _, w in ipairs(ws_binds) do
     for j = 2, #w do

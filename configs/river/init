@@ -1,6 +1,7 @@
 #!/bin/sh
 # VMWM lab - River (classic), same shortcuts and look as the host Hyprland config
 
+riverctl keyboard-layout -variant azerty fr
 riverctl background-color 0x0b1220
 riverctl border-width 3
 riverctl border-color-focused 0x45aed1
@@ -44,6 +45,15 @@ riverctl map normal Super+Shift 1 set-view-tags 1
 riverctl map normal Super+Shift 2 set-view-tags 2
 riverctl map normal Super+Shift 3 set-view-tags 4
 riverctl map normal Super+Shift 4 set-view-tags 8
+# AZERTY symbols (& é " ')
+riverctl map normal Super ampersand set-focused-tags 1
+riverctl map normal Super eacute set-focused-tags 2
+riverctl map normal Super quotedbl set-focused-tags 4
+riverctl map normal Super apostrophe set-focused-tags 8
+riverctl map normal Super+Shift ampersand set-view-tags 1
+riverctl map normal Super+Shift eacute set-view-tags 2
+riverctl map normal Super+Shift quotedbl set-view-tags 4
+riverctl map normal Super+Shift apostrophe set-view-tags 8
 
 # Mouse: Super+LMB move, Super+RMB resize
 riverctl map-pointer normal Super BTN_LEFT move-view

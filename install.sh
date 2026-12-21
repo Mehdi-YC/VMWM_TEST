@@ -17,8 +17,9 @@
 #                     default, default: bw)
 #   --monitor NAME    force the Noctalia output connector (default: detected
 #                     from Hyprland/DRM, fallback eDP-1)
-#   --kb-layout L     override the Hyprland keyboard layout (e.g. fr/us)
-#   --kb-variant V    override the Hyprland keyboard variant (e.g. azerty)
+#   --kb-layout L     override the keyboard layout (default: fr)
+#   --kb-variant V    override the keyboard variant (default: azerty; empty
+#                     string clears it: --kb-variant= )
 #   --with-ly         install/configure the Ly TUI display manager and
 #                     register the sessions system-wide
 #   --yes, -y         do not ask for confirmation
@@ -39,8 +40,10 @@ ASSUME_YES=0
 DRY_RUN=0
 THEME="bw"
 MONITOR=""
-KB_LAYOUT=""
-KB_VARIANT=""
+KB_LAYOUT="fr"
+KB_VARIANT="azerty"
+KB_LAYOUT_SET=0
+KB_VARIANT_SET=0
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -69,10 +72,10 @@ while [[ $# -gt 0 ]]; do
     --theme=*)     THEME="${1#*=}" ;;
     --monitor)     MONITOR="${2:?missing value for --monitor}"; shift ;;
     --monitor=*)   MONITOR="${1#*=}" ;;
-    --kb-layout)   KB_LAYOUT="${2:?missing value for --kb-layout}"; shift ;;
-    --kb-layout=*) KB_LAYOUT="${1#*=}" ;;
-    --kb-variant)  KB_VARIANT="${2:?missing value for --kb-variant}"; shift ;;
-    --kb-variant=*) KB_VARIANT="${1#*=}" ;;
+    --kb-layout)   KB_LAYOUT="${2:?missing value for --kb-layout}"; KB_LAYOUT_SET=1; shift ;;
+    --kb-layout=*) KB_LAYOUT="${1#*=}"; KB_LAYOUT_SET=1 ;;
+    --kb-variant)  KB_VARIANT="${2:?missing value for --kb-variant}"; KB_VARIANT_SET=1; shift ;;
+    --kb-variant=*) KB_VARIANT="${1#*=}"; KB_VARIANT_SET=1 ;;
     --yes|-y)      ASSUME_YES=1 ;;
     --dry-run)     DRY_RUN=1 ;;
     -h|--help)     usage; exit 0 ;;
@@ -85,6 +88,11 @@ case "$THEME" in
   hacker|bw|simple|old-era|default) ;;
   *) die "--theme must be one of: hacker, bw, simple, old-era, default" ;;
 esac
+
+# A non-fr layout without an explicit --kb-variant means no variant.
+if [[ "$KB_LAYOUT_SET" -eq 1 && "$KB_VARIANT_SET" -eq 0 && "$KB_LAYOUT" != "fr" ]]; then
+  KB_VARIANT=""
+fi
 
 [[ -f "$REPO_DIR/configs/hypr/hyprland.lua" ]] || die "run install.sh from the VMWM_TEST repository root"
 
@@ -422,18 +430,15 @@ install_user_files() {
   install -m644 "$CFG/gtk-3.0/settings.ini"       "$SHARE/default-configs/gtk3-settings.ini"
   install -m644 "$CFG/gtk-3.0/gtk.css"            "$SHARE/default-configs/gtk3.css"
 
-  # Optional keyboard layout override (main + theme configs)
-  if [[ -n "$KB_LAYOUT" ]]; then
-    local f
-    for f in "$CFG/hypr/hyprland.lua" "$SHARE/default-configs/hyprland.lua" \
-             "$SHARE"/creativity/themes/*/hyprland.lua; do
-      [[ -f "$f" ]] || continue
-      sed -i -E "s/kb_layout = \"[a-zA-Z0-9_-]*\"/kb_layout = \"$KB_LAYOUT\"/" "$f"
-      if [[ -n "$KB_VARIANT" ]]; then
-        sed -i -E "s/kb_variant = \"[a-zA-Z0-9_-]*\"/kb_variant = \"$KB_VARIANT\"/" "$f"
-      fi
-    done
-  fi
+  # Keyboard layout (default fr/azerty; --kb-layout/--kb-variant override)
+  # applied to the main config, the pristine copy and every theme config.
+  local f
+  for f in "$CFG/hypr/hyprland.lua" "$SHARE/default-configs/hyprland.lua" \
+           "$SHARE"/creativity/themes/*/hyprland.lua; do
+    [[ -f "$f" ]] || continue
+    sed -i -E "s/kb_layout = \"[a-zA-Z0-9_-]*\"/kb_layout = \"$KB_LAYOUT\"/" "$f"
+    sed -i -E "s/kb_variant = \"[a-zA-Z0-9_-]*\"/kb_variant = \"$KB_VARIANT\"/" "$f"
+  done
 
   # Apply the requested initial theme (default = keep the main configs)
   if [[ "$THEME" != "default" && -d "$SHARE/creativity/themes/$THEME" ]]; then
@@ -529,6 +534,10 @@ if [[ "$WITH_LY" -eq 1 ]]; then
       warn "/etc/ly/config.ini not found; skipping Ly configuration"
     else
       $SUDO cp -a /etc/ly/config.ini "/etc/ly/config.ini.bak.$STAMP"
+      if command -v localectl >/dev/null 2>&1; then
+        $SUDO localectl set-keymap "$KB_LAYOUT" >/dev/null 2>&1 || true
+        $SUDO localectl set-x11-keymap "$KB_LAYOUT" pc105 "$KB_VARIANT" >/dev/null 2>&1 || true
+      fi
       local_sessions="/usr/share/wayland-sessions:/usr/local/share/wayland-sessions:$DATA/wayland-sessions"
       $SUDO sed -i \
         -e "s|^#\\?waylandsessions = .*|waylandsessions = $local_sessions|" \

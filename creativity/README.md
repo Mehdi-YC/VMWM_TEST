@@ -40,6 +40,8 @@ wallpapers.
 - **foot**: font (JetBrainsMono Nerd Font 14 pt)/padding/chroma — dark or light background, 16 ANSI colours.
 - **fish + starship**: per-theme prompt colours, user@host, symbols.
 - **yazi**: square/flat theme (no icons/rounded pills) in the theme palette.
+- **keyboard**: French AZERTY (`fr`/`azerty`) in every theme and compositor,
+  with workspace binds on both digits and `& é " '`.
 
 No applications are auto-started: open foot, yazi or htop yourself with the
 usual shortcuts and they use the selected theme colours. `Super+Shift+E`

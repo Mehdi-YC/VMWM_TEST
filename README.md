@@ -53,6 +53,7 @@ Every theme also has its own **lock screen widgets/transition**
 - [x] 6 WMs: Hyprland, Sway, niri, River (classic), labwc, Wayfire
 - [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, firefox, htop, thunar
 - [x] Dev/containers: opencode (+ripgrep), git, podman (rootless), podman-compose, lazydocker
+- [x] French AZERTY (`fr`/`azerty`) keyboard in every compositor, creativity theme, Hyprland main config and Ly/console
 - [x] Noctalia top bar: full length, 2 px corners, theme `vmwm` (slate + cyan `#45aed1`)
 - [x] Bar right side: color picker, screenshot, annotate + hoverable shortcut cheat-sheet (keyboard icon)
 - [x] Shortcuts mirroring host `~/.config/hypr/hyprland.lua`
@@ -244,9 +245,9 @@ screenshot, `Super+Shift+D` live screen annotation (`noctalia msg annotate`),
 `Super+Shift+1..4` workspaces, `Super+T` toggle split, `Super+LMB` move /
 `Super+RMB` resize. Hover the keyboard icon on the top bar to see this list.
 
-The VM uses a **US layout** so the physical `1..4` keys trigger `Super+1..4`
-directly (host config uses fr/azerty + symbol keysyms). Only shortcuts with a
-real equivalent are bound:
+The VM uses **French AZERTY** (`fr`/`azerty`) like the host, including Ly and
+the console. Workspace shortcuts work on both the digit and the AZERTY symbol
+keys (`& é " '`). Only shortcuts with a real equivalent are bound:
 
 | Shortcut | Hyprland | Sway | niri | River (classic) | labwc | Wayfire |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -413,6 +414,10 @@ What gets installed:
   service and fish sets `DOCKER_HOST` when it exists. If Hyprland/Noctalia are
   missing on Fedora, the script prints the COPR hint:
   `sudo dnf copr enable lionheartp/Hyprland && sudo dnf install hyprland xdg-desktop-portal-hyprland noctalia-git`.
+- **Keyboard** — configs default to **French AZERTY** (`kb_layout = "fr"`,
+  `kb_variant = "azerty"`, plus AZERTY symbol workspace binds) in the main
+  config and every theme; override with `--kb-layout us` / `--kb-variant`.
+  `--with-ly` also sets the console keymap via `localectl`.
 - **Configs** — `~/.config/{hypr/hyprland.lua, noctalia/settings.toml,
   noctalia/palettes/*.json, foot/foot.ini, starship.toml, yazi/{yazi,theme}.toml,
   gtk-3.0/{settings.ini,gtk.css}}`, plus a fish block that adds `~/.local/bin`

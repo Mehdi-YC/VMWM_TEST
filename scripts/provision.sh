@@ -95,6 +95,12 @@ mkdir -p "$HOME/lab-demo/projects/src" "$HOME/lab-demo/dotfiles" "$HOME/lab-demo
 [[ -f "$HOME/lab-demo/dotfiles/starship.toml" ]] || cp "$STAGE/starship.toml" "$HOME/lab-demo/dotfiles/starship.toml"
 [[ -f "$HOME/lab-demo/notes/shortcuts.md" ]] || printf '# Shortcuts\n\nSuper+Return foot\nSuper+E yazi\nSuper+B firefox\nSuper+P launcher\nSuper+Q close\nSuper+Space float\nSuper+M fullscreen\nSuper+1..4 workspaces\n' > "$HOME/lab-demo/notes/shortcuts.md"
 
+# French AZERTY keyboard for Ly/console (vconsole) and X11/XWayland
+if command -v localectl >/dev/null 2>&1; then
+  sudo localectl set-keymap fr >/dev/null 2>&1 || true
+  sudo localectl set-x11-keymap fr pc105 azerty >/dev/null 2>&1 || true
+fi
+
 # Display manager: Ly (minimal TUI DM listing every Wayland compositor and
 # every creativity Hyprland theme). Fallback to tty1 autologin if unavailable.
 if ! command -v ly-dm >/dev/null 2>&1; then
