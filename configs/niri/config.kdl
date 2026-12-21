@@ -72,6 +72,12 @@ binds {
     Mod+E { spawn "sh" "-c" "foot --app-id=vmwm-yazi -e yazi \"$HOME/lab-demo\""; }
     Mod+B { spawn "firefox"; }
     Mod+P { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+C { spawn "noctalia" "msg" "color-pick"; }
+
+    // Screenshots & screen annotation (Noctalia built-ins)
+    Print { spawn "noctalia" "msg" "screenshot-region"; }
+    Shift+Print { spawn "noctalia" "msg" "screenshot-fullscreen"; }
+    Mod+Shift+D { spawn "noctalia" "msg" "annotate"; }
 
     // Windows
     Mod+Q { close-window; }

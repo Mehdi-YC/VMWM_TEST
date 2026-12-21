@@ -28,6 +28,12 @@ bindsym $mod+Return exec $term
 bindsym $mod+e exec $files
 bindsym $mod+b exec $browser
 bindsym $mod+p exec $launcher
+bindsym $mod+c exec noctalia msg color-pick
+
+# Screenshots & screen annotation (Noctalia built-ins)
+bindsym Print exec noctalia msg screenshot-region
+bindsym Shift+Print exec noctalia msg screenshot-fullscreen
+bindsym $mod+Shift+d exec noctalia msg annotate
 
 # Windows
 bindsym $mod+q kill

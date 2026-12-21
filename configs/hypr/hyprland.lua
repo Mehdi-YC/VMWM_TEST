@@ -64,8 +64,9 @@ hl.animation({ leaf = "workspaces",  enabled = true, speed = 4, bezier = "smooth
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.gesture({ fingers = 3, direction = "vertical",   action = "workspace" })
 
--- ---- Allow grim screenshots through Hyprland's permission system -----------
+-- ---- Allow screenshots through Hyprland's permission system ----------------
 hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
+hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
 
 -- ---- Start Noctalia shell + demo windows -----------------------------------
 hl.on("hyprland.start", function()
@@ -82,6 +83,12 @@ bind("SUPER + RETURN", hl.dsp.exec_cmd(terminal),     "Terminal")
 bind("SUPER + E",      hl.dsp.exec_cmd(file_manager), "File manager (yazi)")
 bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Firefox)")
 bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
+bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
+
+-- ---- Screenshots & screen annotation (Noctalia built-ins) ------------------
+bind("PRINT",            hl.dsp.exec_cmd("noctalia msg screenshot-region"),     "Region screenshot → annotate")
+bind("SHIFT + PRINT",    hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"), "Fullscreen screenshot → annotate")
+bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("noctalia msg annotate"),            "Screen annotation (live)")
 
 -- ---- Windows ---------------------------------------------------------------
 bind("SUPER + Q",     hl.dsp.window.close(), "Close window")

@@ -16,9 +16,13 @@ on the host (no `sudo`, no libvirt, no packages, no `~/.ssh` edits), and
 | --- | --- | --- |
 | ![Hyprland lab](screenshots/hyprland/lab.png) | ![Hyprland nature](screenshots/hyprland/nature.png) | ![Hyprland bw-tree](screenshots/hyprland/bw-tree.png) |
 
-| Noctalia launcher (`Super+P`) | Waybar experiment (Sway) |
+| Noctalia launcher (`Super+P`) | Hover keyboard icon → shortcut sheet |
 | --- | --- |
-| ![Noctalia launcher](screenshots/hyprland/launcher.png) | ![Waybar on Sway](screenshots/shell-waybar/waybar-sway.png) |
+| ![Noctalia launcher](screenshots/hyprland/launcher.png) | ![Shortcut tooltip](screenshots/hyprland/shortcuts-tooltip.png) |
+
+| Waybar experiment (Sway) | Waybar experiment (niri) |
+| --- | --- |
+| ![Waybar on Sway](screenshots/shell-waybar/waybar-sway.png) | ![Waybar on niri](screenshots/shell-waybar/waybar-niri.png) |
 
 More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
 
@@ -28,6 +32,7 @@ More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
 - [x] 6 WMs: Hyprland, Sway, niri, River (classic), labwc, Wayfire
 - [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, firefox, htop
 - [x] Noctalia top bar: full length, 2 px corners, theme `vmwm` (slate + cyan `#45aed1`)
+- [x] Bar right side: color picker, screenshot, annotate + hoverable shortcut cheat-sheet (keyboard icon)
 - [x] Shortcuts mirroring host `~/.config/hypr/hyprland.lua`
 - [x] Simple animations (Hyprland, niri, Wayfire) + touchpad gestures (Hyprland, Sway, niri, Wayfire)
 - [x] 3 wallpapers (lab / nature / black & white tree) and per-WM screenshot folders
@@ -117,7 +122,20 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   `custom_palette = "vmwm"`.
 - **Top bar**: full length (`margin_ends = 0`), 2 px corners, 32 px tall,
   padding 16 / widget spacing 10; widgets: launcher + workspaces | clock |
-  network + session (no media/tray/clipboard/bluetooth/battery clutter).
+  color picker, screenshot, annotate, shortcuts, network, session (no
+  media/tray/clipboard/bluetooth/battery clutter).
+  - Color picker (`color_picker` widget / `Super+C`): Noctalia loupe with
+    hex + RGB preview, click copies `#RRGGBB`.
+  - Screenshot (`screenshot` widget / `Print`): region capture → Noctalia
+    annotation editor → saved to `~/Pictures/Screenshots` + clipboard;
+    right-click the icon or `Shift+Print` for fullscreen. Set in
+    `[shell.screenshot]` (`annotate = true`, `copy_to_clipboard = true`).
+  - Annotate (`custom_button`, pencil glyph / `Super+Shift+D`):
+    `noctalia msg annotate` live screen-annotation overlay (pen, highlighter,
+    shapes, arrows, text, freeze with `Z`).
+  - Shortcuts (`custom_button`, keyboard glyph): **hover it** to show the full
+    shortcut cheat-sheet tooltip (`[widget.shortcuts] tooltip`), no click
+    action.
 - **Windows**: 3 px borders, active `#45aed1`, rounding 3 px (Hyprland, niri,
   labwc), gaps 8 inner / 12 outer (niri 10, River 8/12), slim dark titlebars on
   labwc/Wayfire; foot dark translucent theme (JetBrainsMono Nerd Font 9 pt).
@@ -142,10 +160,13 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 
 Apps: `Super+Return` terminal (foot), `Super+E` file manager (yazi),
 `Super+B` browser (Firefox), `Super+P` Noctalia launcher
-(`noctalia msg panel-toggle launcher`), `Super+Q` close, `Super+Space` toggle
-floating, `Super+M` fullscreen, `Super+Arrows` focus, `Super+Shift+Arrows`
-move window, `Super+1..4` / `Super+Shift+1..4` workspaces, `Super+T` toggle
-split, `Super+LMB` move / `Super+RMB` resize.
+(`noctalia msg panel-toggle launcher`), `Super+C` Noctalia color picker,
+`Print` region screenshot → annotate editor, `Shift+Print` fullscreen
+screenshot, `Super+Shift+D` live screen annotation (`noctalia msg annotate`),
+`Super+Q` close, `Super+Space` toggle floating, `Super+M` fullscreen,
+`Super+Arrows` focus, `Super+Shift+Arrows` move window, `Super+1..4` /
+`Super+Shift+1..4` workspaces, `Super+T` toggle split, `Super+LMB` move /
+`Super+RMB` resize. Hover the keyboard icon on the top bar to see this list.
 
 The VM uses a **US layout** so the physical `1..4` keys trigger `Super+1..4`
 directly (host config uses fr/azerty + symbol keysyms). Only shortcuts with a
@@ -157,6 +178,10 @@ real equivalent are bound:
 | `Super+E` yazi | yes | yes | yes | yes | yes | yes |
 | `Super+B` Firefox | yes | yes | yes | yes | yes | yes |
 | `Super+P` Noctalia launcher | yes | yes | yes | yes | yes | yes |
+| `Super+C` color picker | yes | yes | yes | yes | yes | yes |
+| `Print` screenshot region → annotate | yes | yes | yes | yes | yes | yes |
+| `Shift+Print` fullscreen screenshot | yes | yes | yes | yes | yes | yes |
+| `Super+Shift+D` live annotation | yes | yes | yes | yes | yes | yes |
 | `Super+Q` close | yes | yes | yes | yes | yes | yes |
 | `Super+Space` float / maximize | float | float | float | float | maximize | maximize |
 | `Super+M` fullscreen | yes | yes | yes | yes | yes | yes |
@@ -185,7 +210,7 @@ yazi and htop** open, on the three backgrounds: `lab.png`, `nature.png`,
 
 ```text
 screenshots/
-  hyprland/  lab.png  nature.png  bw-tree.png  launcher.png
+  hyprland/  lab.png  nature.png  bw-tree.png  launcher.png  shortcuts-tooltip.png
   sway/      lab.png  nature.png  bw-tree.png
   niri/      lab.png  nature.png  bw-tree.png
   river/     lab.png  nature.png  bw-tree.png
@@ -195,7 +220,9 @@ screenshots/
 ```
 
 `hyprland/launcher.png` shows the Noctalia launcher opened with `Super+P`
-(captured on the `bw-tree` wallpaper).
+(captured on the `bw-tree` wallpaper). `hyprland/shortcuts-tooltip.png` shows
+the keyboard bar icon hovered with the full shortcut cheat-sheet open (also
+demonstrates the right-side color picker / screenshot / annotate buttons).
 
 ### Shell experiment (Noctalia vs Waybar)
 

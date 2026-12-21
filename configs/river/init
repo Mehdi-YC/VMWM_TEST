@@ -13,6 +13,12 @@ riverctl map normal Super Return spawn foot
 riverctl map normal Super E spawn "sh -c 'foot --app-id=vmwm-yazi -e yazi \"\$HOME/lab-demo\"'"
 riverctl map normal Super B spawn firefox
 riverctl map normal Super P spawn "noctalia msg panel-toggle launcher"
+riverctl map normal Super C spawn "noctalia msg color-pick"
+
+# Screenshots & screen annotation (Noctalia built-ins)
+riverctl map normal None Print spawn "noctalia msg screenshot-region"
+riverctl map normal Shift Print spawn "noctalia msg screenshot-fullscreen"
+riverctl map normal Super+Shift D spawn "noctalia msg annotate"
 
 # Windows
 riverctl map normal Super Q close

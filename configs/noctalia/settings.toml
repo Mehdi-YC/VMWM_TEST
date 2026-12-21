@@ -14,6 +14,55 @@ enabled = true
 fill_mode = "crop"
 transition_on_startup = false
 
+# Screenshots: save + copy, and always open the built-in annotation editor
+[shell.screenshot]
+save_to_file = true
+copy_to_clipboard = true
+directory = "~/Pictures/Screenshots"
+format = "png"
+annotate = true
+freeze_screen = true
+
+# Screenshot bar widget button
+[widget.screenshot]
+glyph = "screenshot"
+
+# Screen annotation button (live overlay; click or Super+Shift+D)
+[widget.annotate]
+type = "custom_button"
+glyph = "pencil"
+tooltip = "Screen annotation (live) · Super+Shift+D"
+
+[widget.annotate.actions]
+left = "annotate"
+
+# Shortcut cheat-sheet: hover the keyboard icon to see all shortcuts
+[widget.shortcuts]
+type = "custom_button"
+glyph = "keyboard"
+tooltip = """
+Super+Return   Terminal (foot)
+Super+E        Files (yazi)
+Super+B        Firefox
+Super+P        Launcher
+Super+C        Color picker
+Print          Screenshot → annotate
+Shift+Print    Fullscreen screenshot
+Super+Shift+D  Screen annotation (live)
+Super+Q        Close window
+Super+Space    Float / maximize
+Super+M        Fullscreen
+Super+T        Toggle split (Hyprland/Sway)
+Super+Arrows   Focus window
+Super+Shift+Arrows  Move window
+Super+1..4     Workspaces 1–4
+Super+Shift+1..4    Move to workspace
+Super+LMB/RMB  Move / resize window
+"""
+
+[widget.shortcuts.actions]
+left = "none"
+
 # Full-length top bar, barely rounded corners (2 px), minimal widgets:
 # launcher + workspaces | clock | network, volume, session
 [bar.default]
@@ -36,4 +85,4 @@ border_width = 0.0
 shadow = false
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "network", "session" ]
+end = [ "color_picker", "screenshot", "annotate", "shortcuts", "network", "session" ]
