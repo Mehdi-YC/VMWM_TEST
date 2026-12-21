@@ -11,7 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 WMS=("$@")
 if [[ ${#WMS[@]} -eq 0 ]]; then
-  WMS=(hyprland sway niri river labwc wayfire)
+  WMS=(hyprland sway niri labwc wayfire)
 fi
 BACKGROUNDS=(lab nature bw-tree)
 

@@ -84,6 +84,9 @@ bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
 bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
 bind("SUPER + ALT + T", hl.dsp.exec_cmd(themeswitch), "Next Hyprland colour theme")
 
+-- Tap Super alone (release without pressing another key) opens the Noctalia launcher
+hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(launcher), { release = true, description = "Launcher (tap Super)" })
+
 bind("PRINT",            hl.dsp.exec_cmd("noctalia msg screenshot-region"),     "Region screenshot → annotate")
 bind("SHIFT + PRINT",    hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"), "Fullscreen screenshot → annotate")
 bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("noctalia msg annotate"),            "Screen annotation (live)")

@@ -19,7 +19,7 @@ magick -size 1280x800 gradient:'#0b1220-#16233b' \
   \( -size 220x8 xc:'#a78bfa' \) -geometry +80+462 -composite \
   -font "$FONT_BOLD" -fill '#e2e8f0' -pointsize 92 -annotate +76+390 'VMWM LAB' \
   -font "$FONT_REG" -fill '#94a3b8' -pointsize 28 -annotate +80+530 'Arch Linux · Wayland window manager comparison' \
-  -fill '#64748b' -pointsize 20 -annotate +80+750 'Hyprland · Sway · niri · River · labwc · Wayfire' \
+  -fill '#64748b' -pointsize 20 -annotate +80+750 'Hyprland · Sway · niri · labwc · Wayfire' \
   "$OUT"
 
 echo "wallpaper written: $OUT ($(magick identify -format '%wx%h' "$OUT"))"

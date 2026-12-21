@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Select the compositor started on tty1 at next boot.
-# Usage: vmwm-use <hyprland|sway|niri|river|labwc|wayfire>
+# Usage: vmwm-use <hyprland|sway|niri|labwc|wayfire>
 set -euo pipefail
 WM="${1:-}"
 case "$WM" in
-  hyprland|sway|niri|river|labwc|wayfire) ;;
-  *) echo "usage: vmwm-use <hyprland|sway|niri|river|labwc|wayfire>" >&2; exit 2 ;;
+  hyprland|sway|niri|labwc|wayfire) ;;
+  *) echo "usage: vmwm-use <hyprland|sway|niri|labwc|wayfire>" >&2; exit 2 ;;
 esac
 mkdir -p /etc/vmwm
 printf '%s\n' "$WM" > /etc/vmwm/session

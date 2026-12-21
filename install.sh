@@ -11,7 +11,7 @@
 #   --no-packages     skip distro package installation
 #   --no-configs      skip configs / scripts / themes installation
 #   --minimal         skip optional stacks (Thunar stack + container tools)
-#   --extra-wms       also install the other compositors (Sway, Niri, River,
+#   --extra-wms       also install the other compositors (Sway, Niri,
 #                     labwc, Wayfire)
 #   --theme NAME      initial creativity theme (hacker|bw|simple|old-era|
 #                     default, default: bw)
@@ -136,7 +136,7 @@ if [[ "$PM" == "pacman" ]]; then
   APP_PKGS=(yazi helix)
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
   TOOL_PKGS=(opencode podman podman-compose lazydocker ripgrep)
-  WM_PKGS=(sway niri river-classic labwc wayfire xorg-xwayland)
+  WM_PKGS=(sway niri labwc wayfire xorg-xwayland)
   LY_PKG=(ly)
 else
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
@@ -145,7 +145,7 @@ else
   APP_PKGS=(helix)
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
   TOOL_PKGS=(podman podman-compose ripgrep)
-  WM_PKGS=(sway niri river labwc wayfire xorg-x11-server-Xwayland)
+  WM_PKGS=(sway niri labwc wayfire xorg-x11-server-Xwayland)
   LY_PKG=(ly)
 fi
 
@@ -485,10 +485,9 @@ install_user_files() {
     info "fish: added vmwm-lab block to $fish_cfg"
   fi
 
-  # User-level Wayland sessions (Ly picks these up when configured by --with-ly)
-  write_wayland_session "$DATA/wayland-sessions/vmwm-hyprland.desktop" \
-    "Hyprland (VMWM)" "Hyprland + Noctalia (VMWM configs)" \
-    "$BIN/vmwm-session hyprland"
+  # User-level Wayland sessions (Ly picks these up when configured by --with-ly):
+  # only the theme-aware Hyprland sessions are exposed (no plain duplicate).
+  rm -f "$DATA/wayland-sessions/vmwm-hyprland.desktop"
   local t
   for t in hacker bw simple old-era; do
     [[ -d "$SHARE/creativity/themes/$t" ]] || continue
@@ -549,7 +548,7 @@ if [[ "$WITH_LY" -eq 1 ]]; then
       $SUDO systemctl daemon-reload
       $SUDO systemctl enable ly@tty1.service >/dev/null 2>&1 || warn "could not enable ly@tty1"
       $SUDO systemctl mask getty@tty1.service >/dev/null 2>&1 || true
-      info "Ly configured: pick Hyprland (VMWM) or a creativity theme at login"
+      info "Ly configured: pick a Hyprland creativity theme session at login"
     fi
   fi
 fi
@@ -566,8 +565,8 @@ cat <<EOF
   Sessions    : $DATA/wayland-sessions/vmwm-hyprland*.desktop
   Next steps  :
     1. Ensure $BIN is in your PATH (fish config already adds it).
-    2. Log out, then pick "Hyprland (VMWM)" or a theme session in your
-       display manager, or run: $BIN/vmwm-session hyprland $([[ "$THEME" == "default" ]] || echo "$THEME")
+    2. Log out, then pick a "Hyprland · <theme> (creativity)" session in your
+       display manager, or run: $BIN/vmwm-session hyprland <theme>
     3. Switch themes live: vmwm-hypr-theme next   (or Super+Alt+T in Hyprland)
     4. Tools: thunar (Super+Shift+E), opencode, podman, podman-compose,
        lazydocker (DOCKER_HOST is set in fish when podman.socket is active)

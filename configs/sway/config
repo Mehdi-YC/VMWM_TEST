@@ -32,9 +32,12 @@ client.background       #0b1220
 # Applications
 bindsym $mod+Return exec $term
 bindsym $mod+e exec $files
+bindsym $mod+Shift+e exec thunar
 bindsym $mod+b exec $browser
 bindsym $mod+p exec $launcher
 bindsym $mod+c exec noctalia msg color-pick
+# Tap Super alone (release without another key) opens the Noctalia launcher
+bindsym --release --no-repeat Super_L exec $launcher
 
 # Screenshots & screen annotation (Noctalia built-ins)
 bindsym Print exec noctalia msg screenshot-region

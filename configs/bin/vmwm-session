@@ -100,7 +100,6 @@ case "$WM" in
     ;;
   sway)     exec dbus-run-session -- sway ;;
   niri)     exec dbus-run-session -- niri --session ;;
-  river)    exec dbus-run-session -- river -c 'exec sh "$HOME/.config/river/init"' ;;
   labwc)    exec dbus-run-session -- labwc ;;
   wayfire)  exec dbus-run-session -- wayfire ;;
   *) echo "unknown session '$WM'"; sleep 5; exit 1 ;;

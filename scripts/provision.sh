@@ -38,14 +38,12 @@ sudo mkdir -p /etc/vmwm
 [[ -f /etc/vmwm/background ]] || echo lab | sudo tee /etc/vmwm/background >/dev/null
 
 # Per-WM user configs
-mkdir -p "$HOME/.config"/{hypr,sway,niri,river,labwc,foot,fish,noctalia,yazi}
+mkdir -p "$HOME/.config"/{hypr,sway,niri,labwc,foot,fish,noctalia,yazi}
 rm -f "$HOME/.config/hypr/hyprland.conf" "$HOME/.config/hypr/hyprland.lua"
 cp -a "$STAGE/hypr/."   "$HOME/.config/hypr/"
 cp -a "$STAGE/sway/."   "$HOME/.config/sway/"
 cp -a "$STAGE/niri/."   "$HOME/.config/niri/"
-cp -a "$STAGE/river/."  "$HOME/.config/river/"
 cp -a "$STAGE/labwc/."  "$HOME/.config/labwc/"
-install -m755 "$STAGE/river/init"       "$HOME/.config/river/init"
 install -m755 "$STAGE/labwc/autostart"  "$HOME/.config/labwc/autostart"
 install -m644 "$STAGE/wayfire.ini"      "$HOME/.config/wayfire.ini"
 install -m644 "$STAGE/foot/foot.ini"    "$HOME/.config/foot/foot.ini"
@@ -72,15 +70,19 @@ sudo install -m644 "$HOME/.config/noctalia/palettes/vmwm.json" /usr/local/share/
 sudo install -m644 "$HOME/.config/gtk-3.0/settings.ini" /usr/local/share/vmwm/default-configs/gtk3-settings.ini
 sudo install -m644 "$HOME/.config/gtk-3.0/gtk.css"      /usr/local/share/vmwm/default-configs/gtk3.css
 
-# Register the VMWM lab Wayland sessions (all compositors in the same VM)
+# Register the VMWM lab Wayland sessions (all compositors in the same VM).
+# The plain, non-theme Hyprland entry is hidden: the creativity Hyprland
+# theme sessions (installed by creativity/install-creativity.sh in
+# /usr/local/share/wayland-sessions) are the only Hyprland choices in Ly.
 if [[ -d "$STAGE/wayland-sessions" ]]; then
   sudo mkdir -p /usr/share/wayland-sessions
   sudo cp -a "$STAGE/wayland-sessions/." /usr/share/wayland-sessions/
   sudo chmod 644 /usr/share/wayland-sessions/*.desktop
-  if ! command -v uwsm >/dev/null 2>&1; then
-    sudo rm -f /usr/share/wayland-sessions/hyprland-uwsm.desktop
-  fi
 fi
+sudo rm -f /usr/share/wayland-sessions/hyprland.desktop \
+           /usr/share/wayland-sessions/hyprland-uwsm.desktop \
+           /usr/share/wayland-sessions/river.desktop
+rm -rf "$HOME/.config/river"
 
 # fish as the login/interactive shell (tty1 autostart hook lives in config.fish)
 if [[ "$(getent passwd lab | cut -d: -f7)" != "/usr/bin/fish" ]]; then

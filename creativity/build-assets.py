@@ -241,7 +241,7 @@ def wall_old_era(path: Path):
         yy = int(112 - 26 * (0.55 * math.sin(x / 43.0 + 0.8) + 0.3 * math.sin(x / 17.0 + 1.6)))
         rect(x, yy, x + 3, yy + 2, (226, 232, 246))
 
-    # river / waterfall highlights
+    # waterfall highlights
     for y in range(126, 200, 2):
         wid = 10 + (y - 126) // 6
         cx = 118 + int(4 * math.sin(y / 7.0))
@@ -510,6 +510,7 @@ Super+E        Files (yazi)
 Super+Shift+E  Files (Thunar)
 Super+B        Firefox
 Super+P        Launcher
+Tap Super      Launcher (Hyprland/Sway/labwc)
 Super+C        Color picker
 Print          Screenshot → annotate
 Shift+Print    Fullscreen screenshot
@@ -701,6 +702,9 @@ bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Firefox)")
 bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
 bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
 bind("SUPER + ALT + T", hl.dsp.exec_cmd(themeswitch), "Next Hyprland colour theme")
+
+-- Tap Super alone (release without pressing another key) opens the Noctalia launcher
+hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(launcher), {{ release = true, description = "Launcher (tap Super)" }})
 
 bind("PRINT",            hl.dsp.exec_cmd("noctalia msg screenshot-region"),     "Region screenshot → annotate")
 bind("SHIFT + PRINT",    hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"), "Fullscreen screenshot → annotate")

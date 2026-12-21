@@ -41,7 +41,8 @@ wallpapers.
 - **fish + starship**: per-theme prompt colours, user@host, symbols.
 - **yazi**: square/flat theme (no icons/rounded pills) in the theme palette.
 - **keyboard**: French AZERTY (`fr`/`azerty`) in every theme and compositor,
-  with workspace binds on both digits and `& é " '`.
+  with workspace binds on both digits and `& é " '`. Tapping `Super` alone opens
+  the Noctalia launcher on Hyprland (also Sway/labwc where release binds exist).
 
 No applications are auto-started: open foot, yazi or htop yourself with the
 usual shortcuts and they use the selected theme colours. `Super+Shift+E`
@@ -56,10 +57,10 @@ everywhere: Hyprland windows, Noctalia panels/bar/launcher
 (`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across theme
 switches and sessions (default 8 px).
 
-Each theme is also registered as a **Wayland session** for the Ly display
-manager (`Hyprland · hacker (creativity)`, `Hyprland · bw (creativity)`, …), so
-you can pick a compositor or a Hyprland theme at login along with Hyprland,
-Sway, Niri, River, labwc and Wayfire.
+Each theme is registered as a **Wayland session** for the Ly display manager
+(`Hyprland · hacker (creativity)`, `Hyprland · bw (creativity)`, …); these theme
+sessions are the only Hyprland choices at login (the plain non-theme entry is
+removed), alongside Sway, Niri, labwc and Wayfire.
 
 ## Files
 

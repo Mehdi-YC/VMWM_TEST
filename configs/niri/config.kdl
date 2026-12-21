@@ -1,4 +1,6 @@
-// VMWM lab - niri, same shortcuts and look as the host Hyprland config
+// VMWM lab - niri, scrollable tiling with the same shortcuts and look as
+// the host Hyprland config, plus niri-native flow (overview, column presets,
+// tabs, consume/expel, hot corner, mouse-wheel scrolling).
 
 input {
     keyboard {
@@ -6,23 +8,51 @@ input {
             layout "fr"
             variant "azerty"
         }
+        numlock
+        repeat-delay 250
+        repeat-rate 50
     }
     touchpad {
-        // natural-scroll   // off, same as host config
+        tap
+        dwt
+        // natural-scroll off, same as host config
+    }
+    mouse {
+        accel-profile "flat"
     }
     mod-key "Super"
-    mod-key-nested "Super"
+    mod-key-nested "Alt"
+    // Typing in a window and going back returns to the previous workspace
+    workspace-auto-back-and-forth
 }
 
 layout {
     gaps 10
+    background-color "transparent"
     center-focused-column "never"
     always-center-single-column false
     empty-workspace-above-first false
 
+    // Super+R cycles these widths (25 / 33 / 50 / 66 / 75 / 100 %)
+    preset-column-widths {
+        proportion 0.25
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 0.75
+        proportion 1.0
+    }
+    preset-window-heights {
+        proportion 0.25
+        proportion 0.5
+        proportion 0.75
+        proportion 1.0
+    }
+    default-column-width { proportion 0.5; }
+
     focus-ring {
         width 3
-        active-color "#45aed1"
+        active-gradient from="#45aed1" to="#a78bfa" angle=45
         inactive-color "#334155"
         urgent-color "#a78bfa"
     }
@@ -32,7 +62,23 @@ layout {
     shadow {
         off
     }
-    default-column-width { proportion 0.5; }
+}
+
+// Super+O or the top-left hot corner or 4-finger swipe up
+overview {
+    zoom 0.75
+    backdrop-color "#070c16"
+}
+
+gestures {
+    // Top-left corner toggles the overview
+    hot-corners {
+        top-left
+    }
+}
+
+cursor {
+    hide-when-typing
 }
 
 hotkey-overlay {
@@ -42,11 +88,10 @@ hotkey-overlay {
 prefer-no-csd
 screenshot-path null
 
-// Default niri animations stay enabled (window open/close, column movement).
-// Touchpad gestures are built in: 3-finger horizontal swipe switches
-// workspaces, 4-finger swipe up toggles the overview.
+// Touchpad gestures: 3-finger horizontal swipe switches workspaces,
+// 4-finger swipe up toggles the overview (built in to niri).
 
-// Demo window widths so fastfetch, yazi and htop all fit side by side.
+// Window widths so fastfetch, yazi and htop all fit side by side.
 window-rule {
     match app-id="^vmwm-fastfetch$"
     default-column-width { proportion 0.35; }
@@ -59,18 +104,34 @@ window-rule {
     match app-id="^vmwm-htop$"
     default-column-width { proportion 0.39; }
 }
-
 window-rule {
-    geometry-corner-radius 3
+    match app-id="^firefox$"
+    default-column-width { proportion 0.66667; }
+}
+window-rule {
+    match app-id="^thunar$"
+    default-column-width { proportion 0.5; }
+}
+// Firefox Picture-in-Picture opens floating
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+window-rule {
+    geometry-corner-radius 8
     clip-to-geometry true
 }
 
 spawn-at-startup "sh" "-c" "/usr/local/bin/vmwm-autostart niri"
 
 binds {
+    // Help
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
     // Applications (same keys as host Hyprland config)
     Mod+Return { spawn "foot"; }
     Mod+E { spawn "sh" "-c" "foot --app-id=vmwm-yazi -e yazi \"$HOME/lab-demo\""; }
+    Mod+Shift+E { spawn "thunar"; }
     Mod+B { spawn "firefox"; }
     Mod+P { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+C { spawn "noctalia" "msg" "color-pick"; }
@@ -80,10 +141,26 @@ binds {
     Shift+Print { spawn "noctalia" "msg" "screenshot-fullscreen"; }
     Mod+Shift+D { spawn "noctalia" "msg" "annotate"; }
 
-    // Windows
-    Mod+Q { close-window; }
+    // Windows / columns
+    Mod+Q repeat=false { close-window; }
     Mod+Space { toggle-window-floating; }
     Mod+M { fullscreen-window; }
+    Mod+F { maximize-column; }
+    Mod+Shift+F { maximize-window-to-edges; }
+    Mod+T { toggle-column-tabbed-display; }
+    Mod+Ctrl+F { expand-column-to-available-width; }
+    Mod+Shift+C { center-column; }
+    Mod+Ctrl+C { center-visible-columns; }
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-column-width-back; }
+    Mod+Ctrl+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R { reset-window-height; }
+
+    // Consume / expel windows from columns
+    Mod+Comma { consume-window-into-column; }
+    Mod+Period { expel-window-from-column; }
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
 
     // Focus / move (arrows)
     Mod+Left  { focus-column-left; }
@@ -94,6 +171,10 @@ binds {
     Mod+Shift+Right { move-column-right; }
     Mod+Shift+Up    { move-window-up; }
     Mod+Shift+Down  { move-window-down; }
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+End  { move-column-to-last; }
 
     // Workspaces 1..4
     Mod+1 { focus-workspace 1; }
@@ -114,4 +195,26 @@ binds {
     Mod+Shift+eacute { move-column-to-workspace 2; }
     Mod+Shift+quotedbl { move-column-to-workspace 3; }
     Mod+Shift+apostrophe { move-column-to-workspace 4; }
+
+    // Workspace flow / overview
+    Mod+O repeat=false { toggle-overview; }
+    Mod+Tab repeat=false { focus-workspace-previous; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+U { focus-workspace-down; }
+    Mod+I { focus-workspace-up; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up { move-column-to-workspace-up; }
+    Mod+Ctrl+U { move-column-to-workspace-down; }
+    Mod+Ctrl+I { move-column-to-workspace-up; }
+
+    // Mouse wheel scrolls workspaces and columns
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+WheelScrollLeft { focus-column-left; }
+    Mod+Ctrl+WheelScrollRight { move-column-right; }
+    Mod+Ctrl+WheelScrollLeft { move-column-left; }
 }
