@@ -193,7 +193,7 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
     action.
 - **Windows**: 3 px borders, active `#45aed1`, rounding 3 px (Hyprland, niri,
   labwc), gaps 8 inner / 12 outer (niri 10, River 8/12), slim dark titlebars on
-  labwc/Wayfire; foot dark translucent theme (JetBrainsMono Nerd Font 9 pt).
+  labwc/Wayfire; foot dark translucent theme (JetBrainsMono Nerd Font 14 pt).
 - **Animations** (simple, visible): Hyprland popin/slide/fade/border curves +
   vertical workspace slide; niri default open/close/movement animations;
   Wayfire `animate` plugin defaults (zoom 400 ms). Sway, River and labwc have

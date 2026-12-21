@@ -482,7 +482,7 @@ progress_error = {{ fg = "{c['warn_fg']}", bg = "{c['border']}" }}
 def foot_ini(c: dict) -> str:
     n, b = c["ansi_normal"], c["ansi_bright"]
     return f'''[main]
-font={c.get("font", "JetBrainsMono Nerd Font:size=12")}
+font={c.get("font", "JetBrainsMono Nerd Font:size=14")}
 pad=8x8
 dpi-aware=no
 
@@ -684,7 +684,7 @@ hl.config({{
         rounding = {h["rounding"]},
         active_opacity = {h["active_opacity"]},
         inactive_opacity = {h["inactive_opacity"]},
-        blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]} }},
+        blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]}{h.get("blur_extra", "")} }},
         shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }},
         -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
         wobble = {{ enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 }},
@@ -765,6 +765,7 @@ bind("SUPER + T", hl.dsp.layout("togglesplit"), "Toggle split")
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   {{ mouse = true }})
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), {{ mouse = true }})
+{c.get("hypr_extra", "")}
 '''
 
 
@@ -1061,11 +1062,13 @@ THEME_DEFS["the"] = dict(
     name="the", mode="dark", title="THE", palette_base="VMWM THE",
     hypr=dict(gaps_in=6, gaps_out=10, border=3, active=["rgb(f0b35b)", "rgb(e0455a)"], angle=45,
               inactive="rgba(5fd0c933)", rounding=4, active_opacity=1.0, inactive_opacity=0.96,
-              blur=True, blur_size=4, blur_passes=1, shadow=True, shadow_range=14,
+              blur=True, blur_size=4, blur_passes=1,
+              blur_extra=', variant = 5, fluid_jar = { color = 0xCC7EF29A, speed = 3.7, fill_amount = 0.62, mass = 1.4, precision = 2.0, turbulence = 1.8, distortion = 7.0 }',
+              shadow=True, shadow_range=14,
               shadow_color="0x55000000", bezier=0.9, speed=5),
     bar=dict(thickness=34, padding=16, spacing=10, margin_ends=0, margin_edge=0, radius=4,
              opacity=0.94, border="#f0b35b", border_width=1.5, shadow=True),
-    foot=dict(alpha=0.90, term_bg="#070b14", term_fg="#f3e6c8", term_cursor="#f0b35b",
+    foot=dict(alpha=0.82, term_bg="#070b14", term_fg="#f3e6c8", term_cursor="#f0b35b",
               term_cursor_text="#070b14", term_sel_bg="#243a5e", term_sel_fg="#ffffff",
               ansi_normal=N_THE, ansi_bright=B_THE),
     yazi=dict(hl_fg="#070b14", hl_bg="#f0b35b", cwd="#5fd0c9", border="#2a3a5c",
@@ -1387,6 +1390,23 @@ shadow = true
 EXTRA["the"] = dict(
     anim=dict(curve=(0.12, 1.08, 0.22, 1.0), speed=12, popin="popin 88%",
               ws="slidevert", ws_speed=12),
+    hypr_extra='''
+-- THE dynamic FX: smoke + shuriken burst on window open/close
+hl.window_rule({ name = "the-fx", match = { class = "^the-fx$" }, float = true, no_focus = true, no_initial_focus = true, no_anim = true, no_shadow = true, no_blur = true, no_wobble = true, border_size = 0, rounding = 0, decorate = false, move = "0 0", opacity = "1.0" })
+local function the_fx(kind, w)
+    if not w then return end
+    local cls = w.class or ""
+    if cls == "the-fx" then return end
+    local cx, cy = 960, 600
+    pcall(function()
+        cx = math.floor((w.at.x or 0) + (w.size.x or 0) / 2)
+        cy = math.floor((w.at.y or 0) + (w.size.y or 0) / 2)
+    end)
+    hl.exec_cmd("/usr/local/share/vmwm/creativity/themes/the/the-fx.sh " .. kind .. " " .. cx .. " " .. cy .. " >/dev/null 2>&1 &")
+end
+hl.on("window.open", function(w) the_fx("open", w) end)
+hl.on("window.close", function(w) the_fx("close", w) end)
+''',
     lock=dict(
         transition='[ "diamond", "golden" ]', duration=400, tint_color="#070b14",
         tint_intensity=0.55, blur_intensity=0.45,

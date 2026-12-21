@@ -34,7 +34,7 @@ hl.config({
         rounding = 4,
         active_opacity = 1.0,
         inactive_opacity = 0.96,
-        blur   = { enabled = true, size = 4, passes = 1 },
+        blur   = { enabled = true, size = 4, passes = 1, variant = 5, fluid_jar = { color = 0xCC7EF29A, speed = 3.7, fill_amount = 0.62, mass = 1.4, precision = 2.0, turbulence = 1.8, distortion = 7.0 } },
         shadow = { enabled = true, range = 14, render_power = 3, color = 0x55000000 },
         -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
         wobble = { enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 },
@@ -115,3 +115,20 @@ bind("SUPER + T", hl.dsp.layout("togglesplit"), "Toggle split")
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- THE dynamic FX: smoke + shuriken burst on window open/close
+hl.window_rule({ name = "the-fx", match = { class = "^the-fx$" }, float = true, no_focus = true, no_initial_focus = true, no_anim = true, no_shadow = true, no_blur = true, no_wobble = true, border_size = 0, rounding = 0, decorate = false, move = "0 0", opacity = "1.0" })
+local function the_fx(kind, w)
+    if not w then return end
+    local cls = w.class or ""
+    if cls == "the-fx" then return end
+    local cx, cy = 960, 600
+    pcall(function()
+        cx = math.floor((w.at.x or 0) + (w.size.x or 0) / 2)
+        cy = math.floor((w.at.y or 0) + (w.size.y or 0) / 2)
+    end)
+    hl.exec_cmd("/usr/local/share/vmwm/creativity/themes/the/the-fx.sh " .. kind .. " " .. cx .. " " .. cy .. " >/dev/null 2>&1 &")
+end
+hl.on("window.open", function(w) the_fx("open", w) end)
+hl.on("window.close", function(w) the_fx("close", w) end)
+
