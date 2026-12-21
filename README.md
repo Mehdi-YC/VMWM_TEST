@@ -82,8 +82,10 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | `cloud-init/` | NoCloud user-data/meta-data served to the guest on first boot |
 | `ssh/` | lab-only SSH key (`id_lab`) + `known_hosts` — never `~/.ssh` |
 | `configs/` | source of truth: fish, foot, starship, Noctalia (settings + palette), 6 compositors (incl. dwl/dwlb compile-time configs) |
+| `vendor/` | vendored dwl + dwlb upstream sources (offline build, licences included) |
+| `prebuilt/x86_64/` | tested stripped `dwl` + `dwlb` binaries (installed by `provision.sh`, checksums in `prebuilt/README.md`) |
 | `shared/wallpaper.png`, `shared/wallpapers/` | `lab.png` (current VMWM LAB), `nature.png`, `bw-tree.png` |
-| `scripts/` | run/stop/ssh/screenshot/provision/capture/experiment helpers |
+| `scripts/` | run/stop/ssh/screenshot/provision/build-dwl/capture/experiment helpers |
 | `screenshots/` | `<wm>/{lab,nature,bw-tree}.png`, `hyprland/launcher.png`, `shell-waybar/` |
 | `logs/`, `run/` | logs + runtime pid/socket/tmp files (safe to delete when VMs are off) |
 
@@ -179,9 +181,10 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   `podman.socket` enabled), `podman-compose` 1.6.0, `lazydocker` 0.25.2.
   `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock` is exported in fish
   when the socket exists, so `lazydocker` (and docker clients) see podman.
-  Package count with all of this: **514** (`pacman -Q`, 49 explicit).
+  Package count with all of this: **530** (`pacman -Q`, 55 explicit).
 - Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `swaybg`
-  (Waybar experiment), `wmenu`/`bemenu` (dwl search), `tllist`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
+  (Waybar experiment), `wmenu`/`bemenu` (dwl search), `tllist`, `make`,
+  `pkgconf`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
 
 ## Look & feel
 
@@ -251,7 +254,8 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 Apps: `Super+Return` terminal (foot), `Super+E` file manager (yazi),
 `Super+Shift+E` GUI file manager (Thunar),
 `Super+B` browser (Firefox), `Super+P` / **tap `Super` alone** Noctalia
-launcher (`noctalia msg panel-toggle launcher`), `Super+C` Noctalia color picker,
+launcher (`noctalia msg panel-toggle launcher`; on dwl `Super+P` opens
+`wmenu-run` search), `Super+C` Noctalia color picker,
 `Print` region screenshot → annotate editor, `Shift+Print` fullscreen
 screenshot, `Super+Shift+D` live screen annotation (`noctalia msg annotate`),
 `Super+Q` close, `Super+Space` toggle floating, `Super+M` fullscreen,
@@ -281,15 +285,15 @@ keys (`& é " '`). Only shortcuts with a real equivalent are bound:
 | `Super+Space` float / maximize | float | float | float | maximize | maximize | float |
 | `Super+M` fullscreen | yes | yes | yes | yes | yes | yes |
 | `Super+Arrows` focus | yes | yes | scrollable cols/windows | snap to edge | yes (simple-tile) | yes |
-| `Super+Shift+Arrows` move | yes | move | move | — | grid slots | focus/tag monitor |
+| `Super+Shift+Arrows` move | yes | move | move | — | grid slots | — |
 | `Super+1..4` workspaces | yes | yes | yes | desktops | yes | yes (+ `& é " '`) |
 | `Super+Shift+1..4` move to ws | yes | yes | yes | yes | yes | yes |
-| `Super+T` layout | toggle split | toggle split | tabbed column | — | — | — (`Super+M` monocle, `Super+F` float) |
+| `Super+T` layout | toggle split | toggle split | tabbed column | — | — | tile (`T`) / float (`F`) / monocle (`Shift+M`) |
 | `Super+O` overview | — | — | toggle overview | — | — | — |
 | `Super+Tab` workspace overview | — | — | previous workspace | — | expo | previous tag |
 | `Super+C` cube / `Super+I` invert | — | — | — | — | cube + invert | — |
 | `Super+R` column width presets | — | — | 25–100 % | — | — | — |
-| `Super+Comma` / `Super+Period` | — | — | consume / expel | — | — | focus left/right monitor |
+| `Super+Comma` / `Super+Period` | — | — | consume / expel | — | — | focus monitor (`Shift` tags to it) |
 | `Super+LMB/RMB` drag/resize | yes | yes (floating_modifier) | — | — | yes | yes |
 
 Niri extras: `Super+Shift+Slash` hotkey overlay, `Super+Home/End` first/last
@@ -390,9 +394,10 @@ packages on the host are untouched.
 ./scripts/new-vm.sh base_completed # overlay backed by the cloud image
 ./scripts/run-vm.sh base_completed # boots into Hyprland; SSH on 127.0.0.1:2222
 ./scripts/lab-ssh.sh base_completed 'sudo pacman -Syu --noconfirm && sudo reboot'
-# install: hyprland sway niri labwc wayfire dwl dwlb wmenu noctalia foot fish
+# install: hyprland sway niri labwc wayfire wmenu noctalia foot fish
 #          starship yazi helix rustup bun firefox fastfetch htop grim slurp
 #          wl-clipboard xorg-xwayland fonts (see logs/base-pacman-*.log)
+#          (dwl/dwlb binaries are installed from prebuilt/x86_64 by provision.sh)
 ./scripts/provision.sh base_completed
 ./scripts/lab-ssh.sh base_completed 'sudo reboot'
 ./scripts/stop-vm.sh base_completed && chmod 444 images/base_completed.qcow2
@@ -453,8 +458,9 @@ What gets installed:
   gtk-3.0/{settings.ini,gtk.css}}`, plus a fish block that adds `~/.local/bin`
   to PATH and initialises starship (your existing `config.fish` is kept).
 - **Scripts** — `~/.local/bin/{vmwm-session, vmwm-autostart,
-  vmwm-hypr-theme, vmwm-radius}`. They resolve the share directory from
-  `VMWM_SHARE`, `~/.local/share/vmwm` or `/usr/local/share/vmwm`.
+  vmwm-hypr-theme, vmwm-radius, vmwm-dwl-start}`. They resolve the share
+  directory from `VMWM_SHARE`, `~/.local/share/vmwm` or
+  `/usr/local/share/vmwm`.
 - **Themes** — all 4 creativity themes in
   `~/.local/share/vmwm/creativity/themes` with the lock-screen `output`
   retargeted from `Virtual-1` to your detected monitor, plus wallpapers, and
@@ -463,7 +469,14 @@ What gets installed:
 - **Sessions** — only one per creativity theme (`Hyprland · hacker`,
   `Hyprland · bw`, `Hyprland · simple`, `Hyprland · old-era`) in
   `~/.local/share/wayland-sessions/vmwm-hyprland*.desktop`; the plain non-theme
-  Hyprland entry is removed.
+  Hyprland entry is removed. With `--extra-wms`, a `dwl (minimal)` session is
+  also written (`vmwm-dwl.desktop`).
+- **Minimal dwl (`--extra-wms`)** — builds dwl + dwlb from the vendored
+  sources in `vendor/` (offline; falls back to `prebuilt/x86_64` on Arch
+  x86_64), installs them into `~/.local/bin`, and registers the `dwl` session.
+  It uses `wmenu-run` search and the dwlb bar with no Noctalia or wallpaper
+  daemon. `configs/dwl/config.h` and `configs/dwlb/config.h` are copied to
+  `~/.local/share/vmwm/dwl-configs/` for reference/rebuilds.
 
 Notes:
 
