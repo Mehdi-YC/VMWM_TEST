@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shell experiment: compare Noctalia (default lab shell) with Waybar as the
 # top bar on two compositors (Sway and niri). Runs in a throwaway overlay
-# (images/shell-waybar.qcow2) backed by base.qcow2 so the base VM and the
+# (images/shell-waybar.qcow2) backed by base_completed.qcow2 so the base VM and the
 # per-WM overlays stay untouched/minimal.
 # Results: screenshots/shell-waybar/waybar-sway.png, screenshots/shell-waybar/waybar-niri.png
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -17,7 +17,7 @@ wait_ssh() {
 
 "$LAB_DIR/scripts/stop-vm.sh" "$VM" >/dev/null 2>&1 || true
 rm -f "$LAB_DIR/images/$VM.qcow2"
-"$LAB_DIR/scripts/new-vm.sh" "$VM" --backing base >/dev/null
+"$LAB_DIR/scripts/new-vm.sh" "$VM" --backing base_completed >/dev/null
 VMWM_GL=1 "$LAB_DIR/scripts/run-vm.sh" "$VM" >/dev/null
 wait_ssh || die "$VM: SSH did not come up"
 

@@ -32,7 +32,7 @@ for wm in "${WMS[@]}"; do
   info "=== capturing $wm (VM: $vm) ==="
   "$LAB_DIR/scripts/stop-vm.sh" "$vm" >/dev/null 2>&1 || true
   rm -f "$LAB_DIR/images/$vm.qcow2"
-  "$LAB_DIR/scripts/new-vm.sh" "$vm" --backing base >/dev/null
+  "$LAB_DIR/scripts/new-vm.sh" "$vm" --backing base_completed >/dev/null
   VMWM_GL=1 "$LAB_DIR/scripts/run-vm.sh" "$vm" >/dev/null
   wait_ssh "$vm" || die "$vm: SSH did not come up"
   if [[ "$wm" != "hyprland" ]]; then

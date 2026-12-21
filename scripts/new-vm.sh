@@ -7,7 +7,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 NAME="${1:-}"
 [[ -n "$NAME" ]] || die "usage: new-vm.sh <new-name> [--backing <existing-image-name>] [--size 20G]"
 shift
-BACKING="Arch-Linux-x86_64-cloudimg"
+BACKING="base_completed"
 SIZE="20G"
 while [[ $# -gt 0 ]]; do
   case "$1" in

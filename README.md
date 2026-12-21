@@ -28,7 +28,7 @@ More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
 
 ## Status
 
-- [x] Arch cloud image downloaded + SHA256 verified, provisioned `base.qcow2`
+- [x] Arch cloud image downloaded + SHA256 verified, provisioned frozen template `base_completed.qcow2`
 - [x] 6 WMs: Hyprland, Sway, niri, River (classic), labwc, Wayfire
 - [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, firefox, htop
 - [x] Noctalia top bar: full length, 2 px corners, theme `vmwm` (slate + cyan `#45aed1`)
@@ -52,8 +52,8 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | Path | Contents |
 | --- | --- |
 | `images/Arch-Linux-x86_64-cloudimg.qcow2` | pristine Arch cloud image (read-only backing) |
-| `images/base.qcow2` | provisioned base overlay (packages + configs + wallpapers) |
-| `images/wm-<wm>.qcow2` | per-WM overlay (small diff on `base.qcow2`, selected session) |
+| `images/base_completed.qcow2` | completed, frozen (read-only) base template: packages + configs + wallpapers |
+| `images/wm-<wm>.qcow2` | per-WM overlay (small diff on `base_completed.qcow2`, selected session) |
 | `images/shell-waybar.qcow2` | throwaway overlay for the Waybar shell experiment |
 | `cloud-init/` | NoCloud user-data/meta-data served to the guest on first boot |
 | `ssh/` | lab-only SSH key (`id_lab`) + `known_hosts` — never `~/.ssh` |
@@ -62,6 +62,34 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | `scripts/` | run/stop/ssh/screenshot/provision/capture/experiment helpers |
 | `screenshots/` | `<wm>/{lab,nature,bw-tree}.png`, `hyprland/launcher.png`, `shell-waybar/` |
 | `logs/`, `run/` | logs + runtime pid/socket/tmp files (safe to delete when VMs are off) |
+
+### Why is `base_completed.qcow2` 2.6 GB and each overlay ~70 MB?
+
+All images are qcow2 copy-on-write layers, not independent disks:
+
+```text
+Arch-Linux-x86_64-cloudimg.qcow2   544 MB   pristine downloaded image (read-only backing)
+└─ base_completed.qcow2            2.6 GB   read-only template: ALL installed packages + configs
+   ├─ wm-hyprland.qcow2            ~70 MB   only blocks written after this overlay was created
+   ├─ wm-sway.qcow2                ~75 MB
+   ├─ wm-niri.qcow2                ~87 MB
+   ├─ wm-river.qcow2               ~68 MB
+   ├─ wm-labwc.qcow2               ~72 MB
+   ├─ wm-wayfire.qcow2             ~70 MB
+   └─ shell-waybar.qcow2          118 MB   includes the extra waybar package installed here
+```
+
+`base_completed.qcow2` stores every block changed while installing the WMs,
+Noctalia, Firefox, yazi/helix/rustup/bun, fonts, provisioning, etc.
+Each `wm-*.qcow2` only records the blocks that differ once that VM boots
+(session file, logs, home-dir files, caches), so they stay tiny until an
+overlay installs new packages or writes lots of data. All of it lives inside
+the lab directory and is removed by `./teardown.sh`.
+
+**Screenshots are a frozen baseline** (`screenshots/`): do not rerun
+`capture-all.sh` or `experiment-shells.sh` unless explicitly requested.
+`images/base_completed.qcow2` is frozen (`chmod 444`) and is never booted
+directly — new VMs are created as overlays on top of it.
 
 ## Quick start
 
@@ -81,7 +109,8 @@ cd /Xtra/VMWM_TEST
 # optional plain VNC console instead of virgl (niri needs virgl)
 VMWM_GL=0 ./scripts/run-vm.sh wm-hyprland   # VNC on 127.0.0.1:5901
 
-# rebuild all per-WM overlays + 18 screenshots from scratch
+# rebuild all per-WM overlays + 18 screenshots from scratch (manual only —
+# screenshots/ is a frozen baseline, do not rerun unless asked)
 ./scripts/capture-all.sh
 # Waybar shell experiment (throwaway overlay, ~4 min)
 ./scripts/experiment-shells.sh
@@ -97,7 +126,7 @@ fish + starship, yazi and htop. `vmwm-bg` picks `/etc/vmwm/background`
 compositor because QEMU `egl-headless` has no host surface to dump.
 
 Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
-`scripts/provision.sh <vm>`, `scripts/new-vm.sh <name> --backing base`,
+`scripts/provision.sh <vm>`, `scripts/new-vm.sh <name> --backing base_completed`,
 `scripts/make-wallpaper.sh`, `scripts/make-wallpapers.py`.
 
 ## Guest software (minimal, official `extra` repo)
@@ -276,14 +305,15 @@ packages on the host are untouched.
 ```bash
 ./scripts/fetch-image.sh           # download + verify Arch cloud image
 ./scripts/init.sh                  # lab SSH key + cloud-init files
-./scripts/new-vm.sh base           # overlay backed by the cloud image
-./scripts/run-vm.sh base           # boots into Hyprland; SSH on 127.0.0.1:2222
+./scripts/new-vm.sh base_completed # overlay backed by the cloud image
+./scripts/run-vm.sh base_completed # boots into Hyprland; SSH on 127.0.0.1:2222
 ./scripts/lab-ssh.sh base 'sudo pacman -Syu --noconfirm && sudo reboot'
 # install: hyprland sway niri river-classic labwc wayfire noctalia foot fish
 #          starship yazi helix rustup bun firefox fastfetch htop grim slurp
 #          wl-clipboard xorg-xwayland fonts (see logs/base-pacman-*.log)
-./scripts/provision.sh base
-./scripts/lab-ssh.sh base 'sudo reboot'
+./scripts/provision.sh base_completed
+./scripts/lab-ssh.sh base_completed 'sudo reboot'
+./scripts/stop-vm.sh base_completed && chmod 444 images/base_completed.qcow2
 ```
 
 (When booting an old image for the first time, cloud-init takes ~30 s on
