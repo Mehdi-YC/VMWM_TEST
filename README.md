@@ -29,7 +29,7 @@ More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
 ### Creativity: Hyprland theme switcher
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
-6 themes (`hacker`, `bw`, `simple`, `old-era`, `playful`, `the`) built without adding
+5 themes (`hacker`, `bw`, `simple`, `old-era`, `playful`) built without adding
 any package; the main-branch Hyprland/Noctalia configs stay as they are.
 Switch inside the VM with `vmwm-hypr-theme [next|prev|<theme>]`, the Noctalia
 palette icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
@@ -41,10 +41,6 @@ palette icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/REA
 | old-era | playful |
 | --- | --- |
 | ![old-era](screenshots/creativity/old-era.png) | ![playful](screenshots/creativity/playful.png) |
-
-| THE — League of Legends × Linux |
-| --- |
-| ![THE](screenshots/creativity/the.png) |
 
 Every theme also has its own **lock screen widgets/transition**
 (`screenshots/creativity/lockscreen-<theme>.png`), an animated cycle

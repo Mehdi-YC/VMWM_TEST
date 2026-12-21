@@ -535,7 +535,7 @@ mode = "{c["mode"]}"
 [wallpaper]
 enabled = true
 fill_mode = "crop"
-transition_duration = 400.0
+transition_duration = 300.0
 transition_on_startup = false
 
 # Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
@@ -611,7 +611,7 @@ Super+LMB/RMB  Move / resize window
 
 [widget.shortcuts.actions]
 left = "none"
-{c.get("extra_widgets", "")}
+
 
 [bar.default]
 enabled = true
@@ -633,7 +633,7 @@ background_opacity = {b["opacity"]}
 border = "{b["border"]}"
 border_width = {b["border_width"]}
 shadow = {str(b["shadow"]).lower()}
-start = {c.get("bar_start", '[ "launcher", "workspaces" ]')}
+start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
 end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session" ]
 '''
@@ -685,10 +685,10 @@ hl.config({{
         rounding = {h["rounding"]},
         active_opacity = {h["active_opacity"]},
         inactive_opacity = {h["inactive_opacity"]},
-        blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]}{h.get("blur_extra", "")} }},
-        shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }}{h.get("glow_extra", "")},
+        blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]} }},
+        shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }},
         -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
-        wobble = {{ enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 }},
+        wobble = {{ enabled = true, mesh = 14, stiffness = 260, damping = 16, mass = 1.0, intensity = 0.30 }},
     }},
     animations = {{ enabled = true }},
     dwindle = {{ preserve_split = true }},
@@ -766,7 +766,7 @@ bind("SUPER + T", hl.dsp.layout("togglesplit"), "Toggle split")
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   {{ mouse = true }})
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), {{ mouse = true }})
-{c.get("hypr_extra", "")}
+
 '''
 
 
@@ -793,10 +793,6 @@ N_OLD, B_OLD = ansi(
 N_PLAY, B_PLAY = ansi(
     ["#6b5563", "#f27d9b", "#7bbf8a", "#e0a83c", "#6fa8d6", "#c88ad6", "#6cc5c9", "#efe2d8"],
     ["#9c8492", "#ff9fb8", "#9ad6a8", "#f5c76a", "#8fc2ea", "#dca9e8", "#8fe0e3", "#ffffff"])
-
-N_THE, B_THE = ansi(
-    ["#141c2e", "#e0455a", "#7ef29a", "#f0b35b", "#4f9dff", "#b17cff", "#5fd0c9", "#f3e6c8"],
-    ["#4a5878", "#ff6b7e", "#a8ffc0", "#ffd08a", "#7cc4ff", "#d0aaff", "#8fe8e2", "#ffffff"])
 
 THEME_DEFS = {
     "hacker": dict(
@@ -1059,75 +1055,14 @@ error_symbol = "[❯](bold #e5526e)"
     ),
 }
 
-THEME_DEFS["the"] = dict(
-    name="the", mode="dark", title="THE", palette_base="VMWM THE",
-    hypr=dict(gaps_in=6, gaps_out=10, border=4,
-              active=["rgb(f0b35b)", "rgb(ffd166)", "rgb(e0455a)", "rgb(f0b35b)", "rgb(ffd166)", "rgb(e0455a)", "rgb(f0b35b)"], angle=45,
-              glow_extra=', glow = { enabled = true, range = 20, render_power = 3, color = 0xCCF0B35B }',
-              inactive="rgba(5fd0c933)", rounding=4, active_opacity=1.0, inactive_opacity=0.96,
-              blur=True, blur_size=4, blur_passes=1,
-              blur_extra=', variant = 5, fluid_jar = { color = 0xCC7EF29A, speed = 3.7, fill_amount = 0.62, mass = 1.4, precision = 2.0, turbulence = 1.8, distortion = 7.0 }',
-              shadow=True, shadow_range=14,
-              shadow_color="0x55000000", bezier=0.9, speed=5),
-    bar=dict(thickness=34, padding=16, spacing=10, margin_ends=0, margin_edge=0, radius=4,
-             opacity=0.94, border="#f0b35b", border_width=1.5, shadow=True),
-    foot=dict(alpha=0.82, term_bg="#070b14", term_fg="#f3e6c8", term_cursor="#f0b35b",
-              term_cursor_text="#070b14", term_sel_bg="#243a5e", term_sel_fg="#ffffff",
-              ansi_normal=N_THE, ansi_bright=B_THE),
-    yazi=dict(hl_fg="#070b14", hl_bg="#f0b35b", cwd="#5fd0c9", border="#2a3a5c",
-              accent="#f0b35b", dim="#8fa0bf", status="#c9d4e8",
-              sel_fg="#070b14", sel_bg="#7ef29a", warn_fg="#070b14", warn_bg="#e0455a"),
-    palette=dict(
-        primary="#f0b35b", on_primary="#1a1000",
-        primary_container="#4a3418", on_primary_container="#ffe3b8",
-        secondary="#e0455a", on_secondary="#2a0509",
-        secondary_container="#5a1a24", on_secondary_container="#ffd6dc",
-        tertiary="#5fd0c9", on_tertiary="#042a28",
-        tertiary_container="#1d4a48", on_tertiary_container="#c8fbf7",
-        error="#ff6b7e", on_error="#2a0509", error_container="#5a1622", on_error_container="#ffd6dc",
-        surface="#0e1526", on_surface="#f3e6c8", surface_variant="#1d2a44", on_surface_variant="#b9c6df",
-        surface_dim="#070b14", surface_bright="#223152",
-        surface_container_lowest="#05080f", surface_container_low="#0a101c",
-        surface_container="#121b30", surface_container_high="#192441", surface_container_highest="#213052",
-        outline="#6c7ea3", outline_variant="#2a3a5c",
-        hover="#22345a", on_hover="#ffe3b8", background="#070b14", on_background="#f3e6c8"),
-    starship='''add_newline = true
-format = "[◆ THE ](bold #f0b35b)$username$hostname$directory$git_branch$character"
-
-[username]
-show_always = true
-style_user = "bold #f0b35b"
-style_root = "bold #e0455a"
-format = "[$user]($style)"
-
-[hostname]
-ssh_only = false
-style = "bold #5fd0c9"
-format = "[@$hostname]($style) "
-
-[directory]
-style = "bold #f3e6c8"
-truncation_length = 3
-format = "[$path](bold #f3e6c8) "
-
-[git_branch]
-style = "bold #7ef29a"
-format = "[$branch]($style) "
-
-[character]
-success_symbol = "[❯](bold #f0b35b)"
-error_symbol = "[❯](bold #e0455a)"
-''',
-)
-
 # Per-theme animation feel + lock screen widgets (Noctalia [lockscreen] /
 # [lockscreen_widgets]). Output connector on the lab VM is "Virtual-1".
 EXTRA = {
     "hacker": dict(
-        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=12, popin="popin 75%",
-                  ws="slidevert", ws_speed=11),
+        anim=dict(curve=(0.05, 0.95, 0.1, 1.0), speed=18, popin="popin 75%",
+                  ws="slidevert", ws_speed=18),
         lock=dict(
-            transition='[ "crt" ]', duration=400, tint_color="#020604",
+            transition='[ "crt" ]', duration=300, tint_color="#020604",
             tint_intensity=0.50, blur_intensity=0.30,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1179,10 +1114,10 @@ shadow = false
 '''),
     ),
     "bw": dict(
-        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=14, popin="",
-                  ws="fade", ws_speed=14),
+        anim=dict(curve=(0.0, 0.0, 1.0, 1.0), speed=20, popin="",
+                  ws="fade", ws_speed=20),
         lock=dict(
-            transition='[ "fade" ]', duration=400, tint_color="#050505",
+            transition='[ "fade" ]', duration=300, tint_color="#050505",
             tint_intensity=0.45, blur_intensity=0.50,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1219,10 +1154,10 @@ shadow = false
 '''),
     ),
     "simple": dict(
-        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=12, popin="popin 95%",
-                  ws="slidevert", ws_speed=11),
+        anim=dict(curve=(0.25, 1.0, 0.5, 1.0), speed=18, popin="popin 95%",
+                  ws="slidevert", ws_speed=18),
         lock=dict(
-            transition='[ "fade" ]', duration=400, tint_color="#f7f9fb",
+            transition='[ "fade" ]', duration=300, tint_color="#f7f9fb",
             tint_intensity=0.55, blur_intensity=0.60,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1262,10 +1197,10 @@ shadow = false
 '''),
     ),
     "old-era": dict(
-        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=12, popin="popin 90%",
-                  ws="slide", ws_speed=11),
+        anim=dict(curve=(0.3, 0.9, 0.35, 1.0), speed=18, popin="popin 90%",
+                  ws="slide", ws_speed=18),
         lock=dict(
-            transition='[ "pixel" ]', duration=400, tint_color="#17122b",
+            transition='[ "pixel" ]', duration=300, tint_color="#17122b",
             tint_intensity=0.55, blur_intensity=0.25,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1326,10 +1261,10 @@ shadow = true
 '''),
     ),
     "playful": dict(
-        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=12, popin="popin 85%",
-                  ws="slide", ws_speed=12),
+        anim=dict(curve=(0.2, 1.25, 0.35, 1.0), speed=18, popin="popin 85%",
+                  ws="slide", ws_speed=18),
         lock=dict(
-            transition='[ "honeycomb", "disc" ]', duration=400, tint_color="#fff4ea",
+            transition='[ "honeycomb", "disc" ]', duration=300, tint_color="#fff4ea",
             tint_intensity=0.35, blur_intensity=0.50,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1389,119 +1324,6 @@ shadow = true
 '''),
     ),
 }
-
-EXTRA["the"] = dict(
-    anim=dict(curve=(0.12, 1.08, 0.22, 1.0), speed=12, popin="popin 88%",
-              ws="slidevert", ws_speed=12),
-    bar_start='[ "wukong", "launcher", "workspaces" ]',
-    extra_widgets='''
-# Wukong staff ornament on the bar (decorative, no click action)
-[widget.wukong]
-type = "custom_button"
-glyph = ""
-custom_image = "/usr/local/share/vmwm/creativity/themes/the/assets/wukong-staff-icon.png"
-custom_image_colorize = false
-tooltip = "Wukong — Ruyi Jingu Bang"
-
-[widget.wukong.actions]
-left = "none"
-right = "none"
-middle = "none"
-''',
-    hypr_extra='''
--- THE dynamic FX: smoke + shuriken burst on window open/close
-hl.window_rule({ name = "the-fx", match = { class = "^the-fx$" }, float = true, no_focus = true, no_initial_focus = true, no_anim = true, no_shadow = true, no_blur = true, no_wobble = true, border_size = 0, rounding = 0, decorate = false, move = "0 0", opacity = "1.0" })
-local function the_fx(kind, w)
-    if not w then return end
-    local cls = w.class or ""
-    if cls == "the-fx" then return end
-    local x, y, sw, sh = 480, 300, 960, 600
-    pcall(function()
-        x = math.floor(w.at.x or 0)
-        y = math.floor(w.at.y or 0)
-        sw = math.floor(w.size.x or 0)
-        sh = math.floor(w.size.y or 0)
-    end)
-    if sw < 16 or sh < 16 then x, y, sw, sh = 480, 300, 960, 600 end
-    hl.exec_cmd("/usr/local/share/vmwm/creativity/themes/the/the-fx.sh " .. kind .. " " .. x .. " " .. y .. " " .. sw .. " " .. sh .. " >/dev/null 2>&1 &")
-end
-hl.on("window.open", function(w) the_fx("open", w) end)
-hl.on("window.close", function(w) the_fx("close", w) end)
-''',
-    lock=dict(
-        transition='[ "diamond", "golden" ]', duration=400, tint_color="#070b14",
-        tint_intensity=0.55, blur_intensity=0.45,
-        widgets='''[lockscreen_widgets.widget.lock_clock]
-type = "clock"
-output = "Virtual-1"
-cx = 640.0
-cy = 200.0
-box_width = 380.0
-box_height = 150.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_clock.settings]
-clock_style = "digital"
-format = "%H:%M"
-color = "#f0b35b"
-background = true
-background_color = "#070b14"
-background_opacity = 0.82
-background_radius = 4.0
-background_padding = 18.0
-font_family = "JetBrainsMono Nerd Font"
-shadow = true
-
-[lockscreen_widgets.widget.lock_date]
-type = "clock"
-output = "Virtual-1"
-cx = 640.0
-cy = 300.0
-box_width = 340.0
-box_height = 45.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_date.settings]
-clock_style = "digital"
-format = "{:%A · %d %B}"
-color = "#5fd0c9"
-background = false
-shadow = true
-
-[lockscreen_widgets.widget.lock_label]
-type = "label"
-output = "Virtual-1"
-cx = 640.0
-cy = 430.0
-box_width = 560.0
-box_height = 86.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_label.settings]
-title = "WUKONG · ZED · YASUO · AKALI"
-description = "THE // League of Legends × Linux — press any key"
-color = "#f3e6c8"
-background = true
-background_color = "#121b30"
-background_opacity = 0.82
-background_radius = 4.0
-background_padding = 12.0
-shadow = true
-
-[lockscreen_widgets.widget.lock_staff]
-type = "sticker"
-output = "Virtual-1"
-cx = 640.0
-cy = 508.0
-box_width = 440.0
-box_height = 48.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_staff.settings]
-image_path = "/usr/local/share/vmwm/creativity/themes/the/assets/wukong-staff.png"
-opacity = 0.94
-'''),
-)
 
 # Only the hacker wallpaper is generated here. bw / simple / old-era / playful
 # wallpapers are real internet images kept in their theme folders (see

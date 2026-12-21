@@ -37,7 +37,7 @@ hl.config({
         blur   = { enabled = true, size = 4, passes = 2 },
         shadow = { enabled = true, range = 14, render_power = 3, color = 0x33b06a8a },
         -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
-        wobble = { enabled = true, mesh = 16, stiffness = 180, damping = 10, mass = 1.0, intensity = 0.35 },
+        wobble = { enabled = true, mesh = 14, stiffness = 260, damping = 16, mass = 1.0, intensity = 0.30 },
     },
     animations = { enabled = true },
     dwindle = { preserve_split = true },
@@ -50,15 +50,15 @@ hl.config({
 
 hl.curve("smooth", { type = "bezier", points = { { 0.2, 1.25 }, { 0.35, 1.0 } } })
 
-hl.animation({ leaf = "global",      enabled = true, speed = 12, bezier = "default" })
-hl.animation({ leaf = "windows",     enabled = true, speed = 12, bezier = "smooth" })
-hl.animation({ leaf = "windowsIn",   enabled = true, speed = 12, bezier = "smooth", style = "popin 85%" })
-hl.animation({ leaf = "windowsOut",  enabled = true, speed = 12, bezier = "smooth", style = "popin 85%" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 12, bezier = "smooth" })
-hl.animation({ leaf = "border",      enabled = true, speed = 12, bezier = "smooth" })
-hl.animation({ leaf = "fade",        enabled = true, speed = 12, bezier = "smooth" })
-hl.animation({ leaf = "layers",      enabled = true, speed = 12, bezier = "smooth" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 12, bezier = "smooth", style = "slide" })
+hl.animation({ leaf = "global",      enabled = true, speed = 18, bezier = "default" })
+hl.animation({ leaf = "windows",     enabled = true, speed = 18, bezier = "smooth" })
+hl.animation({ leaf = "windowsIn",   enabled = true, speed = 18, bezier = "smooth", style = "popin 85%" })
+hl.animation({ leaf = "windowsOut",  enabled = true, speed = 18, bezier = "smooth", style = "popin 85%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 18, bezier = "smooth" })
+hl.animation({ leaf = "border",      enabled = true, speed = 18, bezier = "smooth" })
+hl.animation({ leaf = "fade",        enabled = true, speed = 18, bezier = "smooth" })
+hl.animation({ leaf = "layers",      enabled = true, speed = 18, bezier = "smooth" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 18, bezier = "smooth", style = "slide" })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.gesture({ fingers = 3, direction = "vertical",   action = "workspace" })

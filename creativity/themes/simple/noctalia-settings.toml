@@ -15,14 +15,14 @@ mode = "light"
 [wallpaper]
 enabled = true
 fill_mode = "crop"
-transition_duration = 400.0
+transition_duration = 300.0
 transition_on_startup = false
 
 # Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
 [lockscreen]
 enabled = true
 transition = [ "fade" ]
-transition_duration = 400
+transition_duration = 300
 tint_color = "#f7f9fb"
 tint_intensity = 0.55
 blur_intensity = 0.6
