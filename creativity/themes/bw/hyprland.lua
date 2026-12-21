@@ -6,7 +6,7 @@ local terminal     = "foot"
 local file_manager = "foot --app-id=vmwm-yazi -e yazi " .. home .. "/lab-demo"
 local browser      = "firefox"
 local launcher     = "noctalia msg panel-toggle launcher"
-local themeswitch  = "/usr/local/bin/vmwm-hypr-theme next"
+local themeswitch  = "vmwm-hypr-theme next"
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
@@ -31,7 +31,7 @@ hl.config({
         allow_tearing = false,
     },
     decoration = {
-        rounding = 0,
+        rounding = 8, -- default; the bar radius widget (vmwm-radius) overrides it live
         active_opacity = 1.0,
         inactive_opacity = 0.96,
         blur   = { enabled = false, size = 3, passes = 1 },
@@ -69,7 +69,7 @@ hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
 hl.on("hyprland.start", function()
     -- Lab VM: starts Noctalia (no demo apps auto-started). On a real desktop (no
     -- vmwm-autostart) simply starts Noctalia.
-    hl.exec_cmd("sh -c 'if [ -x /usr/local/bin/vmwm-autostart ]; then exec /usr/local/bin/vmwm-autostart hyprland; else exec noctalia; fi'")
+    hl.exec_cmd("sh -c 'A=$HOME/.local/bin/vmwm-autostart; [ -x $A ] || A=/usr/local/bin/vmwm-autostart; if [ -x $A ]; then exec $A hyprland; else exec noctalia; fi'")
 end)
 
 local function bind(keys, disp, desc)

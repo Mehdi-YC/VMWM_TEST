@@ -3,13 +3,19 @@
 # Noctalia shell (top bar, launcher, notifications, wallpaper). Demo apps are
 # no longer auto-started; open them with the usual shortcuts.
 WM="${1:-unknown}"
+# Share dir: explicit override, then user-level install, then system install.
+SHARE="${VMWM_SHARE:-}"
+if [[ -z "$SHARE" ]]; then
+  if [[ -d "$HOME/.local/share/vmwm" ]]; then SHARE="$HOME/.local/share/vmwm"
+  else SHARE="/usr/local/share/vmwm"; fi
+fi
 BG="$(tr -d '[:space:]' < /etc/vmwm/background 2>/dev/null || true)"
 BG="${BG:-lab}"
-WALL="/usr/local/share/vmwm/wallpapers/$BG.png"
-[[ -f "$WALL" ]] || WALL="/usr/local/share/vmwm/wallpapers/lab.png"
+WALL="$SHARE/wallpapers/$BG.png"
+[[ -f "$WALL" ]] || WALL="$SHARE/wallpapers/lab.png"
 THEME_FILE="$HOME/.config/vmwm-creativity/theme"
 THEME="$(tr -d '[:space:]' < "$THEME_FILE" 2>/dev/null || true)"
-THEME_DIR="/usr/local/share/vmwm/creativity/themes/$THEME"
+THEME_DIR="$SHARE/creativity/themes/$THEME"
 LOG="$HOME/vmwm-autostart.log"
 
 {
@@ -40,9 +46,10 @@ LOG="$HOME/vmwm-autostart.log"
     noctalia msg wallpaper-set "$WALL" >/dev/null 2>&1 || true
   fi
 
-  # 3) Re-apply the persisted Hyprland window border size (0/2/5/8 px).
-  if [[ "$WM" == "hyprland" ]] && command -v vmwm-border >/dev/null 2>&1; then
+  # 3) Re-apply the persisted corner radius (0/4/8/12 px) everywhere:
+  #    Hyprland windows, Noctalia panels/bar and GTK3 apps.
+  if command -v vmwm-radius >/dev/null 2>&1; then
     sleep 0.3
-    vmwm-border apply >/dev/null 2>&1 || true
+    vmwm-radius apply >/dev/null 2>&1 || true
   fi
 } >>"$LOG" 2>&1

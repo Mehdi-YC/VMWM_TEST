@@ -28,7 +28,8 @@ sudo install -Dm755 "$STAGE/bin/vmwm-session"   /usr/local/bin/vmwm-session
 sudo install -Dm755 "$STAGE/bin/vmwm-autostart" /usr/local/bin/vmwm-autostart
 sudo install -Dm755 "$STAGE/bin/vmwm-use"       /usr/local/bin/vmwm-use
 sudo install -Dm755 "$STAGE/bin/vmwm-bg"        /usr/local/bin/vmwm-bg
-sudo install -Dm755 "$STAGE/bin/vmwm-border"    /usr/local/bin/vmwm-border
+sudo install -Dm755 "$STAGE/bin/vmwm-radius"    /usr/local/bin/vmwm-radius
+sudo rm -f /usr/local/bin/vmwm-border
 sudo install -Dm644 "$STAGE/wallpaper.png"      /usr/local/share/vmwm/wallpaper.png
 sudo mkdir -p /usr/local/share/vmwm/wallpapers
 sudo cp -a "$STAGE/wallpapers/." /usr/local/share/vmwm/wallpapers/

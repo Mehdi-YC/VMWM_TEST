@@ -201,8 +201,8 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   - Shortcuts (`custom_button`, keyboard glyph): **hover it** to show the full
     shortcut cheat-sheet tooltip (`[widget.shortcuts] tooltip`), no click
     action.
-- **Windows**: 3 px borders, active `#45aed1`, rounding 3 px (Hyprland, niri,
-  labwc), gaps 8 inner / 12 outer (niri 10, River 8/12), slim dark titlebars on
+- **Windows**: 3 px borders, active `#45aed1`, rounding 8 px default
+  (Hyprland, niri, labwc; adjustable 0/4/8/12 px), gaps 8 inner / 12 outer (niri 10, River 8/12), slim dark titlebars on
   labwc/Wayfire; foot dark translucent theme (JetBrainsMono Nerd Font 14 pt).
 - **Animations** (snappy): Hyprland speed **2** (200 ms) for all leaves,
   popin/slide/fade/border curves + vertical workspace slide; niri default
@@ -217,11 +217,12 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   `Super+E`). Uses dark Adwaita with the current theme's accent for selection
   (`~/.config/gtk-3.0/`, generated per theme); trash, USB auto-mount and
   network browsing work through `gvfs`.
-- **Square panels & border widget**: Noctalia uses `corner_radius_scale = 0.0`
-  so the launcher/calendar/control centre match the square themes. The bar's
-  **border** widget (square icon, `border-all`) cycles the Hyprland window
-  border through **0, 2, 5 and 8 px** via `/usr/local/bin/vmwm-border`; the
-  chosen size persists across theme switches and sessions.
+- **Corner radius widget**: the bar's **radius** widget (`border-radius`
+  icon) cycles the corner radius through **0, 4, 8 and 12 px** via
+  `vmwm-radius` and applies it everywhere: Hyprland windows, Noctalia
+  panels/bar/launcher (`corner_radius_scale`) and GTK3 apps like Thunar
+  (`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across
+  theme switches and sessions.
 - **yazi** uses a custom square, flat theme (`configs/yazi/theme.toml`):
   no rounded pill/capsule separators, no file/folder icons, a flat cyan
   highlight bar (`#45aed1` on `#04121b`), square `NOR`/size badges and
@@ -369,166 +370,84 @@ packages on the host are untouched.
 boot; that is normal.)
 
 
-## Install on Fedora (real desktop)
+## Install on a real machine (Arch Linux / Fedora)
 
-How to install this Hyprland + Noctalia desktop setup on a real Fedora
-machine (not the VM lab — for the VM lab see **Quick start** / **Manual base
-rebuild** above). You need an existing graphical session / display manager
-capable of launching Hyprland.
-
-### 1. Packages
-
-```bash
-# Hyprland + portal + Noctalia (Fedora 44+ has noctalia in the official repo)
-sudo dnf install -y hyprland xdg-desktop-portal-hyprland noctalia \
-  foot fish starship firefox htop grim slurp wl-clipboard fastfetch git curl
-
-# Older Fedora / newer Hyprland + Noctalia via COPR (optional, same as host):
-# sudo dnf copr enable lionheartp/Hyprland
-# sudo dnf install -y hyprland xdg-desktop-portal-hyprland noctalia-git
-
-# Fonts used by foot/yazi/starship
-sudo dnf install -y jetbrains-mono-fonts-all dejavu-sans-fonts
-# (install "JetBrainsMono Nerd Font" from nerdfonts.com if the repo package lacks the Nerd variant)
-
-# Rust apps — install from upstream if not available in your Fedora repos:
-#   rustup: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-#   yazi:   https://github.com/sxyazi/yazi/releases  (or: cargo install --locked yazi-fm yazi-cli)
-#   helix:  sudo dnf install helix  (or a release binary from github.com/helix-editor/helix/releases)
-#   bun:    curl -fsSL https://bun.sh/install | bash
-
-chsh -s /usr/bin/fish        # fish as your login shell
-```
-
-### 2. Copy the Hyprland, Noctalia, foot, starship and yazi configs
+`./install.sh` turns a real Arch or Fedora desktop into the same Hyprland +
+Noctalia setup as the VM lab. It installs packages (with per-package fallback
+and upstream GitHub binaries for `starship`, `opencode`, `lazydocker`, `yazi`
+when they are not packaged), copies the configs user-level into `~/.config`
+(existing files are backed up as `.bak.<timestamp>`), installs the helper
+scripts into `~/.local/bin`, themes/wallpapers into `~/.local/share/vmwm`,
+and Wayland session entries into `~/.local/share/wayland-sessions`. Everything
+is user-level: only the package step (and optional `--with-ly`) uses sudo.
 
 ```bash
 git clone https://github.com/Mehdi-YC/VMWM_TEST.git ~/VMWM_TEST
 cd ~/VMWM_TEST
-
-# Back up what you already have
-cp -a ~/.config/hypr ~/.config/hypr.bak 2>/dev/null || true
-cp -a ~/.config/noctalia ~/.config/noctalia.bak 2>/dev/null || true
-
-mkdir -p ~/.config/{hypr,noctalia/palettes,foot,yazi}
-cp configs/hypr/hyprland.lua            ~/.config/hypr/hyprland.lua
-cp configs/noctalia/settings.toml       ~/.config/noctalia/settings.toml
-cp configs/noctalia/palettes/vmwm.json  ~/.config/noctalia/palettes/vmwm.json
-cp configs/foot/foot.ini                ~/.config/foot/foot.ini
-cp configs/starship.toml                ~/.config/starship.toml
-cp configs/yazi/yazi.toml configs/yazi/theme.toml ~/.config/yazi/
+./install.sh                       # Arch or Fedora, auto-detected
+./install.sh --dry-run             # show what would be done
+./install.sh --theme hacker        # start with a creativity theme
+./install.sh --kb-layout fr --kb-variant azerty
+./install.sh --monitor eDP-1       # force the Noctalia lock-screen output
+./install.sh --minimal             # skip Thunar stack + container tools
+./install.sh --extra-wms           # also install Sway, niri, River, labwc, Wayfire
+./install.sh --no-packages         # configs/scripts/themes only
+./install.sh --with-ly             # also configure the Ly TUI login manager
 ```
 
-- `configs/hypr/hyprland.lua` is the lab file and starts the VM demo apps via
-  `/usr/local/bin/vmwm-autostart`. On a real PC replace the
-  `hl.on("hyprland.start", ...)` block with your normal autostart, e.g.:
+Then log out and pick **Hyprland (VMWM)** (or a `Hyprland · <theme>
+(creativity)` session) in your display manager, or run
+`~/.local/bin/vmwm-session hyprland` from a TTY. The installer writes the
+Wayland session files; for Ly run `./install.sh --with-ly` (needs the `ly`
+package; on Fedora it is not in the default repos, so install it first or use
+your existing display manager).
 
-  ```lua
-  hl.on("hyprland.start", function()
-      hl.exec_cmd("noctalia")
-  end)
-  ```
+What gets installed:
 
-  All shortcuts stay the same: `Super+Return` foot, `Super+E` yazi,
-  `Super+B` Firefox, `Super+P` launcher, `Super+C` color picker,
-  `Print` region screenshot → annotate, `Shift+Print` fullscreen screenshot,
-  `Super+Shift+D` live annotation, `Super+Q/Space/M/T`, arrows, `1..4`.
+- **Packages** — Hyprland + `xdg-desktop-portal-hyprland`, Noctalia, foot,
+  fish, starship, firefox, htop, fastfetch, git, curl, grim, slurp,
+  wl-clipboard; JetBrains Mono Nerd Font, DejaVu + Noto fonts; yazi, helix;
+  Thunar + gvfs/tumbler/thunar-volman + xdg-utils; opencode (+ripgrep), podman,
+  podman-compose, lazydocker. On Fedora `opencode`, `lazydocker` and `yazi`
+  are fetched from GitHub releases; `podman.socket` is enabled as a user
+  service and fish sets `DOCKER_HOST` when it exists. If Hyprland/Noctalia are
+  missing on Fedora, the script prints the COPR hint:
+  `sudo dnf copr enable lionheartp/Hyprland && sudo dnf install hyprland xdg-desktop-portal-hyprland noctalia-git`.
+- **Configs** — `~/.config/{hypr/hyprland.lua, noctalia/settings.toml,
+  noctalia/palettes/*.json, foot/foot.ini, starship.toml, yazi/{yazi,theme}.toml,
+  gtk-3.0/{settings.ini,gtk.css}}`, plus a fish block that adds `~/.local/bin`
+  to PATH and initialises starship (your existing `config.fish` is kept).
+- **Scripts** — `~/.local/bin/{vmwm-session, vmwm-autostart,
+  vmwm-hypr-theme, vmwm-radius}`. They resolve the share directory from
+  `VMWM_SHARE`, `~/.local/share/vmwm` or `/usr/local/share/vmwm`.
+- **Themes** — all 4 creativity themes in
+  `~/.local/share/vmwm/creativity/themes` with the lock-screen `output`
+  retargeted from `Virtual-1` to your detected monitor, plus wallpapers, and
+  pristine copies in `~/.local/share/vmwm/default-configs` for
+  `vmwm-session hyprland`.
+- **Sessions** — `Hyprland (VMWM)` + one per creativity theme in
+  `~/.local/share/wayland-sessions/vmwm-hyprland*.desktop`.
+
+Notes:
+
+- The Hyprland config autostart only runs `vmwm-autostart` (which launches
+  Noctalia — no demo windows/apps). The fish config is not copied verbatim
+  (the VM's version auto-starts Hyprland on tty1); the installer appends only
+  the PATH/starship/podman block.
 - Set your wallpaper once Noctalia is running:
   `noctalia msg wallpaper-set ~/Pictures/your-wallpaper.png`.
-- **fish**: do not copy `configs/fish/config.fish` verbatim (it auto-starts
-  Hyprland on tty1 for the VM). Use only:
-
-  ```fish
-  # ~/.config/fish/config.fish
-  set -g fish_greeting
-  if status is-interactive
-      starship init fish | source
-  end
-  ```
-
-- Log in by launching `Hyprland` from a TTY or selecting Hyprland in your
-  display manager. Configure Noctalia's bar (`Super+P` launcher, palette
-  widgets) and your apps from the bar.
-
-### 3. Install the creativity themes (optional)
-
-```bash
-sudo install -Dm755 creativity/theme-switcher.sh /usr/local/bin/vmwm-hypr-theme
-sudo rm -rf /usr/local/share/vmwm/creativity
-sudo mkdir -p /usr/local/share/vmwm/creativity
-sudo cp -a creativity/themes /usr/local/share/vmwm/creativity/themes
-sudo chmod -R a+rX /usr/local/share/vmwm/creativity
-
-# Lock-screen widgets are authored for the 1280x800 VM; retarget the output
-# to your real monitor connector (check with: hyprctl monitors | grep Monitor)
-sudo sed -i 's/output = "Virtual-1"/output = "eDP-1"/g' \
-  /usr/local/share/vmwm/creativity/themes/*/noctalia-settings.toml
-
-# Switch theme (no demo windows are spawned)
-vmwm-hypr-theme bw          # hacker | bw | simple | old-era | next | prev
-
-# Optional: install the minimal Ly TUI login manager (session picker)
-# and register the theme sessions for it (see creativity/install-creativity.sh)
-sudo pacman -S --needed ly
-sudo sed -i -e 's|^waylandsessions = .*|waylandsessions = /usr/share/wayland-sessions:/usr/local/share/wayland-sessions|' -e 's|^shell = true|shell = false|' /etc/ly/config.ini
-sudo systemctl enable ly@tty1.service
-sudo systemctl mask getty@tty1.service
-```
-
-- Bar: palette icon (click = next, right-click = previous; hover peeks the
-  theme name), border icon (cycles 0/2/5/8 px) and `Super+Alt+T` = next
-  theme (reload Hyprland with `hyprctl reload` after switching).
-- Lock screen: `noctalia msg session lock`. Per-theme widgets use positions
-  in `cx`/`cy` tuned for 1280×800; edit `~/.config/noctalia/settings.toml`
-  or use `noctalia msg lockscreen-widgets-edit` to place them on a larger
-  monitor. The themes ship `grace_period_seconds = 30` for the lab; remove
-  that line from the theme `noctalia-settings.toml` files (and rerun the
-  switcher) if you do not want passwordless unlock after locking.
-- To return to the main lab config: restore `~/.config/hypr.bak` /
-  `~/.config/noctalia.bak` or copy `configs/hypr/hyprland.lua` and
-  `configs/noctalia/settings.toml` again.
-
-## Install on Arch Linux (real desktop)
-
-Same desktop setup on a real Arch machine (again: **not** the VM lab — the
-host-side VM steps are in **Quick start** / **Manual base rebuild** above).
-
-### 1. Packages
-
-All of these are in official Arch repos:
-
-```bash
-sudo pacman -S --needed hyprland xdg-desktop-portal-hyprland noctalia \
-  foot fish starship yazi helix rustup bun firefox htop fastfetch \
-  grim slurp wl-clipboard ttf-jetbrains-mono-nerd ttf-dejavu noto-fonts git curl \
-  thunar gvfs tumbler thunar-volman xdg-utils \
-  opencode podman podman-compose lazydocker
-chsh -s /usr/bin/fish
-# optional: rustup default stable
-```
-
-### 2. Configs
-
-Use the exact same copy commands as in **Fedora → 2** (paths are identical),
-including the note about replacing the lab `hl.on("hyprland.start", ...)`
-autostart with your own (`hl.exec_cmd("noctalia")`), the fish config snippet
-and `noctalia msg wallpaper-set ...` for your wallpaper. Launch `Hyprland`
-from a TTY or via your display manager.
-
-### 3. Creativity themes
-
-Use the exact same commands as in **Fedora → 3**: install
-`creativity/theme-switcher.sh` as `/usr/local/bin/vmwm-hypr-theme`, copy
-`creativity/themes` to `/usr/local/share/vmwm/creativity/themes`, replace
-`output = "Virtual-1"` with your monitor connector (from `hyprctl monitors`)
-in the per-theme `noctalia-settings.toml`, then:
-
-```bash
-vmwm-hypr-theme bw
-```
-
-On Arch, `noctalia`, `hyprland`, `foot`, `fish`, `starship`, `yazi`, `helix`,
-`rustup`, `bun`, `htop`, `grim`, `slurp`, `wl-clipboard` and the Nerd fonts
-all come from the official repos (no AUR needed). Regenerate themes/wallpapers
-locally with `python3 creativity/build-assets.py` (needs `python-pillow`) and
-the GIF with `python3 creativity/make-gif.py` if you change anything.
+- Switch themes live with `vmwm-hypr-theme bw` (`hacker | bw | simple |
+  old-era | next | prev`), the bar palette icon, or `Super+Alt+T`. The bar
+  radius widget cycles 0 / 4 / 8 / 12 px everywhere (Hyprland, Noctalia, GTK).
+- Per-theme lock-screen widgets use positions tuned for 1280×800; edit
+  `~/.config/noctalia/settings.toml` or `noctalia msg lockscreen-widgets-edit`
+  on larger monitors. Themes ship `grace_period_seconds = 30` for the lab;
+  remove that line from the theme `noctalia-settings.toml` files (and re-run
+  the switcher) if you do not want passwordless unlock after locking.
+- Fedora: `podman-compose` provides `podman compose`; `yazi` needs `unzip` for
+  the zip release; the COPR packages are `hyprland`,
+  `xdg-desktop-portal-hyprland`, `noctalia-git` when the official repo is
+  missing them.
+- Regenerate themes/wallpapers locally with `python3 creativity/build-assets.py`
+  (needs `python-pillow`) and the GIF with `python3 creativity/make-gif.py`
+  if you change anything.

@@ -497,8 +497,8 @@ peek_delay_ms = 80
 tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
 
 [widget.themeswitch.actions]
-left = "exec /usr/local/bin/vmwm-hypr-theme next"
-right = "exec /usr/local/bin/vmwm-hypr-theme prev"
+left = "exec vmwm-hypr-theme next"
+right = "exec vmwm-hypr-theme prev"
 
 [widget.shortcuts]
 type = "custom_button"
@@ -528,17 +528,17 @@ Super+LMB/RMB  Move / resize window
 [widget.shortcuts.actions]
 left = "none"
 
-# Window border size (Hyprland): click cycles 0 → 2 → 5 → 8 px
-[widget.border]
+# Corner radius: click cycles 0 → 4 → 8 → 12 px (Hyprland + Noctalia + GTK)
+[widget.radius]
 type = "custom_button"
-glyph = "border-all"
-label = "0·2·5·8"
+glyph = "border-radius"
+label = "0·4·8·12"
 peek = true
 peek_delay_ms = 80
-tooltip = "Window border (Hyprland) · click: cycle 0 / 2 / 5 / 8 px"
+tooltip = "Corner radius · click: cycle 0 / 4 / 8 / 12 px"
 
-[widget.border.actions]
-left = "exec /usr/local/bin/vmwm-border cycle"
+[widget.radius.actions]
+left = "exec vmwm-radius cycle"
 
 
 [bar.default]
@@ -563,7 +563,7 @@ border_width = {b["border_width"]}
 shadow = {str(b["shadow"]).lower()}
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "border", "themeswitch", "shortcuts", "network", "session" ]
+end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session" ]
 '''
 
 
@@ -581,12 +581,28 @@ gtk-enable-animations=true
 
 
 def gtk_css(name: str, pal: dict) -> str:
-    return f"""/* VMWM creativity - GTK3 accent colours ({name}) */
-@define-color theme_selected_bg_color {pal['primary']};
-@define-color theme_selected_fg_color {pal['on_primary']};
-@define-color accent_color {pal['primary']};
-@define-color accent_bg_color {pal['primary']};
-@define-color accent_fg_color {pal['on_primary']};
+    p = pal
+    return f"""/* VMWM creativity - GTK3 theme ({name}) */
+@import url("vmwm-radius.css");
+
+@define-color theme_selected_bg_color {p['primary']};
+@define-color theme_selected_fg_color {p['on_primary']};
+@define-color accent_color {p['primary']};
+@define-color accent_bg_color {p['primary']};
+@define-color accent_fg_color {p['on_primary']};
+
+window, window.background, dialog {{ background-color: {p['surface']}; color: {p['on_surface']}; }}
+.titlebar, headerbar, toolbar, menubar {{ background-color: {p['surface_container']}; background-image: none; color: {p['on_surface']}; border-color: {p['outline_variant']}; box-shadow: none; }}
+menubar > menuitem:hover, menu menuitem:hover {{ background-color: {p['primary']}; color: {p['on_primary']}; }}
+menu, popover, .popover, tooltip {{ background-color: {p['surface_container']}; color: {p['on_surface']}; border-color: {p['outline_variant']}; }}
+button {{ background-color: {p['surface_container_high']}; background-image: none; color: {p['on_surface']}; border-color: {p['outline_variant']}; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }}
+button:hover {{ background-color: {p['hover']}; color: {p['on_hover']}; }}
+button:active, button:checked {{ background-color: {p['primary']}; color: {p['on_primary']}; }}
+entry {{ background-color: {p['surface_container_low']}; color: {p['on_surface']}; border-color: {p['outline_variant']}; box-shadow: none; }}
+treeview.view, iconview, .view {{ background-color: {p['surface_container_lowest']}; color: {p['on_surface']}; }}
+placessidebar, placessidebar list, .sidebar, .sidebar list {{ background-color: {p['surface_container_low']}; color: {p['on_surface']}; }}
+placessidebar row:selected, placessidebar row:selected:focus, treeview.view:selected, iconview:selected, .view:selected {{ background-color: {p['primary']}; color: {p['on_primary']}; }}
+scrollbar slider {{ background-color: {p['outline']}; border-color: transparent; }}
 """
 
 
@@ -608,7 +624,7 @@ local terminal     = "foot"
 local file_manager = "foot --app-id=vmwm-yazi -e yazi " .. home .. "/lab-demo"
 local browser      = "firefox"
 local launcher     = "noctalia msg panel-toggle launcher"
-local themeswitch  = "/usr/local/bin/vmwm-hypr-theme next"
+local themeswitch  = "vmwm-hypr-theme next"
 
 hl.monitor({{ output = "", mode = "preferred", position = "auto", scale = 1 }})
 
@@ -633,7 +649,7 @@ hl.config({{
         allow_tearing = false,
     }},
     decoration = {{
-        rounding = {h["rounding"]},
+        rounding = 8, -- default; the bar radius widget (vmwm-radius) overrides it live
         active_opacity = {h["active_opacity"]},
         inactive_opacity = {h["inactive_opacity"]},
         blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]} }},
@@ -671,7 +687,7 @@ hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
 hl.on("hyprland.start", function()
     -- Lab VM: starts Noctalia (no demo apps auto-started). On a real desktop (no
     -- vmwm-autostart) simply starts Noctalia.
-    hl.exec_cmd("sh -c 'if [ -x /usr/local/bin/vmwm-autostart ]; then exec /usr/local/bin/vmwm-autostart hyprland; else exec noctalia; fi'")
+    hl.exec_cmd("sh -c 'A=$HOME/.local/bin/vmwm-autostart; [ -x $A ] || A=/usr/local/bin/vmwm-autostart; if [ -x $A ]; then exec $A hyprland; else exec noctalia; fi'")
 end)
 
 local function bind(keys, disp, desc)

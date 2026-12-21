@@ -98,8 +98,8 @@ peek_delay_ms = 80
 tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
 
 [widget.themeswitch.actions]
-left = "exec /usr/local/bin/vmwm-hypr-theme next"
-right = "exec /usr/local/bin/vmwm-hypr-theme prev"
+left = "exec vmwm-hypr-theme next"
+right = "exec vmwm-hypr-theme prev"
 
 [widget.shortcuts]
 type = "custom_button"
@@ -129,17 +129,17 @@ Super+LMB/RMB  Move / resize window
 [widget.shortcuts.actions]
 left = "none"
 
-# Window border size (Hyprland): click cycles 0 → 2 → 5 → 8 px
-[widget.border]
+# Corner radius: click cycles 0 → 4 → 8 → 12 px (Hyprland + Noctalia + GTK)
+[widget.radius]
 type = "custom_button"
-glyph = "border-all"
-label = "0·2·5·8"
+glyph = "border-radius"
+label = "0·4·8·12"
 peek = true
 peek_delay_ms = 80
-tooltip = "Window border (Hyprland) · click: cycle 0 / 2 / 5 / 8 px"
+tooltip = "Corner radius · click: cycle 0 / 4 / 8 / 12 px"
 
-[widget.border.actions]
-left = "exec /usr/local/bin/vmwm-border cycle"
+[widget.radius.actions]
+left = "exec vmwm-radius cycle"
 
 
 [bar.default]
@@ -164,4 +164,4 @@ border_width = 0.0
 shadow = false
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "border", "themeswitch", "shortcuts", "network", "session" ]
+end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session" ]

@@ -14,7 +14,7 @@ local launcher     = "noctalia msg panel-toggle launcher"
 -- ---- Monitor ---------------------------------------------------------------
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
--- ---- Config (host look: no rounding, cyan border, gaps 5/8, blue accent) ---
+-- ---- Config (rounded 8 px, cyan border, gaps 5/8, blue accent) ------------
 hl.config({
     input = {
         kb_layout = "us",
@@ -35,7 +35,7 @@ hl.config({
         allow_tearing = false,
     },
     decoration = {
-        rounding = 3,
+        rounding = 8,
         blur   = { enabled = true, size = 3, passes = 1 },
         shadow = { enabled = false },
     },
@@ -71,7 +71,7 @@ hl.permission("/usr/(bin|local/bin)/noctalia", "screencopy", "allow")
 
 -- ---- Start Noctalia shell (no demo apps are auto-started) ------------------
 hl.on("hyprland.start", function()
-    hl.exec_cmd("/usr/local/bin/vmwm-autostart hyprland")
+    hl.exec_cmd("sh -c 'A=$HOME/.local/bin/vmwm-autostart; [ -x $A ] || A=/usr/local/bin/vmwm-autostart; if [ -x $A ]; then exec $A hyprland; else exec noctalia; fi'")
 end)
 
 -- ---- Helper ----------------------------------------------------------------

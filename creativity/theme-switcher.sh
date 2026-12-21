@@ -17,7 +17,13 @@
 
 set -uo pipefail
 
-THEMES_DIR="${VMWM_CREATIVITY_THEMES:-/usr/local/share/vmwm/creativity/themes}"
+if [[ -n "${VMWM_CREATIVITY_THEMES:-}" ]]; then
+  THEMES_DIR="$VMWM_CREATIVITY_THEMES"
+elif [[ -d "$HOME/.local/share/vmwm/creativity/themes" ]]; then
+  THEMES_DIR="$HOME/.local/share/vmwm/creativity/themes"
+else
+  THEMES_DIR="/usr/local/share/vmwm/creativity/themes"
+fi
 THEME_LIST=(hacker bw simple old-era)
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="$CONFIG_HOME/vmwm-creativity"
@@ -111,7 +117,6 @@ printf '%s\n' "$target" > "$STATE_FILE"
 # 2) reload Hyprland (colours, gaps, rounding, blur, shadow, animations)
 if command -v hyprctl >/dev/null 2>&1; then
   hyprctl reload >/dev/null 2>&1 || true
-  command -v vmwm-border >/dev/null 2>&1 && vmwm-border apply >/dev/null 2>&1 || true
 fi
 
 # 3) restart Noctalia so palette / light-dark mode / bar style / lock screen
@@ -142,5 +147,8 @@ noctalia msg config-reload >/dev/null 2>&1 || true
 sleep 0.4
 noctalia msg wallpaper-set "$src/wallpaper.png" >/dev/null 2>&1 || true
 sleep 0.8
+
+# 4) Re-apply the persisted corner radius everywhere (Hyprland + Noctalia + GTK)
+command -v vmwm-radius >/dev/null 2>&1 && vmwm-radius apply >/dev/null 2>&1 || true
 
 log "theme set to '$target' ($mode)"

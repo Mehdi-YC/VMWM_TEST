@@ -47,10 +47,12 @@ opens **Thunar** (GTK3) with the theme's dark/light Adwaita variant and accent
 selection (`gtk-3.0/{settings.ini,gtk.css}` generated per theme and applied by
 the switcher/session launcher).
 
-The Noctalia panels (launcher, calendar, control centre) use
-`corner_radius_scale = 0.0` so they are square like the themes, and the bar
-has a **border** widget (`border-all` icon) that cycles the Hyprland window
-border through **0, 2, 5 and 8 px** (`vmwm-border cycle`).
+The bar has a **radius** widget (`border-radius` icon) that cycles the corner
+radius through **0, 4, 8 and 12 px** (`vmwm-radius cycle`) and applies it
+everywhere: Hyprland windows, Noctalia panels/bar/launcher
+(`corner_radius_scale`) and GTK3 apps like Thunar
+(`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across theme
+switches and sessions (default 8 px).
 
 Each theme is also registered as a **Wayland session** for the Ly display
 manager (`Hyprland · hacker (creativity)`, `Hyprland · bw (creativity)`, …), so
@@ -111,13 +113,13 @@ Inside the guest:
 - **Noctalia bar**: palette icon (`themeswitch`) — left click = next theme,
   right click = previous theme; hover peeks the current theme name.
 - **Shortcut**: `Super+Alt+T` = next theme.
-- **Border widget**: square icon on the bar → click cycles border size 0 / 2 / 5 / 8 px.
+- **Radius widget**: icon on the bar → click cycles corner radius 0 / 4 / 8 / 12 px (Hyprland + Noctalia + GTK apps).
 - **Ly display manager**: pick any compositor or creativity theme session at boot.
 
 The switcher writes the chosen theme to `~/.config/vmwm-creativity/theme`,
 reloads Hyprland, restarts Noctalia (new palette/mode/bar/lock screen), sets
 the theme wallpaper via `noctalia msg wallpaper-set` and re-applies the saved
-border size. Lock the session with `noctalia msg session lock` (any key unlocks
+corner radius everywhere. Lock the session with `noctalia msg session lock` (any key unlocks
 during the 30 s grace window).
 
 ## Screenshots, GIF and gallery

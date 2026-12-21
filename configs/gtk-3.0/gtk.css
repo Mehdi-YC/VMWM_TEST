@@ -1,6 +1,21 @@
-/* VMWM lab - GTK3 accent colours (default session) */
+/* VMWM lab - GTK3 theme (default session) */
+@import url("vmwm-radius.css");
+
 @define-color theme_selected_bg_color #45aed1;
 @define-color theme_selected_fg_color #04121b;
 @define-color accent_color #45aed1;
 @define-color accent_bg_color #45aed1;
 @define-color accent_fg_color #04121b;
+
+window, window.background, dialog { background-color: #0f172a; color: #e2e8f0; }
+.titlebar, headerbar, toolbar, menubar { background-color: #16233b; background-image: none; color: #e2e8f0; border-color: #334155; box-shadow: none; }
+menubar > menuitem:hover, menu menuitem:hover { background-color: #45aed1; color: #04121b; }
+menu, popover, .popover, tooltip { background-color: #16233b; color: #e2e8f0; border-color: #334155; }
+button { background-color: #1d2c47; background-image: none; color: #e2e8f0; border-color: #334155; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-color: #1e3a52; color: #d3f0ff; }
+button:active, button:checked { background-color: #45aed1; color: #04121b; }
+entry { background-color: #111c31; color: #e2e8f0; border-color: #334155; box-shadow: none; }
+treeview.view, iconview, .view { background-color: #070c16; color: #e2e8f0; }
+placessidebar, placessidebar list, .sidebar, .sidebar list { background-color: #111c31; color: #e2e8f0; }
+placessidebar row:selected, placessidebar row:selected:focus, treeview.view:selected, iconview:selected, .view:selected { background-color: #45aed1; color: #04121b; }
+scrollbar slider { background-color: #64748b; border-color: transparent; }

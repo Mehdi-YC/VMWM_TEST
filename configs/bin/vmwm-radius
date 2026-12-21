@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Cycle the desktop corner radius (0, 4, 8 or 12 px) and apply it everywhere:
+# Hyprland window corners, Noctalia panels/bar and GTK3 apps (Thunar).
+# Usage: vmwm-radius [cycle|apply|0|4|8|12]
+set -u
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="$CONFIG_HOME/vmwm-creativity"
+STATE_FILE="$STATE_DIR/radius"
+RADII=(0 4 8 12)
+DEFAULT=8
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d /run/user/1000 ]]; then
+  export XDG_RUNTIME_DIR=/run/user/1000
+fi
+# Use the env signature only if its socket is alive; otherwise pick the newest
+# live Hyprland socket (a restarted Noctalia can inherit a stale signature).
+if [[ -d "${XDG_RUNTIME_DIR:-/nonexistent}/hypr" ]]; then
+  if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" || ! -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ]]; then
+    sig=""
+    while IFS= read -r d; do
+      if [[ -S "$d/.socket.sock" ]]; then sig="$(basename "$d")"; break; fi
+    done < <(ls -td "$XDG_RUNTIME_DIR"/hypr/* 2>/dev/null)
+    [[ -n "$sig" ]] && export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+  fi
+fi
+if [[ -z "${WAYLAND_DISPLAY:-}" && -n "${XDG_RUNTIME_DIR:-}" ]]; then
+  wd="$(ls "$XDG_RUNTIME_DIR"/wayland-? 2>/dev/null | head -1 || true)"
+  [[ -n "$wd" ]] && export WAYLAND_DISPLAY="$(basename "$wd")"
+fi
+
+mkdir -p "$STATE_DIR"
+cur="$(tr -d '[:space:]' < "$STATE_FILE" 2>/dev/null || true)"
+valid=0
+for x in "${RADII[@]}"; do [[ "$x" == "$cur" ]] && valid=1; done
+[[ "$valid" -eq 1 ]] || cur="$DEFAULT"
+
+action="${1:-cycle}"
+case "$action" in
+  cycle)
+    idx=0
+    for i in "${!RADII[@]}"; do [[ "${RADII[$i]}" == "$cur" ]] && idx=$i; done
+    n="${RADII[$(((idx + 1) % ${#RADII[@]}))]}"
+    ;;
+  apply) n="$cur" ;;
+  0|4|8|12) n="$action" ;;
+  -h|--help) echo "usage: vmwm-radius [cycle|apply|0|4|8|12]"; exit 0 ;;
+  *) echo "vmwm-radius: invalid value '$action' (use 0, 4, 8 or 12)" >&2; exit 2 ;;
+esac
+printf '%s\n' "$n" > "$STATE_FILE"
+
+# 1) GTK3 apps (Thunar): imported by ~/.config/gtk-3.0/gtk.css
+GTK_DIR="$CONFIG_HOME/gtk-3.0"
+mkdir -p "$GTK_DIR"
+cat > "$GTK_DIR/vmwm-radius.css" <<CSS
+/* VMWM - corner radius (${n}px) */
+window, dialog, popover, menu, tooltip,
+button, entry, spinbutton, combobox button, notebook, tab,
+treeview.view, iconview, .view, placessidebar, placessidebar row,
+.sidebar, .sidebar row, headerbar, .titlebar, toolbar, menubar,
+menubar > menuitem, switch, scrollbar slider, checkbutton check,
+radiobutton radio, progressbar trough, progressbar progress {
+    border-radius: ${n}px;
+}
+CSS
+if [[ -f "$GTK_DIR/gtk.css" ]] && ! grep -q 'vmwm-radius.css' "$GTK_DIR/gtk.css"; then
+  { printf '@import url("vmwm-radius.css");\n'; cat "$GTK_DIR/gtk.css"; } > "$GTK_DIR/gtk.css.tmp" && mv "$GTK_DIR/gtk.css.tmp" "$GTK_DIR/gtk.css"
+fi
+
+# 2) Hyprland window corners
+if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+  hyprctl eval "hl.config({ decoration = { rounding = $n } })" >/dev/null 2>&1 || true
+fi
+
+# 3) Noctalia panels/bar (live; Noctalia stores these in its state settings,
+#    so they survive theme switches and restarts)
+if command -v noctalia >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+  case "$n" in
+    0)  scale="0.0" ;;
+    4)  scale="0.3333" ;;
+    8)  scale="0.6667" ;;
+    12) scale="1.0" ;;
+  esac
+  if noctalia msg wallpaper-get >/dev/null 2>&1; then
+    noctalia msg config-set shell.corner_radius_scale "$scale" >/dev/null 2>&1 || true
+    for k in radius radius_top_left radius_top_right radius_bottom_left radius_bottom_right; do
+      noctalia msg config-set "bar.default.$k" "$n" >/dev/null 2>&1 || true
+    done
+  fi
+fi
+
+printf '%s\n' "$n"
