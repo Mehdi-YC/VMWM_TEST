@@ -19,3 +19,11 @@ lab (no other modification).
 
 CC BY / CC BY-SA credit lines are kept here with links to the original files;
 `nature.png` and `simple/wallpaper.png` are derivative crops/resizes.
+
+## Smoke animation sprites
+
+| File | Use | Source | Author | License |
+| --- | --- | --- | --- | --- |
+| `creativity/themes/the/fx/kenney/blackSmoke*.png` | THE window open/close smoke (composited into `fx/frames.bin.z` by `make-fx-frames.py`) | [Smoke particle pack — Kenney](https://kenney.nl/assets/smoke-particle-pack) (via OpenGameArt) | Kenney Vleugels (kenney.nl) | CC0 |
+
+The Kenney smoke sprites are layered/animated/rotated into 12 180×112 RGBA frames; no AI generation is used for the smoke.

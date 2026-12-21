@@ -116,9 +116,6 @@ bind("SUPER + T", hl.dsp.layout("togglesplit"), "Toggle split")
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Wukong staff border: animated gold/crimson engraved bands + inner glow
-hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "linear", style = "loop" })
-
 -- THE dynamic FX: smoke + shuriken burst on window open/close
 hl.window_rule({ name = "the-fx", match = { class = "^the-fx$" }, float = true, no_focus = true, no_initial_focus = true, no_anim = true, no_shadow = true, no_blur = true, no_wobble = true, border_size = 0, rounding = 0, decorate = false, move = "0 0", opacity = "1.0" })
 local function the_fx(kind, w)
