@@ -50,7 +50,7 @@ Every theme also has its own **lock screen widgets/transition**
 ## Status
 
 - [x] Arch cloud image downloaded + SHA256 verified, provisioned frozen template `base_completed.qcow2`
-- [x] 5 compositors: Hyprland (creativity theme sessions only), Sway, niri, labwc, Wayfire
+- [x] 6 compositors: Hyprland (creativity theme sessions only), Sway, niri, labwc, Wayfire, and minimal **dwl** (dwl + dwlb bar + wmenu search, no Noctalia, lowest RAM)
 - [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, firefox, htop, thunar
 - [x] Dev/containers: opencode (+ripgrep), git, podman (rootless), podman-compose, lazydocker
 - [x] French AZERTY (`fr`/`azerty`) keyboard in every compositor, creativity theme, Hyprland main config and Ly/console
@@ -81,7 +81,7 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | `images/shell-waybar.qcow2` | throwaway overlay for the Waybar shell experiment |
 | `cloud-init/` | NoCloud user-data/meta-data served to the guest on first boot |
 | `ssh/` | lab-only SSH key (`id_lab`) + `known_hosts` — never `~/.ssh` |
-| `configs/` | source of truth: fish, foot, starship, Noctalia (settings + palette), 5 compositors |
+| `configs/` | source of truth: fish, foot, starship, Noctalia (settings + palette), 6 compositors (incl. dwl/dwlb compile-time configs) |
 | `shared/wallpaper.png`, `shared/wallpapers/` | `lab.png` (current VMWM LAB), `nature.png`, `bw-tree.png` |
 | `scripts/` | run/stop/ssh/screenshot/provision/capture/experiment helpers |
 | `screenshots/` | `<wm>/{lab,nature,bw-tree}.png`, `hyprland/launcher.png`, `shell-waybar/` |
@@ -159,7 +159,10 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 
 - Compositors: `hyprland` 0.57.2 (only the `Hyprland · <theme> (creativity)`
   sessions are exposed in Ly), `sway` 1.12, `niri` 26.04, `labwc` 0.20.3,
-  `wayfire` 0.11.0
+  `wayfire` 0.11.0, and **dwl** (`666a0c4`, built from Codeberg `dwl/dwl`
+  against `wlroots0.20`) with **dwlb** (`48dbe0`, `kolunmi/dwlb`) as the bar
+  and **wmenu-run** as search/launcher. `scripts/build-dwl.sh <vm>` rebuilds
+  them from `configs/dwl/config.h` and `configs/dwlb/config.h`.
 - Shell / bar / launcher / wallpaper: `noctalia` 5.8.0 (single native Wayland shell)
 - Terminal & shell: `foot` 1.29.0, `fish` 4.9.3 (login shell), `starship` 1.28.1
 - Requested apps: `yazi` 26.9.1 (Rust file manager), `helix` 25.07.1 (`hx`, Rust),
@@ -176,7 +179,7 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   when the socket exists, so `lazydocker` (and docker clients) see podman.
   Package count with all of this: **514** (`pacman -Q`, 49 explicit).
 - Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `swaybg`
-  (Waybar experiment), `JetBrainsMono Nerd Font`, `DejaVu Sans`
+  (Waybar experiment), `wmenu`/`bemenu` (dwl search), `tllist`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
 
 ## Look & feel
 
@@ -213,6 +216,16 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 - **No demo auto-start**: `vmwm-autostart` starts only Noctalia; open foot,
   yazi (`Super+E`), Thunar (`Super+Shift+E`) and htop (`foot -e htop`)
   yourself.
+- **dwl (minimal / lowest RAM)**: the `dwl` session deliberately skips
+  Noctalia, wallpaper daemon and other autostarted services. `dwl` draws only
+  a flat `#0b1220` root color and 2 px slate/cyan borders; `dwlb` is a
+  separate ~80 KB bar with 4 workspaces, window title and a tiny shell clock
+  loop (`date` every 20 s); `Super+P` opens `wmenu-run` (fallback
+  `bemenu-run`) for application search. Same `Super` shortcuts as the other
+  sessions where dwl supports them (tiling, tags 1–4 and AZERTY `& é " '`,
+  `Super+j/k` or arrows to cycle windows, `Super+h/l` to resize master,
+  `Super+i/d` master count, `Super+Shift+Q` quits dwl). Touchpad defaults:
+  tap-to-click, tap-and-drag, 2-finger scroll.
 - **Thunar (GUI file manager)**: `Super+Shift+E` opens Thunar (yazi stays on
   `Super+E`). Uses dark Adwaita with the current theme's accent for selection
   (`~/.config/gtk-3.0/`, generated per theme); trash, USB auto-mount and
@@ -250,32 +263,32 @@ The VM uses **French AZERTY** (`fr`/`azerty`) like the host, including Ly and
 the console. Workspace shortcuts work on both the digit and the AZERTY symbol
 keys (`& é " '`). Only shortcuts with a real equivalent are bound:
 
-| Shortcut | Hyprland | Sway | niri | labwc | Wayfire |
-| --- | --- | --- | --- | --- | --- |
-| `Super+Return` foot | yes | yes | yes | yes | yes |
-| `Super+E` yazi | yes | yes | yes | yes | yes |
-| `Super+Shift+E` Thunar | yes | yes | yes | yes | yes |
-| `Super+B` Firefox | yes | yes | yes | yes | yes |
-| `Super+P` Noctalia launcher | yes | yes | yes | yes | yes |
-| Tap `Super` alone → launcher | yes | yes | – (no release bind) | yes (`onRelease`) | – |
-| `Super+C` color picker | yes | yes | yes | yes | `Super+Shift+C` (`Super+C` = cube) |
-| `Print` screenshot region → annotate | yes | yes | yes | yes | yes |
-| `Shift+Print` fullscreen screenshot | yes | yes | yes | yes | yes |
-| `Super+Shift+D` live annotation | yes | yes | yes | yes | yes |
-| `Super+Q` close | yes | yes | yes | yes | yes |
-| `Super+Space` float / maximize | float | float | float | maximize | maximize |
-| `Super+M` fullscreen | yes | yes | yes | yes | yes |
-| `Super+Arrows` focus | yes | yes | scrollable cols/windows | snap to edge | yes (simple-tile) |
-| `Super+Shift+Arrows` move | yes | move | move | — | grid slots |
-| `Super+1..4` workspaces | yes | yes | yes | desktops | yes |
-| `Super+Shift+1..4` move to ws | yes | yes | yes | yes | yes |
-| `Super+T` layout | toggle split | toggle split | tabbed column | — | — |
-| `Super+O` overview | — | — | toggle overview | — | — |
-| `Super+Tab` workspace overview | — | — | previous workspace | — | expo |
-| `Super+C` cube / `Super+I` invert | — | — | — | — | cube + invert |
-| `Super+R` column width presets | — | — | 25–100 % | — | — |
-| `Super+Comma` / `Super+Period` | — | — | consume / expel | — | — |
-| `Super+LMB/RMB` drag/resize | yes | yes (floating_modifier) | — | — | yes |
+| Shortcut | Hyprland | Sway | niri | labwc | Wayfire | dwl |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Super+Return` foot | yes | yes | yes | yes | yes | yes |
+| `Super+E` yazi | yes | yes | yes | yes | yes | yes |
+| `Super+Shift+E` Thunar | yes | yes | yes | yes | yes | yes |
+| `Super+B` Firefox | yes | yes | yes | yes | yes | yes |
+| `Super+P` launcher/search | yes | yes | yes | yes | yes | `wmenu-run` search |
+| Tap `Super` alone → launcher | yes | yes | – (no release bind) | yes (`onRelease`) | – | – (no release bind) |
+| `Super+C` color picker | yes | yes | yes | yes | `Super+Shift+C` (`Super+C` = cube) | – |
+| `Print` screenshot region → annotate | yes | yes | yes | yes | yes | – |
+| `Shift+Print` fullscreen screenshot | yes | yes | yes | yes | yes | – |
+| `Super+Shift+D` live annotation | yes | yes | yes | yes | yes | – |
+| `Super+Q` close | yes | yes | yes | yes | yes | yes (quit: `Super+Shift+Q`) |
+| `Super+Space` float / maximize | float | float | float | maximize | maximize | float |
+| `Super+M` fullscreen | yes | yes | yes | yes | yes | yes |
+| `Super+Arrows` focus | yes | yes | scrollable cols/windows | snap to edge | yes (simple-tile) | yes |
+| `Super+Shift+Arrows` move | yes | move | move | — | grid slots | focus/tag monitor |
+| `Super+1..4` workspaces | yes | yes | yes | desktops | yes | yes (+ `& é " '`) |
+| `Super+Shift+1..4` move to ws | yes | yes | yes | yes | yes | yes |
+| `Super+T` layout | toggle split | toggle split | tabbed column | — | — | — (`Super+M` monocle, `Super+F` float) |
+| `Super+O` overview | — | — | toggle overview | — | — | — |
+| `Super+Tab` workspace overview | — | — | previous workspace | — | expo | previous tag |
+| `Super+C` cube / `Super+I` invert | — | — | — | — | cube + invert | — |
+| `Super+R` column width presets | — | — | 25–100 % | — | — | — |
+| `Super+Comma` / `Super+Period` | — | — | consume / expel | — | — | focus left/right monitor |
+| `Super+LMB/RMB` drag/resize | yes | yes (floating_modifier) | — | — | yes | yes |
 
 Niri extras: `Super+Shift+Slash` hotkey overlay, `Super+Home/End` first/last
 column, `Super+Ctrl+F` expand column, `Super+Shift+C` center column,
@@ -291,6 +304,7 @@ and columns, and the top-left hot corner opens the overview.
 | niri | built in: 3-finger horizontal swipe → workspaces; 4-finger swipe up → overview |
 | Wayfire | `vswipe` plugin, 3-finger horizontal/vertical swipe between workspaces |
 | labwc | no built-in gesture support (not bound) |
+| dwl | no gesture engine; libinput tap-to-click, tap-and-drag and 2-finger scroll |
 
 ## Screenshots
 
@@ -347,8 +361,11 @@ Findings:
 - `scripts/stop-vm.sh` powers off from inside the guest first (flushes qcow2),
   then falls back to QEMU monitor quit / signals.
 - River was removed from the lab: Ly exposes only the theme-aware Hyprland
-  sessions, Sway, Niri, labwc and Wayfire. Old `screenshots/river/` files are
-  kept as frozen baseline history.
+  sessions, Sway, Niri, labwc, Wayfire and dwl. Old `screenshots/river/` files
+  are kept as frozen baseline history.
+- dwl is intentionally not in the base screenshot folders: it is the
+  ultra-light session (`scripts/build-dwl.sh <vm>` builds/installs it, the
+  session skips Noctalia entirely).
 
 ## Teardown
 
@@ -371,7 +388,7 @@ packages on the host are untouched.
 ./scripts/new-vm.sh base_completed # overlay backed by the cloud image
 ./scripts/run-vm.sh base_completed # boots into Hyprland; SSH on 127.0.0.1:2222
 ./scripts/lab-ssh.sh base_completed 'sudo pacman -Syu --noconfirm && sudo reboot'
-# install: hyprland sway niri labwc wayfire noctalia foot fish
+# install: hyprland sway niri labwc wayfire dwl dwlb wmenu noctalia foot fish
 #          starship yazi helix rustup bun firefox fastfetch htop grim slurp
 #          wl-clipboard xorg-xwayland fonts (see logs/base-pacman-*.log)
 ./scripts/provision.sh base_completed
@@ -403,7 +420,7 @@ cd ~/VMWM_TEST
 ./install.sh --kb-layout fr --kb-variant azerty
 ./install.sh --monitor eDP-1       # force the Noctalia lock-screen output
 ./install.sh --minimal             # skip Thunar stack + container tools
-./install.sh --extra-wms           # also install Sway, niri, labwc, Wayfire
+./install.sh --extra-wms           # also Sway, niri, labwc, Wayfire + minimal dwl
 ./install.sh --no-packages         # configs/scripts/themes only
 ./install.sh --with-ly             # also configure the Ly TUI login manager
 ```

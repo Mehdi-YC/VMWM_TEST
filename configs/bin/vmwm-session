@@ -102,5 +102,15 @@ case "$WM" in
   niri)     exec dbus-run-session -- niri --session ;;
   labwc)    exec dbus-run-session -- labwc ;;
   wayfire)  exec dbus-run-session -- wayfire ;;
+  dwl)
+    # Minimal session: no Noctalia/Qt shell; dwl starts dwlb (bar + clock)
+    # through vmwm-dwl-start, and wmenu-run is the search/launcher.
+    start=""
+    for cand in "$HOME/.local/bin/vmwm-dwl-start" /usr/local/bin/vmwm-dwl-start; do
+      if [[ -x "$cand" ]]; then start="$cand"; break; fi
+    done
+    [[ -n "$start" ]] || start="$(command -v vmwm-dwl-start 2>/dev/null || true)"
+    exec dbus-run-session -- dwl -s "${start:-/usr/local/bin/vmwm-dwl-start}"
+    ;;
   *) echo "unknown session '$WM'"; sleep 5; exit 1 ;;
 esac

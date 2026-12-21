@@ -60,7 +60,8 @@ switches and sessions (default 8 px).
 Each theme is registered as a **Wayland session** for the Ly display manager
 (`Hyprland · hacker (creativity)`, `Hyprland · bw (creativity)`, …); these theme
 sessions are the only Hyprland choices at login (the plain non-theme entry is
-removed), alongside Sway, Niri, labwc and Wayfire.
+removed), alongside Sway, Niri, labwc, Wayfire and the minimal **dwl** session
+(no Noctalia: dwlb bar + wmenu search, lowest RAM).
 
 ## Files
 

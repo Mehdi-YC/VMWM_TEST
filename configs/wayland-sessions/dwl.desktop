@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=dwl
+Comment=VMWM lab dwl session (minimal: dwlb bar + wmenu search, no Noctalia)
+Exec=/usr/local/bin/vmwm-session dwl
+Type=Application
+DesktopNames=dwl;wlroots

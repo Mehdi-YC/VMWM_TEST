@@ -12,7 +12,8 @@
 #   --no-configs      skip configs / scripts / themes installation
 #   --minimal         skip optional stacks (Thunar stack + container tools)
 #   --extra-wms       also install the other compositors (Sway, Niri,
-#                     labwc, Wayfire)
+#                     labwc, Wayfire) and minimal dwl (dwl + dwlb bar +
+#                     wmenu search, no Noctalia)
 #   --theme NAME      initial creativity theme (hacker|bw|simple|old-era|
 #                     default, default: bw)
 #   --monitor NAME    force the Noctalia output connector (default: detected
@@ -137,6 +138,8 @@ if [[ "$PM" == "pacman" ]]; then
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
   TOOL_PKGS=(opencode podman podman-compose lazydocker ripgrep)
   WM_PKGS=(sway niri labwc wayfire xorg-xwayland)
+  DWL_PKGS=(make pkgconf gcc git wmenu tllist wlroots0.20 wayland-protocols
+            wayland libinput libxkbcommon pixman fcft)
   LY_PKG=(ly)
 else
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
@@ -146,6 +149,9 @@ else
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
   TOOL_PKGS=(podman podman-compose ripgrep)
   WM_PKGS=(sway niri labwc wayfire xorg-x11-server-Xwayland)
+  DWL_PKGS=(gcc make pkgconf-pkg-config git wmenu tllist-devel
+            wlroots-devel wayland-devel wayland-protocols-devel libinput-devel
+            libxkbcommon-devel pixman-devel fcft-devel)
   LY_PKG=(ly)
 fi
 
@@ -312,6 +318,7 @@ if [[ "$DO_PACKAGES" -eq 1 ]]; then
   fi
   if [[ "$EXTRA_WMS" -eq 1 ]]; then
     install_pkgs "${WM_PKGS[@]}"
+    install_pkgs "${DWL_PKGS[@]}"
   fi
   if [[ "$WITH_LY" -eq 1 ]]; then
     install_pkgs "${LY_PKG[@]}"
@@ -408,6 +415,7 @@ install_user_files() {
   install -m755 "$REPO_DIR/configs/bin/vmwm-autostart"     "$BIN/vmwm-autostart"
   install -m755 "$REPO_DIR/creativity/theme-switcher.sh"   "$BIN/vmwm-hypr-theme"
   install -m755 "$REPO_DIR/configs/bin/vmwm-radius"        "$BIN/vmwm-radius"
+  install -m755 "$REPO_DIR/configs/bin/vmwm-dwl-start"     "$BIN/vmwm-dwl-start"
 
   # Main configs (existing files are backed up with .bak.<timestamp>)
   backup_and_install "$REPO_DIR/configs/hypr/hyprland.lua"          "$CFG/hypr/hyprland.lua"
@@ -419,6 +427,9 @@ install_user_files() {
   backup_and_install "$REPO_DIR/configs/yazi/theme.toml"            "$CFG/yazi/theme.toml"
   backup_and_install "$REPO_DIR/configs/gtk-3.0/settings.ini"       "$CFG/gtk-3.0/settings.ini"
   backup_and_install "$REPO_DIR/configs/gtk-3.0/gtk.css"            "$CFG/gtk-3.0/gtk.css"
+  mkdir -p "$SHARE/dwl-configs"
+  backup_and_install "$REPO_DIR/configs/dwl/config.h"               "$SHARE/dwl-configs/dwl-config.h"
+  backup_and_install "$REPO_DIR/configs/dwlb/config.h"              "$SHARE/dwl-configs/dwlb-config.h"
 
   # Pristine copies so `vmwm-session hyprland` can reset to the main defaults
   install -m644 "$CFG/hypr/hyprland.lua"          "$SHARE/default-configs/hyprland.lua"
@@ -495,6 +506,24 @@ install_user_files() {
       "Hyprland · $t (creativity)" "VMWM creativity Hyprland session — $t theme + Noctalia" \
       "$BIN/vmwm-session hyprland $t"
   done
+  if [[ "$EXTRA_WMS" -eq 1 ]]; then
+    # Build dwl + dwlb from the pinned upstream revisions with the lab configs.
+    info "building minimal dwl + dwlb (pinned upstream, lab config)"
+    if DWL_CONFIG_DIR="$REPO_DIR/configs" DWL_SKIP_PKGS=1 DWL_BINDIR="$BIN" \
+         bash "$REPO_DIR/scripts/dwl-build-inner.sh"; then
+      info "dwl + dwlb installed in $BIN"
+    else
+      warn "dwl/dwlb build failed (dwl session will not start; see message above)"
+    fi
+    write_wayland_session "$DATA/wayland-sessions/vmwm-dwl.desktop" \
+      "dwl (minimal)" "VMWM minimal dwl session — dwlb bar + wmenu search (no Noctalia)" \
+      "$BIN/vmwm-session dwl"
+    # write_wayland_session defaults to Hyprland desktop names; fix that.
+    if [[ "$DRY_RUN" -eq 0 ]]; then
+      sed -i 's/^DesktopNames=.*/DesktopNames=dwl;wlroots/' "$DATA/wayland-sessions/vmwm-dwl.desktop"
+      sed -i 's/^Keywords=.*/Keywords=tiling;wayland;compositor;vmwm;dwl;minimal;/' "$DATA/wayland-sessions/vmwm-dwl.desktop"
+    fi
+  fi
   info "Wayland sessions written to $DATA/wayland-sessions"
 }
 
@@ -560,7 +589,7 @@ echo
 info "Done."
 cat <<EOF
   Configs     : $CFG/{hypr,noctalia,foot,yazi,gtk-3.0,fish,starship.toml}
-  Scripts     : $BIN/{vmwm-session,vmwm-autostart,vmwm-hypr-theme,vmwm-radius}
+  Scripts     : $BIN/{vmwm-session,vmwm-autostart,vmwm-hypr-theme,vmwm-radius,vmwm-dwl-start}
   Themes      : $SHARE/creativity/themes  (active: $THEME)
   Sessions    : $DATA/wayland-sessions/vmwm-hyprland*.desktop
   Next steps  :
