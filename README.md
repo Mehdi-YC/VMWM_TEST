@@ -46,7 +46,7 @@ icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
 
 - [x] Arch cloud image downloaded + SHA256 verified, provisioned frozen template `base_completed.qcow2`
 - [x] 6 compositors: Hyprland (creativity theme sessions only), Sway, niri, labwc, Wayfire, and minimal **dwl** (dwl + dwlb bar + wmenu search, no Noctalia, lowest RAM)
-- [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, firefox, htop, thunar
+- [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, bun, **Ladybird** (AppImage), htop, thunar
 - [x] Dev/containers: opencode (+ripgrep), git, podman (rootless), podman-compose, lazydocker
 - [x] French AZERTY (`fr`/`azerty`) keyboard in every compositor, creativity theme, Hyprland main config and Ly/console
 - [x] Noctalia top bar: full length, 2 px corners, theme `vmwm` (slate + cyan `#45aed1`)
@@ -95,7 +95,7 @@ Arch-Linux-x86_64-cloudimg.qcow2   544 MB   pristine downloaded image (read-only
 ```
 
 `base_completed.qcow2` stores every block changed while installing the WMs,
-Noctalia, Firefox, yazi/helix/rustup/bun, fonts, provisioning, etc.
+Noctalia, yazi/helix/rustup/bun, fonts, provisioning, etc.
 Each `wm-*.qcow2` only records the blocks that differ once that VM boots
 (session file, logs, home-dir files, caches), so they stay tiny until an
 overlay installs new packages or writes lots of data. All of it lives inside
@@ -153,7 +153,8 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 - Terminal & shell: `foot` 1.29.0, `fish` 4.9.3 (login shell), `starship` 1.28.1
 - Requested apps: `yazi` 26.9.1 (Rust file manager), `helix` 25.07.1 (`hx`, Rust),
   `rustup` 1.29.4 (Rust toolchain installer, run `rustup default stable` on demand),
-  `bun` 1.4.5, `firefox` 162.0.1, `fastfetch`, `htop` 3.5.3
+  `bun` 1.4.5, `fastfetch`, `htop` 3.5.3, and **Ladybird** 2026.51.2
+  (`ladybird-2026.51.2-Linux-x86_64.AppImage` installed at `/usr/local/bin/ladybird`)
 - GUI file manager: `thunar` 4.20.11 with `gvfs` 1.62 (trash, USB mounting,
   network), `tumbler` 4.20.2 (thumbnails), `thunar-volman` 4.20, `xdg-utils`
   1.2.1. GTK3 (and Thunar) use Adwaita-dark + a per-theme accent selection
@@ -163,7 +164,7 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   `podman.socket` enabled), `podman-compose` 1.6.0, `lazydocker` 0.25.2.
   `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock` is exported in fish
   when the socket exists, so `lazydocker` (and docker clients) see podman.
-  Package count with all of this: **530** (`pacman -Q`, 55 explicit).
+  Package count with all of this: **469** (`pacman -Q`, 54 explicit); Ladybird is an AppImage and adds no pacman packages.
 - Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `swaybg`
   (wallpaper helper), `wmenu`/`bemenu` (dwl search), `tllist`, `make`,
   `pkgconf`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
@@ -235,7 +236,7 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 
 Apps: `Super+Return` terminal (foot), `Super+E` file manager (yazi),
 `Super+Shift+E` GUI file manager (Thunar),
-`Super+B` browser (Firefox), `Super+P` / **tap `Super` alone** Noctalia
+`Super+B` browser (Ladybird), `Super+P` / **tap `Super` alone** Noctalia
 launcher (`noctalia msg panel-toggle launcher`; on dwl `Super+P` opens
 `wmenu-run` search), `Super+C` Noctalia color picker,
 `Print` region screenshot → annotate editor, `Shift+Print` fullscreen
@@ -256,7 +257,7 @@ keys (`& é " '`). Only shortcuts with a real equivalent are bound:
 | `Super+Return` foot | yes | yes | yes | yes | yes | yes |
 | `Super+E` yazi | yes | yes | yes | yes | yes | yes |
 | `Super+Shift+E` Thunar | yes | yes | yes | yes | yes | yes |
-| `Super+B` Firefox | yes | yes | yes | yes | yes | yes |
+| `Super+B` Ladybird | yes | yes | yes | yes | yes | yes |
 | `Super+P` launcher/search | yes | yes | yes | yes | yes | `wmenu-run` search |
 | Tap `Super` alone → launcher | yes | yes | – (no release bind) | yes (`onRelease`) | – | – (no release bind) |
 | `Super+C` color picker | yes | yes | yes | yes | `Super+Shift+C` (`Super+C` = cube) | – |
@@ -376,9 +377,11 @@ the host are untouched.
 ./scripts/run-vm.sh base_completed # boots into Hyprland; SSH on 127.0.0.1:2222
 ./scripts/lab-ssh.sh base_completed 'sudo pacman -Syu --noconfirm && sudo reboot'
 # install: hyprland sway niri labwc wayfire wmenu noctalia foot fish
-#          starship yazi helix rustup bun firefox fastfetch htop grim slurp
+#          starship yazi helix rustup bun fastfetch htop grim slurp
 #          wl-clipboard xorg-xwayland fonts (see logs/base-pacman-*.log)
 #          (dwl/dwlb binaries are installed from prebuilt/x86_64 by provision.sh)
+# Ladybird AppImage: download ladybird-2026.51.2-Linux-x86_64.AppImage to
+#          /usr/local/bin/ladybird + desktop entry (see install.sh)
 ./scripts/provision.sh base_completed
 ./scripts/lab-ssh.sh base_completed 'sudo reboot'
 ./scripts/stop-vm.sh base_completed && chmod 444 images/base_completed.qcow2
@@ -422,8 +425,9 @@ default repos, so install it first or use your existing display manager).
 What gets installed:
 
 - **Packages** — Hyprland + `xdg-desktop-portal-hyprland`, Noctalia, foot,
-  fish, starship, firefox, htop, fastfetch, git, curl, grim, slurp,
-  wl-clipboard; JetBrains Mono Nerd Font, DejaVu + Noto fonts; yazi, helix;
+  fish, starship, htop, fastfetch, git, curl, grim, slurp,
+  wl-clipboard; Ladybird 2026.51.2 AppImage (user-level); JetBrains Mono Nerd
+  Font, DejaVu + Noto fonts; yazi, helix;
   Thunar + gvfs/tumbler/thunar-volman + xdg-utils; opencode (+ripgrep), podman,
   podman-compose, lazydocker. On Fedora `opencode`, `lazydocker` and `yazi`
   are fetched from GitHub releases; `podman.socket` is enabled as a user

@@ -83,11 +83,11 @@ static const enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TA
 /* helper for spawning shell commands in the pre dwm-5.0 fashion */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
-/* commands: minimal apps only (foot, yazi, Thunar, Firefox, wmenu search) */
+/* commands: minimal apps only (foot, yazi, Thunar, Ladybird, wmenu search) */
 static const char *termcmd[]     = { "foot", NULL };
 static const char *filecmd[]     = { "/bin/sh", "-c", "foot --app-id=vmwm-yazi -e yazi \"$HOME/lab-demo\"", NULL };
 static const char *guifilecmd[]  = { "thunar", NULL };
-static const char *browsercmd[]  = { "firefox", NULL };
+static const char *browsercmd[]  = { "ladybird", NULL };
 static const char *menucmd[]     = { "/bin/sh", "-c",
 	"if command -v wmenu-run >/dev/null 2>&1; then exec wmenu-run; else exec bemenu-run; fi", NULL };
 

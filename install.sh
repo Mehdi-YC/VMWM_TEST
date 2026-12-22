@@ -132,7 +132,7 @@ fi
 # ---------------------------------------------------------------------------
 if [[ "$PM" == "pacman" ]]; then
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
-             firefox htop fastfetch git curl grim slurp wl-clipboard)
+             htop fastfetch git curl grim slurp wl-clipboard)
   FONT_PKGS=(ttf-jetbrains-mono-nerd ttf-dejavu noto-fonts)
   APP_PKGS=(yazi helix)
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
@@ -143,7 +143,7 @@ if [[ "$PM" == "pacman" ]]; then
   LY_PKG=(ly)
 else
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
-             firefox htop fastfetch git curl grim slurp wl-clipboard)
+             htop fastfetch git curl grim slurp wl-clipboard)
   FONT_PKGS=(jetbrains-mono-fonts-all dejavu-sans-fonts google-noto-sans-fonts)
   APP_PKGS=(helix)
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
@@ -291,6 +291,36 @@ install_yazi() {
   rm -rf "$tmp"
 }
 
+install_ladybird() {
+  command -v ladybird >/dev/null 2>&1 && return 0
+  case "$(uname -m)" in
+    x86_64|amd64) ;;
+    *) warn "ladybird: AppImage is x86_64 only (arch $(uname -m))"; return 1 ;;
+  esac
+  local url="https://download.ladybird.org/linux/2026.51.2/ladybird-2026.51.2-Linux-x86_64.AppImage"
+  if [[ "$DRY_RUN" -eq 1 ]]; then info "would download ladybird: $url -> $BIN/ladybird"; return 0; fi
+  local tmp; tmp="$(mktemp -d)"
+  if curl -fsSL "$url" -o "$tmp/ladybird.AppImage"; then
+    install -Dm755 "$tmp/ladybird.AppImage" "$BIN/ladybird"
+    mkdir -p "$DATA/applications"
+    cat > "$DATA/applications/ladybird.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Ladybird
+Comment=Web browser
+Exec=ladybird %U
+Icon=applications-internet
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+EOF
+    info "installed ladybird -> $BIN/ladybird"
+  else
+    warn "ladybird: download failed ($url)"
+  fi
+  rm -rf "$tmp"
+}
+
 # ---------------------------------------------------------------------------
 # Confirmation
 # ---------------------------------------------------------------------------
@@ -331,6 +361,7 @@ if [[ "$DO_PACKAGES" -eq 1 ]]; then
   fi
   install_starship || true
   install_yazi || true
+  install_ladybird || true
 
   if [[ ${#MISSING_PKGS[@]} -gt 0 ]]; then
     warn "some packages were unavailable on ${OS_NAME}: ${MISSING_PKGS[*]}"

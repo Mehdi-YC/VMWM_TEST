@@ -7,7 +7,7 @@ tags/title/clock and wmenu-run search.
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `x86_64/dwl` | 96,064 B | `1a4f729de1baba9ec1ef8e3a464449d5b78ead6368e5416033a7d9a63261094f` |
+| `x86_64/dwl` | 96,064 B | `c73512004ae7d47882aeb402dfaaf678325c3b69b8be755c123e85fda610de61` |
 | `x86_64/dwlb` | 81,256 B | `9a97ebeb07d9dbf1048ebe0640313801d927bb457e6882888477a4063fe6c4c4` |
 
 Provenance:

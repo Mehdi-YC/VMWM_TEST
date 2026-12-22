@@ -2,7 +2,7 @@
 set $mod Mod4
 set $term foot
 set $files foot --app-id=vmwm-yazi -e yazi ~/lab-demo
-set $browser firefox
+set $browser ladybird
 set $launcher noctalia msg panel-toggle launcher
 
 # French AZERTY keyboard

@@ -105,16 +105,16 @@ window-rule {
     default-column-width { proportion 0.39; }
 }
 window-rule {
-    match app-id="^firefox$"
+    match app-id="^ladybird$"
     default-column-width { proportion 0.66667; }
 }
 window-rule {
     match app-id="^thunar$"
     default-column-width { proportion 0.5; }
 }
-// Firefox Picture-in-Picture opens floating
+// Ladybird Picture-in-Picture opens floating
 window-rule {
-    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id=r#"ladybird$"# title="^Picture-in-Picture$"
     open-floating true
 }
 window-rule {
@@ -132,7 +132,7 @@ binds {
     Mod+Return { spawn "foot"; }
     Mod+E { spawn "sh" "-c" "foot --app-id=vmwm-yazi -e yazi \"$HOME/lab-demo\""; }
     Mod+Shift+E { spawn "thunar"; }
-    Mod+B { spawn "firefox"; }
+    Mod+B { spawn "ladybird"; }
     Mod+P { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+C { spawn "noctalia" "msg" "color-pick"; }
 

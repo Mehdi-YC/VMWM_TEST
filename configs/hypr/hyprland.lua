@@ -7,7 +7,7 @@ local home         = os.getenv("HOME") or "/home/lab"
 local terminal     = "foot"
 local file_manager = "foot --app-id=vmwm-yazi -e yazi " .. home .. "/lab-demo"
 local gui_files    = "thunar"
-local browser      = "firefox"
+local browser      = "ladybird"
 local launcher     = "noctalia msg panel-toggle launcher"
 
 -- ---- Monitor ---------------------------------------------------------------
@@ -83,7 +83,7 @@ end
 bind("SUPER + RETURN", hl.dsp.exec_cmd(terminal),     "Terminal")
 bind("SUPER + E",      hl.dsp.exec_cmd(file_manager), "File manager (yazi)")
 bind("SUPER + SHIFT + E", hl.dsp.exec_cmd(gui_files), "File manager (Thunar)")
-bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Firefox)")
+bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Ladybird)")
 bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
 bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
 
