@@ -1,0 +1,40 @@
+# VMWM creativity - yazi square/flat theme (islands)
+[flavor]
+dark = ""
+light = ""
+
+[mgr]
+cwd = { fg = "#8be9c7", bold = true }
+border_symbol = "│"
+border_style = { fg = "#3a2a5c" }
+find_keyword = { fg = "#ff7b9c", bold = true }
+find_position = { fg = "#100a1f", bg = "#d3a6ff", bold = true }
+symlink_target = { fg = "#8a7aa8" }
+
+[indicator]
+parent = { fg = "#8a7aa8" }
+current = { fg = "#100a1f", bg = "#d3a6ff", bold = true }
+preview = {}
+padding = { open = "", close = "" }
+
+[tabs]
+active = { fg = "#100a1f", bg = "#d3a6ff", bold = true }
+inactive = { fg = "#8a7aa8", bg = "reset" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#100a1f", bg = "#d3a6ff", bold = true }
+normal_alt = { fg = "#8a7aa8", bg = "reset" }
+select_main = { fg = "#100a1f", bg = "#8be9c7", bold = true }
+select_alt = { fg = "#8be9c7", bg = "reset" }
+unset_main = { fg = "#2a0810", bg = "#ff7b9c", bold = true }
+unset_alt = { fg = "#ff7b9c", bg = "reset" }
+
+[status]
+overall = { fg = "#aeb9ff", bg = "reset" }
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+progress_label = { bold = true }
+progress_normal = { fg = "#8be9c7", bg = "#3a2a5c" }
+progress_error = { fg = "#2a0810", bg = "#3a2a5c" }

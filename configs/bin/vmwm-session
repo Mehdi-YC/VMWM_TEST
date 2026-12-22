@@ -61,7 +61,7 @@ fi
 STATE_TOML="$HOME/.local/state/noctalia/settings.toml"
 if [[ -f "$STATE_TOML" ]]; then
   awk '
-    /^[[:space:]]*\[+lockscreen/ { skip = 1; next }
+    /^[[:space:]]*\[+(lockscreen|desktop_widgets)/ { skip = 1; next }
     /^[[:space:]]*\[/ { skip = 0 }
     !skip { print }
   ' "$STATE_TOML" > "$STATE_TOML.tmp" && mv "$STATE_TOML.tmp" "$STATE_TOML"

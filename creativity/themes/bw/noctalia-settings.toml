@@ -172,6 +172,7 @@ shadow = false
 compositor_blur = true
 contact_shadow = false
 hover_highlight = true
+reserve_space = true
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
 end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session" ]
