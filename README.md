@@ -42,15 +42,15 @@ Every creativity theme also has its own lock screen
 ## Creativity: Hyprland theme switcher
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
-**12 drop-in themes**: `hacker`, `bw`, `simple`, `old-era`, plus eight static
+**13 drop-in themes**: `hacker`, `bw`, `simple`, `old-era`, plus nine static
 (no-motion) modern experiments — `aurora` (floating bottom glass capsule bar
 + left dock + desktop clock), `sakura` (light left side rail + right dock),
 `solstice` (right rail + bottom dock), `atelier` (abstract art, floating
 top pill bar + left dock), `islands` (separate transparent floating icon
-islands with no bar background), `droid` (Android-style full-width rounded
-bottom bar with centered app dock), `lagoon` (blue glass control center +
-floating dock) and `paper` (beige editorial transparent top bar + paper side
-dock). Drop a valid folder into
+islands with no bar background), `lagoon` (blue glass control center +
+floating dock), `paper` (beige editorial transparent top bar + paper side
+dock), `folio` (minimal paper-like, no dock, pastel dune) and `aubergine`
+(Ubuntu-style aubergine top panel + left side dock). Drop a valid folder into
 `creativity/themes/` and it is discovered automatically — no hardcoded theme
 list, no extra packages. Ly shows a single **Hyprland** entry that always opens
 into the **bw** theme; switch inside the VM with the **wmenu picker**
@@ -71,7 +71,7 @@ lists themes **and** border-radius options in one menu, or use
 - [x] Shortcuts mirroring host `~/.config/hypr/hyprland.lua`
 - [x] Simple animations (Hyprland, Wayfire) + touchpad gestures (Hyprland, Wayfire)
 - [x] 3 wallpapers (lab / nature / black & white tree)
-- [x] Creativity folder: bash Hyprland theme switcher, 12 drop-in themes (hacker, bw, simple, old-era + static aurora, sakura, solstice, atelier, islands, droid, lagoon, paper), unified wmenu theme/radius picker
+- [x] Creativity folder: bash Hyprland theme switcher, 13 drop-in themes (hacker, bw, simple, old-era + static aurora, sakura, solstice, atelier, islands, lagoon, paper, folio, aubergine), unified wmenu theme/radius picker
 - [x] `teardown.sh` removes everything without host residue
 
 ## Requirements (host)

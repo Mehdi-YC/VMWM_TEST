@@ -1,0 +1,218 @@
+# VMWM creativity - Noctalia settings (aubergine theme)
+
+[shell]
+setup_wizard_enabled = false
+telemetry_enabled = false
+corner_radius_scale = 0.0
+
+[shell.launcher]
+layout = "full"
+search_position = "top"
+
+[shell.panel]
+transparency_mode = "solid"
+control_center_placement = "attached"
+control_center_position = "auto"
+launcher_placement = "floating"
+launcher_position = "center"
+shadow = true
+borders = true
+border_color = "primary"
+border_width = 1.0
+
+[control_center]
+sidebar = "compact"
+width = 520
+show_shortcut_labels = true
+hidden_tabs = [ "weather" ]
+
+[accessibility]
+font_scale = 1.2
+
+[theme]
+source = "custom"
+custom_palette = "aubergine"
+mode = "dark"
+
+[wallpaper]
+enabled = true
+fill_mode = "stretch"
+transition_duration = 0.0
+transition_on_startup = false
+
+# Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
+[lockscreen]
+enabled = true
+transition = [ "fade" ]
+transition_duration = 0
+tint_color = "#15101b"
+tint_intensity = 0.55
+blur_intensity = 0.45
+blurred_desktop = false
+wallpaper = ""
+grace_period_seconds = 30
+
+[lockscreen_widgets]
+enabled = true
+[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 350.0
+box_width = 420.0
+box_height = 130.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "%H:%M"
+color = "#e95420"
+background = true
+background_color = "#2c001e"
+background_opacity = 0.80
+background_radius = 18.0
+background_padding = 18.0
+shadow = true
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 440.0
+box_width = 440.0
+box_height = 52.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "AUBERGINE"
+description = "ubuntu-style top panel + side dock · press any key"
+color = "#fbe4f7"
+background = false
+shadow = true
+
+[shell.screenshot]
+save_to_file = true
+copy_to_clipboard = true
+directory = "~/Pictures/Screenshots"
+format = "png"
+annotate = true
+freeze_screen = true
+
+[widget.screenshot]
+glyph = "screenshot"
+
+[widget.annotate]
+type = "custom_button"
+glyph = "pencil"
+tooltip = "Screen annotation (live) · Super+Shift+D"
+
+[widget.annotate.actions]
+left = "annotate"
+
+# Palette icon only (no hover label/tooltip): click opens the theme menu.
+[widget.themeswitch]
+type = "custom_button"
+glyph = "palette"
+
+[widget.themeswitch.actions]
+left = "exec vmwm-hypr-theme pick"
+right = "exec vmwm-hypr-theme next"
+
+[widget.shortcuts]
+type = "custom_button"
+glyph = "keyboard"
+tooltip = """
+Super+Alt+T    Theme menu (wmenu)
+Super+Alt+N    Next theme
+Super+Return   Terminal
+Super+E        Files (yazi)
+Super+F        Files (Thunar)
+Super+B        Ladybird
+Super+P        Launcher
+Tap Super      Launcher (tap)
+Super+C        Color picker
+Print          Screenshot
+Shift+Print    Fullscreen shot
+Super+Shift+D  Annotate (live)
+Super+Q        Close window
+Super+Space    Float / maximize
+Super+M        Fullscreen
+Super+T        Toggle split
+Super+Arrows   Focus window
+Super+Shift+Arrows  Move window
+Super+1..4     Workspaces 1–4
+Super+Shift+1..4  Move to ws
+Super+LMB/RMB  Move / resize
+"""
+
+[widget.shortcuts.actions]
+left = "none"
+
+# Border-radius icon only (no hover label/tooltip): click opens the menu.
+[widget.radius]
+type = "custom_button"
+glyph = "border-radius"
+
+[widget.radius.actions]
+left = "exec vmwm-radius pick"
+right = "exec vmwm-radius cycle"
+
+
+[bar.default]
+enabled = true
+position = "top"
+thickness = 30
+padding = 14
+widget_spacing = 10
+margin_ends = 0
+margin_edge = 0
+margin_opposite_edge = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+concave_edge_corners = false
+capsule = false
+capsule_border_width = 1.0
+capsule_fill = "surface_container"
+capsule_opacity = 1.0
+capsule_padding = 6.0
+capsule_thickness = 0.76
+background_opacity = 0.96
+border = "#77216f"
+border_width = 0.0
+shadow = false
+compositor_blur = false
+contact_shadow = false
+hover_highlight = true
+reserve_space = true
+start = [ "launcher", "workspaces" ]
+center = [ "clock" ]
+end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session", "control-center" ]
+
+[dock]
+enabled = true
+position = "left"
+auto_hide = false
+launcher_position = "end"
+pinned = [ "foot", "yazi", "thunar", "ladybird" ]
+icon_size = 46
+background_opacity = 0.86
+border = "#77216f"
+border_width = 1.0
+radius = 16
+radius_top_left = 16
+radius_top_right = 16
+radius_bottom_left = 16
+radius_bottom_right = 16
+margin_edge = 8
+margin_ends = 80
+main_axis_padding = 12
+cross_axis_padding = 8
+item_spacing = 8
+magnification = false
+show_running = true
+show_dots = true
+reserve_space = true
+compositor_blur = true

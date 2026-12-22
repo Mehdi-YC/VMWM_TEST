@@ -5,7 +5,7 @@ Host-side only, no extra packages: uses Pillow to draw the 5 wallpapers and
 writes every theme's config files under creativity/themes/<name>/.
 
 Themes: hacker, bw, simple, old-era, aurora, sakura, solstice, atelier,
-islands, droid, lagoon, paper
+islands, lagoon, paper, folio, aubergine
 Run:  python3 creativity/build-assets.py
 """
 from __future__ import annotations
@@ -931,15 +931,20 @@ N_ATELIER, B_ATELIER = ansi(
 N_ISLAND, B_ISLAND = ansi(
     ["#100a1f", "#ff7b9c", "#8be9c7", "#ffe08a", "#8a9bff", "#d3a6ff", "#6fe3d1", "#e8def8"],
     ["#3a2a5c", "#ffa1b8", "#b8ffea", "#fff0b8", "#aeb9ff", "#e3c4ff", "#a6fff2", "#ffffff"])
-N_DROID, B_DROID = ansi(
-    ["#0b1016", "#ff6b4a", "#6ee7b7", "#ffd166", "#4d8dff", "#c084fc", "#22d3ee", "#e2e8f0"],
-    ["#334155", "#ff9a82", "#9cf5d3", "#ffe6a3", "#8ab4ff", "#d8b4fe", "#67e8f9", "#ffffff"])
 N_LAGOON, B_LAGOON = ansi(
     ["#1f2a37", "#d15b7c", "#4f8f7a", "#b78a3a", "#3b82c4", "#9b7fc4", "#3f9aa8", "#e6f1fa"],
     ["#5f6f80", "#e77b98", "#6fae99", "#d4aa5c", "#5fa0dc", "#b79ada", "#5fb7c4", "#ffffff"])
 N_PAPER, B_PAPER = ansi(
     ["#2b2620", "#b5532f", "#6b7a4f", "#b88a3a", "#5a6f8f", "#9a6b7a", "#5f8f8a", "#e8e0d2"],
     ["#6b6256", "#d9774f", "#8c9b6d", "#d4aa5c", "#7a90b0", "#b98a99", "#82b3ad", "#fffaf0"])
+N_FOLIO, B_FOLIO = ansi(
+    ["#2b2823", "#b4677c", "#6f7f6a", "#b0904a", "#6a7f9a", "#9a7a9e", "#5f8f8a", "#e9e3d8"],
+    ["#6b6258", "#d88a9d", "#91a38b", "#cdae6c", "#8ea4be", "#b99cbd", "#82b3ad", "#fffaf0"])
+N_AUBERGINE, B_AUBERGINE = ansi(
+    ["#2c001e", "#e95420", "#7ec796", "#f0c674", "#8c7ae6", "#b563b0", "#5fb3c4", "#f2e6ee"],
+    ["#5e2750", "#ff8052", "#a7e4ba", "#ffe09a", "#b3a4f5", "#d58ed0", "#8ad5e2", "#ffffff"])
+UTIL_WIDGETS = ["color_picker", "screenshot", "annotate", "radius",
+                "themeswitch", "shortcuts", "network", "session"]
 
 
 def starship_for(user, host, directory, branch, ok, err, glyph="❯"):
@@ -1187,7 +1192,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  capsule_fill="surface_container", capsule_opacity=0.62, capsule_padding=8.0,
                  capsule_thickness=0.82, compositor_blur=True, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["color_picker", "screenshot", "themeswitch", "control-center", "session"]),
+                 end=UTIL_WIDGETS + ["control-center"]),
         foot=dict(alpha=0.84, term_bg="#07111a", term_fg="#e6f5ff", term_cursor="#8be9c7",
                   term_cursor_text="#07111a", term_sel_bg="#1c5b54", term_sel_fg="#ecfff8",
                   ansi_normal=N_AURORA, ansi_bright=B_AURORA),
@@ -1222,7 +1227,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  capsule_fill="surface_container", capsule_opacity=0.72, capsule_padding=7.0,
                  capsule_thickness=0.84, compositor_blur=True, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["themeswitch", "radius", "control-center", "network", "session"]),
+                 end=UTIL_WIDGETS + ["control-center"]),
         foot=dict(alpha=0.92, term_bg="#fff7f8", term_fg="#2c1f23", term_cursor="#c85a7c",
                   term_cursor_text="#fff7f8", term_sel_bg="#ffd6e4", term_sel_fg="#401526",
                   ansi_normal=N_SAKURA, ansi_bright=B_SAKURA),
@@ -1256,7 +1261,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  opacity=0.90, border="#f0a85a", border_width=1.0, shadow=True, capsule=False,
                  capsule_fill="surface_container", compositor_blur=True, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["themeswitch", "radius", "control-center", "network", "session"]),
+                 end=UTIL_WIDGETS + ["control-center"]),
         foot=dict(alpha=0.88, term_bg="#14110e", term_fg="#f0dcc6", term_cursor="#f0a85a",
                   term_cursor_text="#14110e", term_sel_bg="#5c3a1a", term_sel_fg="#ffe8d1",
                   ansi_normal=N_SOL, ansi_bright=B_SOL),
@@ -1291,7 +1296,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  capsule_fill="surface_container", capsule_opacity=0.94, capsule_padding=6.0,
                  capsule_thickness=0.80, compositor_blur=False, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["color_picker", "themeswitch", "control-center", "radius", "network", "session"]),
+                 end=UTIL_WIDGETS + ["control-center"]),
         foot=dict(alpha=0.96, term_bg="#f4efe6", term_fg="#1e1c18", term_cursor="#1f4fd1",
                   term_cursor_text="#f4efe6", term_sel_bg="#d7e0ff", term_sel_fg="#0a1a55",
                   ansi_normal=N_ATELIER, ansi_bright=B_ATELIER),
@@ -1348,40 +1353,6 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
             hover="#2a1f45", on_hover="#e8def8", background="#080512", on_background="#e8def8"),
         starship=starship_for("#d3a6ff", "#8be9c7", "#f0dcff", "#8a9bff", "#8be9c7", "#ff7b9c", "❯"),
     ),
-    "droid": dict(
-        name="droid", mode="dark", title="droid", palette_base="VMWM Droid",
-        hypr=dict(gaps_in=10, gaps_out=14, border=2, active=["rgb(4d8dff)"], angle=45,
-                  inactive="rgba(334155aa)", rounding=20, active_opacity=1.0, inactive_opacity=0.94,
-                  blur=True, blur_size=4, blur_passes=1, shadow=True, shadow_range=14,
-                  shadow_color="0x66000000", bezier=0.9, speed=4),
-        bar=dict(position="bottom", thickness=66, padding=16, spacing=12,
-                 margin_ends=0, margin_edge=8, radius=30,
-                 opacity=0.88, border="#4d8dff", border_width=1.0, shadow=True, capsule=False,
-                 compositor_blur=True, contact_shadow=True, reserve_space=False,
-                 start=["launcher", "workspaces"], center=["clock"],
-                 end=["control-center", "session"]),
-        foot=dict(alpha=0.92, term_bg="#0b1016", term_fg="#e2e8f0", term_cursor="#4d8dff",
-                  term_cursor_text="#0b1016", term_sel_bg="#2c3e66", term_sel_fg="#eef4ff",
-                  ansi_normal=N_DROID, ansi_bright=B_DROID),
-        yazi=dict(hl_fg="#0b1016", hl_bg="#4d8dff", cwd="#4d8dff", border="#2c3e66",
-                  accent="#ff6b4a", dim="#7b8794", status="#a8b6c8",
-                  sel_fg="#0b1016", sel_bg="#6ee7b7", warn_fg="#2a0a05", warn_bg="#ff6b4a"),
-        palette=dict(
-            primary="#4d8dff", on_primary="#041226",
-            primary_container="#1d3f80", on_primary_container="#dbe7ff",
-            secondary="#ff6b4a", on_secondary="#2b0a04",
-            secondary_container="#6a2a1c", on_secondary_container="#ffdbd2",
-            tertiary="#ffd166", on_tertiary="#2b1f00",
-            tertiary_container="#5a4612", on_tertiary_container="#fff0b8",
-            error="#ff8a80", on_error="#290503", error_container="#5a1a15", on_error_container="#ffd6d2",
-            surface="#10151c", on_surface="#e2e8f0", surface_variant="#1e2937", on_surface_variant="#b5c3d4",
-            surface_dim="#080b10", surface_bright="#1a2431",
-            surface_container_lowest="#080b10", surface_container_low="#0f141b",
-            surface_container="#141b24", surface_container_high="#1a232f", surface_container_highest="#223040",
-            outline="#6b7f99", outline_variant="#2c3e55",
-            hover="#1f2d40", on_hover="#e2e8f0", background="#080b10", on_background="#e2e8f0"),
-        starship=starship_for("#4d8dff", "#ff6b4a", "#dbe7ff", "#6ee7b7", "#4d8dff", "#ff6b4a", "❯"),
-    ),
     "lagoon": dict(
         name="lagoon", mode="light", title="lagoon", palette_base="VMWM Lagoon",
         hypr=dict(gaps_in=10, gaps_out=16, border=2, active=["rgb(3b82c4)"], angle=45,
@@ -1394,7 +1365,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  capsule_fill="surface_container", capsule_opacity=0.72, capsule_padding=8.0,
                  capsule_thickness=0.84, compositor_blur=True, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["color_picker", "themeswitch", "radius", "control-center", "session"]),
+                 end=UTIL_WIDGETS + ["control-center"]),
         foot=dict(alpha=0.92, term_bg="#f4fbff", term_fg="#1f2a37", term_cursor="#3b82c4",
                   term_cursor_text="#f4fbff", term_sel_bg="#cfe7fb", term_sel_fg="#12324f",
                   ansi_normal=N_LAGOON, ansi_bright=B_LAGOON),
@@ -1428,7 +1399,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  opacity=0.0, border="#b8ad9d", border_width=0.0, shadow=False, capsule=False,
                  compositor_blur=False, contact_shadow=False,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["network", "control-center", "session"]),
+                 end=UTIL_WIDGETS + ["control-center"]),
         foot=dict(alpha=0.95, term_bg="#f2ebdf", term_fg="#2b2620", term_cursor="#b5532f",
                   term_cursor_text="#f2ebdf", term_sel_bg="#e2d6c2", term_sel_fg="#2b2620",
                   ansi_normal=N_PAPER, ansi_bright=B_PAPER),
@@ -1450,6 +1421,74 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
             outline="#8f8372", outline_variant="#d8ccb8",
             hover="#e6dccb", on_hover="#2b2620", background="#f2ebdf", on_background="#2b2620"),
         starship=starship_for("#b5532f", "#6b7a4f", "#3f1306", "#5a6f8f", "#b5532f", "#ba1a1a", "❯"),
+    ),
+    "folio": dict(
+        name="folio", mode="light", title="folio", palette_base="VMWM Folio",
+        hypr=dict(gaps_in=10, gaps_out=16, border=2, active=["rgb(6f7f6a)"], angle=45,
+                  inactive="rgba(6f7f6a88)", rounding=8, active_opacity=1.0, inactive_opacity=1.0,
+                  blur=False, blur_size=3, blur_passes=1, shadow=False, shadow_range=8,
+                  shadow_color="0x22000000", bezier=0.9, speed=4),
+        bar=dict(position="top", thickness=30, padding=16, spacing=12,
+                 margin_ends=0, margin_edge=0, radius=0,
+                 opacity=0.0, border="#dcd4c6", border_width=0.0, shadow=False, capsule=False,
+                 compositor_blur=False, contact_shadow=False,
+                 start=["launcher", "workspaces"], center=["clock"],
+                 end=UTIL_WIDGETS + ["control-center"]),
+        foot=dict(alpha=0.95, term_bg="#f7f3ec", term_fg="#2b2823", term_cursor="#6f7f6a",
+                  term_cursor_text="#f7f3ec", term_sel_bg="#e3dccf", term_sel_fg="#2b2823",
+                  ansi_normal=N_FOLIO, ansi_bright=B_FOLIO),
+        yazi=dict(hl_fg="#fffaf0", hl_bg="#6f7f6a", cwd="#6f7f6a", border="#dcd4c6",
+                  accent="#b4677c", dim="#8f877b", status="#5c5548",
+                  sel_fg="#fffaf0", sel_bg="#b4677c", warn_fg="#fffaf0", warn_bg="#ba1a1a"),
+        palette=dict(
+            primary="#6f7f6a", on_primary="#f8fff5",
+            primary_container="#dbe6d5", on_primary_container="#233022",
+            secondary="#b4677c", on_secondary="#fff7f9",
+            secondary_container="#f6dbe2", on_secondary_container="#4a1f2b",
+            tertiary="#5a6f8f", on_tertiary="#f7faff",
+            tertiary_container="#d7e2f2", on_tertiary_container="#172437",
+            error="#ba1a1a", on_error="#ffffff", error_container="#ffdad6", on_error_container="#410002",
+            surface="#f7f3ec", on_surface="#2b2823", surface_variant="#eae4d9", on_surface_variant="#5c5548",
+            surface_dim="#e8e1d5", surface_bright="#fffdf8",
+            surface_container_lowest="#fffdf8", surface_container_low="#f1ece3",
+            surface_container="#ece6dc", surface_container_high="#e5ded2", surface_container_highest="#dcd4c6",
+            outline="#8f877b", outline_variant="#dcd4c6",
+            hover="#eae4d9", on_hover="#2b2823", background="#f7f3ec", on_background="#2b2823"),
+        starship=starship_for("#6f7f6a", "#b4677c", "#233022", "#5a6f8f", "#6f7f6a", "#ba1a1a", "❯"),
+    ),
+    "aubergine": dict(
+        name="aubergine", mode="dark", title="aubergine", palette_base="VMWM Aubergine",
+        hypr=dict(gaps_in=8, gaps_out=12, border=2, active=["rgb(e95420)"], angle=45,
+                  inactive="rgba(77216f88)", rounding=14, active_opacity=1.0, inactive_opacity=0.94,
+                  blur=True, blur_size=4, blur_passes=1, shadow=True, shadow_range=14,
+                  shadow_color="0x88000000", bezier=0.9, speed=4),
+        bar=dict(position="top", thickness=30, padding=14, spacing=10,
+                 margin_ends=0, margin_edge=0, radius=0,
+                 opacity=0.96, border="#77216f", border_width=0.0, shadow=False, capsule=False,
+                 compositor_blur=False, contact_shadow=False,
+                 start=["launcher", "workspaces"], center=["clock"],
+                 end=UTIL_WIDGETS + ["control-center"]),
+        foot=dict(alpha=0.90, term_bg="#211a26", term_fg="#f2e9f2", term_cursor="#e95420",
+                  term_cursor_text="#211a26", term_sel_bg="#5e2750", term_sel_fg="#fbe4f7",
+                  ansi_normal=N_AUBERGINE, ansi_bright=B_AUBERGINE),
+        yazi=dict(hl_fg="#1a1020", hl_bg="#e95420", cwd="#e95420", border="#5e2750",
+                  accent="#b563b0", dim="#8f7f99", status="#d0c2d4",
+                  sel_fg="#1a1020", sel_bg="#f0c674", warn_fg="#2b0b07", warn_bg="#ff6b6b"),
+        palette=dict(
+            primary="#e95420", on_primary="#ffffff",
+            primary_container="#77216f", on_primary_container="#fbe4f7",
+            secondary="#b563b0", on_secondary="#23102b",
+            secondary_container="#5e2750", on_secondary_container="#f0e0ff",
+            tertiary="#f0c674", on_tertiary="#2b1f00",
+            tertiary_container="#57431b", on_tertiary_container="#ffeab8",
+            error="#ff6b6b", on_error="#2b0505", error_container="#5a1a1a", on_error_container="#ffd6d6",
+            surface="#211a26", on_surface="#f2e9f2", surface_variant="#352b3f", on_surface_variant="#d0c2d4",
+            surface_dim="#15101b", surface_bright="#2e2536",
+            surface_container_lowest="#15101b", surface_container_low="#1a1521",
+            surface_container="#211a28", surface_container_high="#282031", surface_container_highest="#382c44",
+            outline="#8f7f99", outline_variant="#4b3d57",
+            hover="#3d2f4b", on_hover="#f2e9f2", background="#15101b", on_background="#f2e9f2"),
+        starship=starship_for("#e95420", "#b563b0", "#fbe4f7", "#f0c674", "#e95420", "#ff6b6b", "❯"),
     ),
 
 }
@@ -1907,7 +1946,7 @@ shadow = false
                 "left": dict(position="left", thickness=56, padding=10, spacing=8,
                              margin_ends=300, margin_edge=18, radius=28,
                              opacity=0.0, border="#d3a6ff", border_width=0.0, shadow=False,
-                             start=["screenshot"], center=["radius"], end=["session"]),
+                             start=["screenshot", "annotate"], center=["radius"], end=["session"]),
                 "right": dict(position="right", thickness=56, padding=10, spacing=8,
                               margin_ends=300, margin_edge=18, radius=28,
                               opacity=0.0, border="#8be9c7", border_width=0.0, shadow=False,
@@ -1955,74 +1994,6 @@ rotation = 0.0
 title = "ISLANDS"
 description = "floating · no bar background · press any key"
 color = "#c8b8e8"
-background = false
-shadow = true
-'''),
-    ),
-    "droid": dict(
-        anim=dict(enabled=False),
-        ui=dict(
-            launcher_layout="full", launcher_search="top", sidebar="compact",
-            panel=dict(transparency="glass", cc_placement="floating", cc_position="top-right",
-                       launcher_placement="floating", launcher_position="center",
-                       shadow=True, borders=True, border_color="primary", border_width=1.0),
-            control_center=dict(width=520, show_shortcut_labels=False, hidden_tabs=["weather"]),
-            extra_bars={
-                "top": dict(position="top", thickness=30, padding=10, spacing=8,
-                            margin_ends=24, margin_edge=8, radius=15,
-                            opacity=0.0, border="#4d8dff", border_width=0.0, shadow=False,
-                            start=["date"], center=[],
-                            end=["network", "screenshot", "themeswitch", "radius"]),
-            },
-            dock=dict(position="bottom", launcher_position="start",
-                      pinned=["foot", "yazi", "thunar", "ladybird"],
-                      icon_size=48, background_opacity=0.0, border="#4d8dff", border_width=0.0,
-                      radius=0, margin_edge=16, margin_ends=0,
-                      main_axis_padding=0, cross_axis_padding=0,
-                      item_spacing=18, magnification=False, show_running=True, show_dots=False,
-                      reserve_space=False),
-            clocks={
-                "hero_time": dict(cx=330.0, cy=280.0, box_width=520.0, box_height=150.0,
-                                  format="%H:%M", color="#4d8dff", background=False, shadow=True),
-                "hero_date": dict(cx=330.0, cy=375.0, box_width=520.0, box_height=56.0,
-                                  format="%A, %d %B", color="#ff6b4a", background=False, shadow=True),
-            }),
-        lock=dict(
-            transition='[ "fade" ]', duration=0, tint_color="#080b10",
-            tint_intensity=0.55, blur_intensity=0.45,
-            widgets='''[lockscreen_widgets.widget.lock_clock]
-type = "clock"
-output = "Virtual-1"
-cx = 640.0
-cy = 350.0
-box_width = 420.0
-box_height = 130.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_clock.settings]
-clock_style = "digital"
-format = "%H:%M"
-color = "#4d8dff"
-background = true
-background_color = "#10151c"
-background_opacity = 0.80
-background_radius = 28.0
-background_padding = 18.0
-shadow = true
-
-[lockscreen_widgets.widget.lock_label]
-type = "label"
-output = "Virtual-1"
-cx = 640.0
-cy = 440.0
-box_width = 460.0
-box_height = 52.0
-rotation = 0.0
-
-[lockscreen_widgets.widget.lock_label.settings]
-title = "DROID"
-description = "android-style full bottom bar · press any key"
-color = "#b5c3d4"
 background = false
 shadow = true
 '''),
@@ -2151,6 +2122,112 @@ background = false
 shadow = false
 '''),
     ),
+    "folio": dict(
+        anim=dict(enabled=False),
+        ui=dict(
+            launcher_layout="simple", launcher_search="top", sidebar="none",
+            panel=dict(transparency="soft", cc_placement="floating", cc_position="top-right",
+                       launcher_placement="floating", launcher_position="center",
+                       shadow=False, borders=True, border_color="primary", border_width=1.0),
+            control_center=dict(width=460, show_shortcut_labels=False, hidden_tabs=["weather"]),
+            clocks={
+                "hero_time": dict(cx=1700.0, cy=990.0, box_width=380.0, box_height=130.0,
+                                  format="%H:%M", color="#2b2823", background=False, shadow=False),
+                "hero_date": dict(cx=1700.0, cy=1075.0, box_width=380.0, box_height=48.0,
+                                  format="%A, %d %B", color="#6f7f6a", background=False, shadow=False),
+            }),
+        lock=dict(
+            transition='[ "fade" ]', duration=0, tint_color="#f7f3ec",
+            tint_intensity=0.50, blur_intensity=0.20,
+            widgets='''[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 350.0
+box_width = 420.0
+box_height = 130.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "%H:%M"
+color = "#2b2823"
+background = false
+shadow = false
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 440.0
+box_width = 440.0
+box_height = 52.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "FOLIO"
+description = "minimal · no dock · press any key"
+color = "#6f7f6a"
+background = false
+shadow = false
+'''),
+    ),
+    "aubergine": dict(
+        anim=dict(enabled=False),
+        ui=dict(
+            launcher_layout="full", launcher_search="top", sidebar="compact",
+            panel=dict(transparency="solid", cc_placement="attached", cc_position="auto",
+                       launcher_placement="floating", launcher_position="center",
+                       shadow=True, borders=True, border_color="primary", border_width=1.0),
+            control_center=dict(width=520, show_shortcut_labels=True, hidden_tabs=["weather"]),
+            dock=dict(position="left", launcher_position="end",
+                      pinned=["foot", "yazi", "thunar", "ladybird"],
+                      icon_size=46, background_opacity=0.86, border="#77216f", border_width=1.0,
+                      radius=16, margin_edge=8, margin_ends=80,
+                      main_axis_padding=12, cross_axis_padding=8,
+                      item_spacing=8, magnification=False, show_running=True, show_dots=True,
+                      reserve_space=True),
+        ),
+        lock=dict(
+            transition='[ "fade" ]', duration=0, tint_color="#15101b",
+            tint_intensity=0.55, blur_intensity=0.45,
+            widgets='''[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 350.0
+box_width = 420.0
+box_height = 130.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "%H:%M"
+color = "#e95420"
+background = true
+background_color = "#2c001e"
+background_opacity = 0.80
+background_radius = 18.0
+background_padding = 18.0
+shadow = true
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 440.0
+box_width = 440.0
+box_height = 52.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "AUBERGINE"
+description = "ubuntu-style top panel + side dock · press any key"
+color = "#fbe4f7"
+background = false
+shadow = true
+'''),
+    ),
 
 }
 
@@ -2165,14 +2242,14 @@ THEME_META = {
     "solstice": (70, "warm dune · right rail + dock · no motion"),
     "atelier": (80, "abstract colour study · floating pill bar · no motion"),
     "islands": (90, "floating islands · transparent bars · glass control center"),
-    "droid": (100, "android-style full bottom dock · big clock · no motion"),
-    "lagoon": (110, "blue glass · big control center · floating dock"),
+    "folio": (100, "minimal editorial · no dock · pastel dune · no motion"),
+    "aubergine": (110, "ubuntu-style top panel + side dock · aubergine/orange · no motion"),
     "paper": (120, "beige editorial · transparent bar · minimal dock"),
 }
 
 # Only the hacker wallpaper is generated here. All other downloaded/internet
-# wallpapers (bw/simple/old-era/aurora/sakura/solstice/atelier/islands/droid/
-# lagoon/paper) are kept untouched in their theme folders (see SOURCES.md).
+# wallpapers (bw/simple/old-era/aurora/sakura/solstice/atelier/islands/
+# lagoon/paper/folio/aubergine) are kept untouched in their theme folders (see SOURCES.md).
 WALLPAPERS = {
     "hacker": wall_hacker,
 }

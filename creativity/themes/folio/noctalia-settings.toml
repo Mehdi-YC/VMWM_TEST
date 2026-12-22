@@ -1,4 +1,4 @@
-# VMWM creativity - Noctalia settings (droid theme)
+# VMWM creativity - Noctalia settings (folio theme)
 
 [shell]
 setup_wizard_enabled = false
@@ -6,23 +6,23 @@ telemetry_enabled = false
 corner_radius_scale = 0.0
 
 [shell.launcher]
-layout = "full"
+layout = "simple"
 search_position = "top"
 
 [shell.panel]
-transparency_mode = "glass"
+transparency_mode = "soft"
 control_center_placement = "floating"
 control_center_position = "top-right"
 launcher_placement = "floating"
 launcher_position = "center"
-shadow = true
+shadow = false
 borders = true
 border_color = "primary"
 border_width = 1.0
 
 [control_center]
-sidebar = "compact"
-width = 520
+sidebar = "none"
+width = 460
 show_shortcut_labels = false
 hidden_tabs = [ "weather" ]
 
@@ -31,8 +31,8 @@ font_scale = 1.2
 
 [theme]
 source = "custom"
-custom_palette = "droid"
-mode = "dark"
+custom_palette = "folio"
+mode = "light"
 
 [wallpaper]
 enabled = true
@@ -45,9 +45,9 @@ transition_on_startup = false
 enabled = true
 transition = [ "fade" ]
 transition_duration = 0
-tint_color = "#080b10"
-tint_intensity = 0.55
-blur_intensity = 0.45
+tint_color = "#f7f3ec"
+tint_intensity = 0.5
+blur_intensity = 0.2
 blurred_desktop = false
 wallpaper = ""
 grace_period_seconds = 30
@@ -66,29 +66,25 @@ rotation = 0.0
 [lockscreen_widgets.widget.lock_clock.settings]
 clock_style = "digital"
 format = "%H:%M"
-color = "#4d8dff"
-background = true
-background_color = "#10151c"
-background_opacity = 0.80
-background_radius = 28.0
-background_padding = 18.0
-shadow = true
+color = "#2b2823"
+background = false
+shadow = false
 
 [lockscreen_widgets.widget.lock_label]
 type = "label"
 output = "Virtual-1"
 cx = 640.0
 cy = 440.0
-box_width = 460.0
+box_width = 440.0
 box_height = 52.0
 rotation = 0.0
 
 [lockscreen_widgets.widget.lock_label.settings]
-title = "DROID"
-description = "android-style full bottom bar · press any key"
-color = "#b5c3d4"
+title = "FOLIO"
+description = "minimal · no dock · press any key"
+color = "#6f7f6a"
 background = false
-shadow = true
+shadow = false
 
 [shell.screenshot]
 save_to_file = true
@@ -160,18 +156,18 @@ right = "exec vmwm-radius cycle"
 
 [bar.default]
 enabled = true
-position = "bottom"
-thickness = 66
+position = "top"
+thickness = 30
 padding = 16
 widget_spacing = 12
 margin_ends = 0
-margin_edge = 8
+margin_edge = 0
 margin_opposite_edge = 0
-radius = 30
-radius_top_left = 30
-radius_top_right = 30
-radius_bottom_left = 30
-radius_bottom_right = 30
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
 concave_edge_corners = false
 capsule = false
 capsule_border_width = 1.0
@@ -179,104 +175,52 @@ capsule_fill = "surface_container"
 capsule_opacity = 1.0
 capsule_padding = 6.0
 capsule_thickness = 0.76
-background_opacity = 0.88
-border = "#4d8dff"
-border_width = 1.0
-shadow = true
-compositor_blur = true
-contact_shadow = true
+background_opacity = 0.0
+border = "#dcd4c6"
+border_width = 0.0
+shadow = false
+compositor_blur = false
+contact_shadow = false
 hover_highlight = true
-reserve_space = false
+reserve_space = true
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "control-center", "session" ]
-
-[dock]
-enabled = true
-position = "bottom"
-auto_hide = false
-launcher_position = "start"
-pinned = [ "foot", "yazi", "thunar", "ladybird" ]
-icon_size = 48
-background_opacity = 0.0
-border = "#4d8dff"
-border_width = 0.0
-radius = 0
-radius_top_left = 0
-radius_top_right = 0
-radius_bottom_left = 0
-radius_bottom_right = 0
-margin_edge = 16
-margin_ends = 0
-main_axis_padding = 0
-cross_axis_padding = 0
-item_spacing = 18
-magnification = false
-show_running = true
-show_dots = false
-reserve_space = false
-compositor_blur = true
+end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session", "control-center" ]
 [desktop_widgets]
 enabled = true
 
 [desktop_widgets.widget.hero_time]
 type = "clock"
 output = "Virtual-1"
-cx = 330.0
-cy = 280.0
-box_width = 520.0
-box_height = 150.0
+cx = 1700.0
+cy = 990.0
+box_width = 380.0
+box_height = 130.0
 rotation = 0.0
 enabled = true
 
 [desktop_widgets.widget.hero_time.settings]
 format = "%H:%M"
 clock_style = "digital"
-color = "#4d8dff"
+color = "#2b2823"
 background = false
-shadow = true
+shadow = false
 show_seconds = false
 
 [desktop_widgets.widget.hero_date]
 type = "clock"
 output = "Virtual-1"
-cx = 330.0
-cy = 375.0
-box_width = 520.0
-box_height = 56.0
+cx = 1700.0
+cy = 1075.0
+box_width = 380.0
+box_height = 48.0
 rotation = 0.0
 enabled = true
 
 [desktop_widgets.widget.hero_date.settings]
 format = "%A, %d %B"
 clock_style = "digital"
-color = "#ff6b4a"
+color = "#6f7f6a"
 background = false
-shadow = true
-show_seconds = false
-
-[bar]
-order = [ "default", "top" ]
-
-[bar.top]
-enabled = true
-position = "top"
-thickness = 30
-padding = 10
-widget_spacing = 8
-margin_ends = 24
-margin_edge = 8
-margin_opposite_edge = 0
-radius = 15
-radius_top_left = 15
-radius_top_right = 15
-radius_bottom_left = 15
-radius_bottom_right = 15
-capsule = false
-background_opacity = 0.0
-border = "#4d8dff"
-border_width = 0.0
 shadow = false
-start = [ "date" ]
-center = [  ]
-end = [ "network", "screenshot", "themeswitch", "radius" ]
+show_seconds = false

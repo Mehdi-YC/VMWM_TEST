@@ -251,7 +251,7 @@ background_opacity = 0.0
 border = "#d3a6ff"
 border_width = 0.0
 shadow = false
-start = [ "screenshot" ]
+start = [ "screenshot", "annotate" ]
 center = [ "radius" ]
 end = [ "session" ]
 
