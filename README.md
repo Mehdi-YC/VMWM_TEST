@@ -45,8 +45,8 @@ A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
 **11 drop-in themes**: `hacker`, `bw`, `simple`, `old-era`, plus seven static
 (no-motion) modern experiments — `sakura` (light left side rail + right dock),
 `atelier` (abstract art, floating top pill bar + left dock), `islands`
-(iOS-style widget capsules on a transparent top bar over a real tropical
-island wallpaper), `folio` (minimal paper-like, no dock, pastel dune horizon
+(full-width transparent top bar with blur-less borderless iOS-style widget
+capsules over a real tropical island wallpaper), `folio` (minimal paper-like, no dock, pastel dune horizon
 without person), `aubergine` (Ubuntu-style aubergine top panel + full-height
 left side dock), `luna` (Windows XP-style translucent blue bottom taskbar +
 rolling green hills + bottom-left launcher) and `aqua` (macOS-style
