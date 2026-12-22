@@ -223,9 +223,10 @@ order = [ "default", "side" ]
 [bar.side]
 enabled = true
 position = "left"
-thickness = 80
+thickness = 84
 padding = 8
-widget_spacing = 12
+scale = 2.0
+widget_spacing = 10
 margin_ends = 0
 margin_edge = 0
 margin_opposite_edge = 0

@@ -352,6 +352,7 @@ hidden_tabs = [ {cc_hidden} ]
                 f'position = "{eb.get("position", "top")}"',
                 f'thickness = {eb.get("thickness", 34)}',
                 f'padding = {eb.get("padding", 12)}',
+                f'scale = {eb.get("scale", 1.0)}',
                 f'widget_spacing = {eb.get("spacing", 8)}',
                 f'margin_ends = {eb.get("margin_ends", 0)}',
                 f'margin_edge = {eb.get("margin_edge", 12)}',
@@ -1680,7 +1681,7 @@ shadow = false
                        shadow=True, borders=True, border_color="primary", border_width=1.0),
             control_center=dict(width=520, show_shortcut_labels=True, hidden_tabs=["weather"]),
             extra_bars={
-                "side": dict(position="left", thickness=80, padding=8, spacing=12,
+                "side": dict(position="left", thickness=84, padding=8, spacing=10, scale=2.0,
                              margin_ends=0, margin_edge=0, radius=0,
                              opacity=0.96, border="#77216f", border_width=0.0, shadow=False,
                              reserve_space=True, start=[],
