@@ -15,7 +15,6 @@ mkdir -p "$LOG_DIR" "$RUN_DIR/tmp"
 info "uploading configs to $VM"
 STAGE='$HOME/vmwm-stage'
 tar -C "$LAB_DIR/configs" -cf - . | "${SSH_CMD[@]}" "rm -rf ~/vmwm-stage && mkdir -p ~/vmwm-stage && tar -xf - -C ~/vmwm-stage"
-cat "$LAB_DIR/shared/wallpaper.png" | "${SSH_CMD[@]}" "cat > ~/vmwm-stage/wallpaper.png"
 tar -C "$LAB_DIR/shared/wallpapers" -cf - . | "${SSH_CMD[@]}" "rm -rf ~/vmwm-stage/wallpapers && mkdir -p ~/vmwm-stage/wallpapers && tar -xf - -C ~/vmwm-stage/wallpapers"
 if [[ -x "$LAB_DIR/prebuilt/x86_64/dwl" && -x "$LAB_DIR/prebuilt/x86_64/dwlb" ]]; then
   tar -C "$LAB_DIR/prebuilt/x86_64" -cf - dwl dwlb \
@@ -40,7 +39,6 @@ if [[ -x "$STAGE/prebuilt/dwl" && -x "$STAGE/prebuilt/dwlb" ]]; then
   sudo install -Dm755 "$STAGE/prebuilt/dwlb" /usr/local/bin/dwlb
 fi
 sudo rm -f /usr/local/bin/vmwm-border
-sudo install -Dm644 "$STAGE/wallpaper.png"      /usr/local/share/vmwm/wallpaper.png
 sudo mkdir -p /usr/local/share/vmwm/wallpapers
 sudo cp -a "$STAGE/wallpapers/." /usr/local/share/vmwm/wallpapers/
 sudo chmod 644 /usr/local/share/vmwm/wallpapers/*
@@ -99,7 +97,7 @@ if [[ "$(getent passwd lab | cut -d: -f7)" != "/usr/bin/fish" ]]; then
   sudo chsh -s /usr/bin/fish lab
 fi
 
-# Small sample tree so yazi has something nice to show in screenshots
+# Small sample tree so yazi has something nice to preview
 mkdir -p "$HOME/lab-demo/projects/src" "$HOME/lab-demo/dotfiles" "$HOME/lab-demo/notes"
 [[ -f "$HOME/lab-demo/README.md" ]] || printf '# lab-demo\n\nScratch folder for the VMWM lab (yazi preview).\n' > "$HOME/lab-demo/README.md"
 [[ -f "$HOME/lab-demo/projects/src/main.rs" ]] || printf 'fn main() {\n    println!("hello from the VMWM lab");\n}\n' > "$HOME/lab-demo/projects/src/main.rs"

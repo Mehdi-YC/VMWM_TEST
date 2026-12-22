@@ -22,5 +22,4 @@ magick -size 1280x800 gradient:'#0b1220-#16233b' \
   -fill '#64748b' -pointsize 20 -annotate +80+750 'Hyprland · Sway · niri · labwc · Wayfire' \
   "$OUT"
 
-cp -f "$OUT" "$LAB_DIR/shared/wallpaper.png"
 echo "wallpaper written: $OUT ($(magick identify -format '%wx%h' "$OUT"))"

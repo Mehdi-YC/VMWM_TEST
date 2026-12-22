@@ -1,4 +1,4 @@
-# VM images (large, downloaded/rebuilt locally by scripts/fetch-image.sh & capture-all.sh)
+# VM images (large, downloaded/rebuilt locally by scripts/fetch-image.sh)
 images/
 *.qcow2
 *.qcow2.part

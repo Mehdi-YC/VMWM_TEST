@@ -4,48 +4,19 @@ Self-contained Arch Linux VM lab for trying several Wayland window managers
 with the **same minimal app set**, the **same shortcuts as the host Hyprland
 config** (`~/.config/hypr/hyprland.lua`), **Noctalia Shell** as the top bar
 following the lab colour theme, simple animations, touchpad gestures where the
-compositor supports them, and screenshots on three wallpapers.
+compositor supports them.
 
 Everything lives inside `/Xtra/VMWM_TEST`. Nothing is installed or modified
 on the host (no `sudo`, no libvirt, no packages, no `~/.ssh` edits), and
 `./teardown.sh` deletes the whole directory, leaving nothing behind.
 
-## Preview
-
-| Hyprland · lab | Hyprland · nature | Hyprland · bw-tree |
-| --- | --- | --- |
-| ![Hyprland lab](screenshots/hyprland/lab.png) | ![Hyprland nature](screenshots/hyprland/nature.png) | ![Hyprland bw-tree](screenshots/hyprland/bw-tree.png) |
-
-| Noctalia launcher (`Super+P`) | Hover keyboard icon → shortcut sheet |
-| --- | --- |
-| ![Noctalia launcher](screenshots/hyprland/launcher.png) | ![Shortcut tooltip](screenshots/hyprland/shortcuts-tooltip.png) |
-
-| Waybar experiment (Sway) | Waybar experiment (niri) |
-| --- | --- |
-| ![Waybar on Sway](screenshots/shell-waybar/waybar-sway.png) | ![Waybar on niri](screenshots/shell-waybar/waybar-niri.png) |
-
-More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
-
-### Creativity: Hyprland theme switcher
+## Creativity: Hyprland theme switcher
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
-4 themes (`hacker`, `bw`, `simple`, `old-era`) built without adding
-any package; the main-branch Hyprland/Noctalia configs stay as they are.
-Switch inside the VM with `vmwm-hypr-theme [next|prev|<theme>]`, the Noctalia
-palette icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
-
-| hacker | bw | simple |
-| --- | --- | --- |
-| ![hacker](screenshots/creativity/hacker.png) | ![bw](screenshots/creativity/bw.png) | ![simple](screenshots/creativity/simple.png) |
-
-| old-era |
-| --- |
-| ![old-era](screenshots/creativity/old-era.png) |
-
-Every theme also has its own **lock screen widgets/transition**
-(`screenshots/creativity/lockscreen-<theme>.png`), an animated cycle
-(`screenshots/creativity/theme-cycle.gif`) and an interactive gallery page:
-[`creativity/gallery/index.html`](creativity/gallery/index.html).
+4 themes (`hacker`, `bw`, `simple`, `old-era`) built without adding any
+package; the main-branch Hyprland/Noctalia configs stay as they are. Switch
+inside the VM with `vmwm-hypr-theme [next|prev|<theme>]`, the Noctalia palette
+icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
 
 ## Status
 
@@ -58,9 +29,8 @@ Every theme also has its own **lock screen widgets/transition**
 - [x] Bar right side: color picker, screenshot, annotate + hoverable shortcut cheat-sheet (keyboard icon)
 - [x] Shortcuts mirroring host `~/.config/hypr/hyprland.lua`
 - [x] Simple animations (Hyprland, niri, Wayfire) + touchpad gestures (Hyprland, Sway, niri, Wayfire)
-- [x] 3 wallpapers (lab / nature / black & white tree) and per-WM screenshot folders
-- [x] Shell experiment: Noctalia vs Waybar (`screenshots/shell-waybar/`)
-- [x] Creativity folder: bash Hyprland theme switcher (hacker, bw, simple, old-era) + `screenshots/creativity/`
+- [x] 3 wallpapers (lab / nature / black & white tree)
+- [x] Creativity folder: bash Hyprland theme switcher (hacker, bw, simple, old-era)
 - [x] `teardown.sh` removes everything without host residue
 
 ## Requirements (host)
@@ -68,8 +38,6 @@ Every theme also has its own **lock screen widgets/transition**
 Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 `/dev/kvm` (world rw), `socat`, `magick`, `python3` (+ Pillow for
 `make-wallpapers.py`), `curl`, `ssh-keygen`, `tar`. No root needed.
-`setup-host.sh` is the original host-check script from the planning phase
-(optional, unused by the workflow below).
 
 ## Layout
 
@@ -78,15 +46,13 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | `images/Arch-Linux-x86_64-cloudimg.qcow2` | pristine Arch cloud image (read-only backing) |
 | `images/base_completed.qcow2` | completed, frozen (read-only) base template: packages + configs + wallpapers |
 | `images/wm-<wm>.qcow2` | per-WM overlay (small diff on `base_completed.qcow2`, selected session) |
-| `images/shell-waybar.qcow2` | throwaway overlay for the Waybar shell experiment |
 | `cloud-init/` | NoCloud user-data/meta-data served to the guest on first boot |
 | `ssh/` | lab-only SSH key (`id_lab`) + `known_hosts` — never `~/.ssh` |
 | `configs/` | source of truth: fish, foot, starship, Noctalia (settings + palette), 6 compositors (incl. dwl/dwlb compile-time configs) |
 | `vendor/` | vendored dwl + dwlb upstream sources (offline build, licences included) |
 | `prebuilt/x86_64/` | tested stripped `dwl` + `dwlb` binaries (installed by `provision.sh`, checksums in `prebuilt/README.md`) |
-| `shared/wallpaper.png`, `shared/wallpapers/` | `lab.png` (current VMWM LAB), `nature.png`, `bw-tree.png` |
-| `scripts/` | run/stop/ssh/screenshot/provision/build-dwl/capture/experiment helpers |
-| `screenshots/` | `<wm>/{lab,nature,bw-tree}.png`, `hyprland/launcher.png`, `shell-waybar/` |
+| `shared/wallpapers/` | `lab.png` (current VMWM LAB), `nature.png`, `bw-tree.png` |
+| `scripts/` | run/stop/ssh/provision/build-dwl/wallpaper helpers |
 | `logs/`, `run/` | logs + runtime pid/socket/tmp files (safe to delete when VMs are off) |
 
 ### Why is `base_completed.qcow2` 2.6 GB and each overlay ~70 MB?
@@ -100,8 +66,7 @@ Arch-Linux-x86_64-cloudimg.qcow2   544 MB   pristine downloaded image (read-only
    ├─ wm-sway.qcow2                ~75 MB
    ├─ wm-niri.qcow2                ~87 MB
    ├─ wm-labwc.qcow2               ~72 MB
-   ├─ wm-wayfire.qcow2             ~70 MB
-   └─ shell-waybar.qcow2          118 MB   includes the extra waybar package installed here
+   └─ wm-wayfire.qcow2             ~70 MB
 ```
 
 `base_completed.qcow2` stores every block changed while installing the WMs,
@@ -111,8 +76,6 @@ Each `wm-*.qcow2` only records the blocks that differ once that VM boots
 overlay installs new packages or writes lots of data. All of it lives inside
 the lab directory and is removed by `./teardown.sh`.
 
-**Screenshots are a frozen baseline** (`screenshots/`): do not rerun
-`capture-all.sh` or `experiment-shells.sh` unless explicitly requested.
 `images/base_completed.qcow2` is frozen (`chmod 444`) and is never booted
 directly — new VMs are created as overlays on top of it.
 
@@ -124,8 +87,8 @@ cd /Xtra/VMWM_TEST
 # one VM holds every compositor (Hyprland theme sessions, Sway, Niri, labwc, Wayfire)
 # and every creativity Hyprland theme; pick one in the Ly login manager.
 ./scripts/run-vm.sh creativity         # boot the single lab VM (virgl + egl-headless)
+VMWM_DISPLAY=gtk ./scripts/run-vm.sh creativity   # same, visible QEMU window
 ./scripts/lab-ssh.sh creativity        # shell in the VM (user lab, no password)
-./scripts/screenshot.sh creativity     # grim screenshot -> screenshots/creativity-<ts>.png
 ./scripts/stop-vm.sh creativity        # clean in-guest poweroff (or: stop-vm.sh --all)
 
 # wallpaper / default session fallback helpers
@@ -133,12 +96,6 @@ cd /Xtra/VMWM_TEST
 
 # optional plain VNC console instead of virgl (niri needs virgl)
 VMWM_GL=0 ./scripts/run-vm.sh creativity   # VNC on 127.0.0.1:5901
-
-# rebuild all per-WM overlays + 18 screenshots from scratch (manual only —
-# screenshots/ is a frozen baseline, do not rerun unless asked)
-./scripts/capture-all.sh
-# Waybar shell experiment (throwaway overlay, ~4 min)
-./scripts/experiment-shells.sh
 ```
 
 VM access: SSH `lab@127.0.0.1:2222` (key `ssh/id_lab`, passwordless `sudo`).
@@ -183,7 +140,7 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   when the socket exists, so `lazydocker` (and docker clients) see podman.
   Package count with all of this: **530** (`pacman -Q`, 55 explicit).
 - Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `swaybg`
-  (Waybar experiment), `wmenu`/`bemenu` (dwl search), `tllist`, `make`,
+  (wallpaper helper), `wmenu`/`bemenu` (dwl search), `tllist`, `make`,
   `pkgconf`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
 
 ## Look & feel
@@ -312,53 +269,6 @@ and columns, and the top-left hot corner opens the overview.
 | labwc | no built-in gesture support (not bound) |
 | dwl | no gesture engine; libinput tap-to-click, tap-and-drag and 2-finger scroll |
 
-## Screenshots
-
-Each WM folder holds the same session with **fastfetch (fish + starship),
-yazi and htop** open, on the three backgrounds: `lab.png`, `nature.png`,
-`bw-tree.png`.
-
-```text
-screenshots/
-  hyprland/  lab.png  nature.png  bw-tree.png  launcher.png  shortcuts-tooltip.png
-  sway/      lab.png  nature.png  bw-tree.png
-  niri/      lab.png  nature.png  bw-tree.png
-  labwc/     lab.png  nature.png  bw-tree.png
-  wayfire/   lab.png  nature.png  bw-tree.png
-  shell-waybar/  waybar-sway.png  waybar-niri.png
-  creativity/    hacker.png  bw.png  simple.png  old-era.png
-                 lockscreen-<theme>.png  theme-cycle.gif
-```
-
-`hyprland/launcher.png` shows the Noctalia launcher opened with `Super+P`
-(captured on the `bw-tree` wallpaper). `hyprland/shortcuts-tooltip.png` shows
-the keyboard bar icon hovered with the full shortcut cheat-sheet open (also
-demonstrates the right-side color picker / screenshot / annotate buttons).
-
-### Shell experiment (Noctalia vs Waybar)
-
-`scripts/experiment-shells.sh` installs Waybar only in the throwaway overlay
-`images/shell-waybar.qcow2` (base image and WM overlays stay minimal) and runs
-it on Sway and niri with the same slate/cyan theme and 3 windows. Results:
-`screenshots/shell-waybar/waybar-sway.png`, `waybar-niri.png`.
-
-Findings:
-
-- **Noctalia** (default): one native binary gives the full-length bar with
-  rounded-2 px capsules, workspace pills with per-compositor backends, clock,
-  network, session/power, launcher (`Super+P`), notifications, wallpaper
-  switching with transitions, OSDs and control center. Same config works on
-  all compositors; only Wayfire lacks workspace-pill integration (it shows a
-  single workspace badge / nothing).
-- **Waybar**: small and fast, but bar-only. Each compositor needs its own
-  module names (`sway/workspaces` vs `niri/workspaces`), and a full desktop
-  still needs extra tools for launcher (`fuzzel`), notifications (`mako`),
-  wallpaper (`swaybg`), which the minimal lab deliberately does not install.
-  Its workspace buttons are flat/triangular (no pill capsule) unless styled
-  per compositor; clock and network/volume modules worked fine on both.
-- Verdict: keep Noctalia as the single shell; Waybar overlay is only for the
-  experiment and can be deleted or rebuilt with the script.
-
 ## Driver / notes
 
 - VMs default to `-device virtio-vga-gl -display egl-headless` (QEMU virgl):
@@ -367,11 +277,9 @@ Findings:
 - `scripts/stop-vm.sh` powers off from inside the guest first (flushes qcow2),
   then falls back to QEMU monitor quit / signals.
 - River was removed from the lab: Ly exposes only the theme-aware Hyprland
-  sessions, Sway, Niri, labwc, Wayfire and dwl. Old `screenshots/river/` files
-  are kept as frozen baseline history.
-- dwl is intentionally not in the base screenshot folders: it is the
-  ultra-light session (`scripts/build-dwl.sh <vm>` builds/installs it, the
-  session skips Noctalia entirely).
+  sessions, Sway, Niri, labwc, Wayfire and dwl.
+- dwl is the ultra-light session (`scripts/build-dwl.sh <vm>` builds/installs
+  it from the vendored sources; the session skips Noctalia entirely).
 
 ## Teardown
 
@@ -383,8 +291,8 @@ Findings:
 Stops every lab VM + the seed HTTP server, then removes `/Xtra/VMWM_TEST`
 itself. Nothing outside that directory was created: lab SSH key in `ssh/`,
 cloud-init data in `cloud-init/`, QEMU temp/cache files in `run/tmp`,
-screenshots/logs/images all inside the lab; `~/.ssh`, shell config and system
-packages on the host are untouched.
+logs/images all inside the lab; `~/.ssh`, shell config and system packages on
+the host are untouched.
 
 ## Manual base rebuild (only if needed)
 
@@ -499,5 +407,4 @@ Notes:
   `xdg-desktop-portal-hyprland`, `noctalia-git` when the official repo is
   missing them.
 - Regenerate themes/wallpapers locally with `python3 creativity/build-assets.py`
-  (needs `python-pillow`) and the GIF with `python3 creativity/make-gif.py`
-  if you change anything.
+  (needs `python-pillow`) if you change anything.

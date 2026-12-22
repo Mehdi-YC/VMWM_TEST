@@ -4,8 +4,7 @@ A **bash-only** colour-theme switcher for the lab's Hyprland session, with four
 themes built **without adding any package** (host or guest). Everything new
 lives in this `creativity/` folder; the main-branch Hyprland and Noctalia
 configs in `configs/` stay untouched. `images/base_completed.qcow2` is not
-modified — screenshots are taken in a separate `images/creativity.qcow2`
-overlay.
+modified — creativity work runs in its own `images/creativity.qcow2` overlay.
 
 ## Themes
 
@@ -70,11 +69,8 @@ creativity/
 ├── README.md
 ├── SOURCES.md             wallpaper sources, authors & licences
 ├── build-assets.py        host-side generator (Pillow) → themes/<name>/* (wallpaper only for hacker)
-├── make-gif.py            builds screenshots/creativity/theme-cycle.gif from the screenshots
 ├── theme-switcher.sh      guest-side bash script (installed as /usr/local/bin/vmwm-hypr-theme)
 ├── install-creativity.sh  host-side installer into a running lab VM
-├── capture-themes.sh      host-side: overlay + desktop & lock-screen screenshots (explicit request only)
-├── gallery/index.html     interactive gallery page (desktop/lock preview, GIF, matrix)
 └── themes/<name>/
     ├── hyprland.lua       Hyprland config (same shortcuts + Super+Alt+T next theme)
     ├── noctalia-settings.toml  palette, bar, lock screen + lockscreen widgets, bar buttons
@@ -91,7 +87,6 @@ already used by the lab):
 
 ```bash
 python3 creativity/build-assets.py
-python3 creativity/make-gif.py
 ```
 
 ## Use in a VM
@@ -125,19 +120,3 @@ reloads Hyprland, restarts Noctalia (new palette/mode/bar/lock screen), sets
 the theme wallpaper via `noctalia msg wallpaper-set` and re-applies the saved
 corner radius everywhere. Lock the session with `noctalia msg session lock` (any key unlocks
 during the 30 s grace window).
-
-## Screenshots, GIF and gallery
-
-`screenshots/creativity/` — captured only on explicit request:
-
-- desktop: `hacker.png`, `bw.png`, `simple.png`, `old-era.png`
-- lock screen: `lockscreen-hacker.png`, `lockscreen-bw.png`,
-  `lockscreen-simple.png`, `lockscreen-old-era.png`
-- animated cycle: `theme-cycle.gif` (desktop + lock screen, 10 frames, 960×600)
-- interactive gallery: [`gallery/index.html`](gallery/index.html) — open locally
-  (e.g. `python3 -m http.server` from the repo root, then
-  `/creativity/gallery/`) or via GitHub Pages.
-
-Existing screenshots outside `screenshots/creativity/` are a frozen baseline
-and were not touched by the creativity work. `capture-themes.sh` only writes
-to `screenshots/creativity/`.
