@@ -43,9 +43,11 @@ Every creativity theme also has its own lock screen
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
 **8 drop-in themes**: `hacker`, `bw`, `simple`, `old-era`, plus four static
-(no-motion) modern experiments — `aurora` (floating bottom glass capsule bar),
-`sakura` (light left side rail), `solstice` (right rail + dock) and `atelier`
-(abstract art, floating top pill bar). Drop a valid folder into
+(no-motion) modern experiments — `aurora` (floating bottom glass capsule bar
++ left dock + desktop clock), `sakura` (light left side rail + right dock),
+`solstice` (right rail + bottom dock) and `atelier` (abstract art, floating
+top pill bar + left dock), all with floating glass/soft Noctalia panels,
+custom control-center widths and desktop clock/date widgets. Drop a valid folder into
 `creativity/themes/` and it is discovered automatically — no hardcoded theme
 list, no extra packages. Ly shows a single **Hyprland** entry that always opens
 into the **bw** theme; switch inside the VM with the **wmenu picker**

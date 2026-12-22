@@ -441,16 +441,87 @@ def noctalia_settings(c: dict) -> str:
     center_w = arr("center", ["clock"])
     end_w = arr("end", ["color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session"])
     dock_block = ""
-    if ui.get("dock"):
+    dock = ui.get("dock")
+    if isinstance(dock, dict):
+        pinned = ", ".join(f'"{x}"' for x in dock.get("pinned", []))
+        dock_radius = dock.get("radius", 16)
         dock_block = f'''
 [dock]
 enabled = true
-position = "{ui.get("dock_position", "bottom")}"
+position = "{dock.get("position", "bottom")}"
 auto_hide = false
-launcher_position = "{ui.get("dock_launcher", "start")}"
-icon_size = {ui.get("dock_icon_size", 44)}
-background_opacity = {ui.get("dock_opacity", 0.82)}
+launcher_position = "{dock.get("launcher_position", "start")}"
+pinned = [ {pinned} ]
+icon_size = {dock.get("icon_size", 44)}
+background_opacity = {dock.get("background_opacity", 0.82)}
+border = "{dock.get("border", "outline_variant")}"
+border_width = {dock.get("border_width", 0.0)}
+radius = {dock_radius}
+radius_top_left = {dock_radius}
+radius_top_right = {dock_radius}
+radius_bottom_left = {dock_radius}
+radius_bottom_right = {dock_radius}
+item_spacing = {dock.get("item_spacing", 6)}
+magnification = {str(dock.get("magnification", True)).lower()}
+reserve_space = {str(dock.get("reserve_space", True)).lower()}
+compositor_blur = true
 '''
+    panel = ui.get("panel", {})
+    panel_block = ""
+    if panel:
+        panel_block = f'''
+[shell.panel]
+transparency_mode = "{panel.get("transparency", "solid")}"
+control_center_placement = "{panel.get("cc_placement", "floating")}"
+control_center_position = "{panel.get("cc_position", "auto")}"
+launcher_placement = "{panel.get("launcher_placement", "floating")}"
+launcher_position = "{panel.get("launcher_position", "center")}"
+shadow = {str(panel.get("shadow", True)).lower()}
+borders = {str(panel.get("borders", True)).lower()}
+border_color = "{panel.get("border_color", "primary")}"
+border_width = {panel.get("border_width", 1.0)}
+'''
+    cc = ui.get("control_center", {})
+    cc_hidden = ", ".join(f'"{x}"' for x in cc.get("hidden_tabs", []))
+    cc_block = f'''width = {cc.get("width", 700)}
+show_shortcut_labels = {str(cc.get("show_shortcut_labels", True)).lower()}
+hidden_tabs = [ {cc_hidden} ]
+'''
+    dw_block = ""
+    clocks = ui.get("clocks", {})
+    if clocks:
+        lines = ["[desktop_widgets]", "enabled = true", ""]
+        for wid, w in clocks.items():
+            lines += [
+                f"[desktop_widgets.widget.{wid}]",
+                'type = "clock"',
+                'output = "Virtual-1"',
+                f"cx = {w['cx']}",
+                f"cy = {w['cy']}",
+                f"box_width = {w['box_width']}",
+                f"box_height = {w['box_height']}",
+                "rotation = 0.0",
+                "enabled = true",
+                "",
+                f"[desktop_widgets.widget.{wid}.settings]",
+                f'format = "{w.get("format", "%H:%M")}"',
+                'clock_style = "digital"',
+                f'color = "{w.get("color", "#ffffff")}"',
+                f"background = {str(w.get('background', False)).lower()}",
+            ]
+            if w.get("background"):
+                lines += [
+                    f'background_color = "{w.get("background_color", "#000000")}"',
+                    f"background_opacity = {w.get('background_opacity', 0.7)}",
+                    f"background_radius = {w.get('background_radius', 16.0)}",
+                    f"background_padding = {w.get('background_padding', 10.0)}",
+                ]
+            lines += [
+                f"shadow = {str(w.get('shadow', False)).lower()}",
+                "show_seconds = false",
+                "",
+            ]
+        dw_block = "\n".join(lines) + "\n"
     return f'''# VMWM creativity - Noctalia settings ({c["name"]} theme)
 
 [shell]
@@ -461,10 +532,10 @@ corner_radius_scale = 0.0
 [shell.launcher]
 layout = "{ui.get("launcher_layout", "full")}"
 search_position = "{ui.get("launcher_search", "top")}"
-
+{panel_block}
 [control_center]
 sidebar = "{ui.get("sidebar", "compact")}"
-
+{cc_block}
 [accessibility]
 font_scale = 1.2
 
@@ -513,14 +584,10 @@ tooltip = "Screen annotation (live) · Super+Shift+D"
 [widget.annotate.actions]
 left = "annotate"
 
-# Click the palette icon to open the Hyprland theme menu (label peeks on hover)
+# Palette icon only (no hover label/tooltip): click opens the theme menu.
 [widget.themeswitch]
 type = "custom_button"
 glyph = "palette"
-label = "{c["title"]}"
-peek = true
-peek_delay_ms = 80
-tooltip = "Hyprland theme switcher · click: choose in menu · right-click: next · Super+Alt+T"
 
 [widget.themeswitch.actions]
 left = "exec vmwm-hypr-theme pick"
@@ -556,14 +623,10 @@ Super+LMB/RMB  Move / resize
 [widget.shortcuts.actions]
 left = "none"
 
-# Corner radius: click opens the radius menu (Hyprland + Noctalia + GTK)
+# Border-radius icon only (no hover label/tooltip): click opens the menu.
 [widget.radius]
 type = "custom_button"
 glyph = "border-radius"
-label = "0·4·8·12"
-peek = true
-peek_delay_ms = 80
-tooltip = "Corner radius · click: choose in menu · right-click: cycle 0 / 4 / 8 / 12 px"
 
 [widget.radius.actions]
 left = "exec vmwm-radius pick"
@@ -586,14 +649,22 @@ radius_bottom_left = {b.get("radius_bottom_left", b["radius"])}
 radius_bottom_right = {b.get("radius_bottom_right", b["radius"])}
 concave_edge_corners = {str(b.get("concave_edge_corners", False)).lower()}
 capsule = {str(b.get("capsule", False)).lower()}
+capsule_border_width = {b.get("capsule_border_width", 1.0)}
+capsule_fill = "{b.get("capsule_fill", "surface_container")}"
+capsule_opacity = {b.get("capsule_opacity", 1.0)}
+capsule_padding = {b.get("capsule_padding", 6.0)}
+capsule_thickness = {b.get("capsule_thickness", 0.76)}
 background_opacity = {b["opacity"]}
 border = "{b["border"]}"
 border_width = {b["border_width"]}
 shadow = {str(b["shadow"]).lower()}
+compositor_blur = {str(b.get("compositor_blur", True)).lower()}
+contact_shadow = {str(b.get("contact_shadow", False)).lower()}
+hover_highlight = {str(b.get("hover_highlight", True)).lower()}
 start = [ {start_w} ]
 center = [ {center_w} ]
 end = [ {end_w} ]
-{dock_block}'''
+{dock_block}{dw_block}'''
 
 
 
@@ -1055,9 +1126,11 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                   shadow_color="0x66000000", bezier=0.9, speed=4),
         bar=dict(position="bottom", thickness=42, padding=16, spacing=12,
                  margin_ends=220, margin_edge=14, radius=21,
-                 opacity=0.72, border="#8be9c7", border_width=1.0, shadow=True, capsule=True,
+                 opacity=0.56, border="#8be9c7", border_width=1.0, shadow=True, capsule=True,
+                 capsule_fill="surface_container", capsule_opacity=0.62, capsule_padding=8.0,
+                 capsule_thickness=0.82, compositor_blur=True, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["color_picker", "screenshot", "themeswitch", "network", "session"]),
+                 end=["color_picker", "screenshot", "themeswitch", "control-center", "session"]),
         foot=dict(alpha=0.84, term_bg="#07111a", term_fg="#e6f5ff", term_cursor="#8be9c7",
                   term_cursor_text="#07111a", term_sel_bg="#1c5b54", term_sel_fg="#ecfff8",
                   ansi_normal=N_AURORA, ansi_bright=B_AURORA),
@@ -1088,9 +1161,11 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                   shadow_color="0x26000000", bezier=0.9, speed=4),
         bar=dict(position="left", thickness=52, padding=12, spacing=10,
                  margin_ends=170, margin_edge=16, radius=26,
-                 opacity=0.80, border="#ffffff", border_width=1.0, shadow=True, capsule=True,
+                 opacity=0.78, border="#ffffff", border_width=1.0, shadow=True, capsule=True,
+                 capsule_fill="surface_container", capsule_opacity=0.72, capsule_padding=7.0,
+                 capsule_thickness=0.84, compositor_blur=True, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["themeswitch", "radius", "network", "session"]),
+                 end=["themeswitch", "radius", "control-center", "network", "session"]),
         foot=dict(alpha=0.92, term_bg="#fff7f8", term_fg="#2c1f23", term_cursor="#c85a7c",
                   term_cursor_text="#fff7f8", term_sel_bg="#ffd6e4", term_sel_fg="#401526",
                   ansi_normal=N_SAKURA, ansi_bright=B_SAKURA),
@@ -1121,9 +1196,10 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                   shadow_color="0x88000000", bezier=0.9, speed=4),
         bar=dict(position="right", thickness=50, padding=12, spacing=12,
                  margin_ends=90, margin_edge=16, radius=14,
-                 opacity=0.96, border="#f0a85a", border_width=1.0, shadow=True, capsule=False,
+                 opacity=0.90, border="#f0a85a", border_width=1.0, shadow=True, capsule=False,
+                 capsule_fill="surface_container", compositor_blur=True, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["themeswitch", "radius", "network", "session"]),
+                 end=["themeswitch", "radius", "control-center", "network", "session"]),
         foot=dict(alpha=0.88, term_bg="#14110e", term_fg="#f0dcc6", term_cursor="#f0a85a",
                   term_cursor_text="#14110e", term_sel_bg="#5c3a1a", term_sel_fg="#ffe8d1",
                   ansi_normal=N_SOL, ansi_bright=B_SOL),
@@ -1154,9 +1230,11 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                   shadow_color="0x33000000", bezier=0.9, speed=4),
         bar=dict(position="top", thickness=36, padding=18, spacing=14,
                  margin_ends=360, margin_edge=16, radius=18,
-                 opacity=0.96, border="#1e1c18", border_width=1.5, shadow=True, capsule=True,
+                 opacity=0.94, border="#1e1c18", border_width=1.5, shadow=True, capsule=True,
+                 capsule_fill="surface_container", capsule_opacity=0.94, capsule_padding=6.0,
+                 capsule_thickness=0.80, compositor_blur=False, contact_shadow=True,
                  start=["launcher", "workspaces"], center=["clock"],
-                 end=["color_picker", "themeswitch", "radius", "network", "session"]),
+                 end=["color_picker", "themeswitch", "control-center", "radius", "network", "session"]),
         foot=dict(alpha=0.96, term_bg="#f4efe6", term_fg="#1e1c18", term_cursor="#1f4fd1",
                   term_cursor_text="#f4efe6", term_sel_bg="#d7e0ff", term_sel_fg="#0a1a55",
                   ansi_normal=N_ATELIER, ansi_bright=B_ATELIER),
@@ -1389,7 +1467,22 @@ shadow = true
     ),
     "aurora": dict(
         anim=dict(enabled=False),
-        ui=dict(launcher_layout="full", launcher_search="top", sidebar="compact"),
+        ui=dict(
+            launcher_layout="full", launcher_search="top", sidebar="compact",
+            panel=dict(transparency="glass", cc_placement="floating", cc_position="top-right",
+                       launcher_placement="floating", launcher_position="center",
+                       shadow=True, borders=True, border_color="primary", border_width=1.0),
+            control_center=dict(width=520, show_shortcut_labels=False, hidden_tabs=["weather"]),
+            dock=dict(position="left", launcher_position="start",
+                      pinned=["foot.desktop", "yazi.desktop", "thunar.desktop", "ladybird.desktop"],
+                      icon_size=42, background_opacity=0.58, border="#8be9c7", border_width=1.0,
+                      radius=24, item_spacing=8, magnification=True, reserve_space=True),
+            clocks={
+                "hero_time": dict(cx=1080.0, cy=655.0, box_width=380.0, box_height=130.0,
+                                  format="%H:%M", color="#8be9c7", background=False, shadow=True),
+                "hero_date": dict(cx=1080.0, cy=735.0, box_width=380.0, box_height=48.0,
+                                  format="%A, %d %B", color="#d6fff2", background=False, shadow=True),
+            }),
         lock=dict(
             transition='[ "fade" ]', duration=0, tint_color="#040b11",
             tint_intensity=0.55, blur_intensity=0.55,
@@ -1432,7 +1525,24 @@ shadow = true
     ),
     "sakura": dict(
         anim=dict(enabled=False),
-        ui=dict(launcher_layout="simple", launcher_search="bottom", sidebar="compact"),
+        ui=dict(
+            launcher_layout="simple", launcher_search="bottom", sidebar="compact",
+            panel=dict(transparency="soft", cc_placement="floating", cc_position="bottom-right",
+                       launcher_placement="floating", launcher_position="center",
+                       shadow=True, borders=True, border_color="primary", border_width=1.0),
+            control_center=dict(width=500, show_shortcut_labels=False, hidden_tabs=["weather"]),
+            dock=dict(position="right", launcher_position="end",
+                      pinned=["foot.desktop", "yazi.desktop", "thunar.desktop", "ladybird.desktop"],
+                      icon_size=42, background_opacity=0.78, border="#ffffff", border_width=1.0,
+                      radius=24, item_spacing=8, magnification=True, reserve_space=True),
+            clocks={
+                "hero_time": dict(cx=1030.0, cy=655.0, box_width=380.0, box_height=130.0,
+                                  format="%H:%M", color="#c85a7c", background=True,
+                                  background_color="#fff7f8", background_opacity=0.80,
+                                  background_radius=24.0, background_padding=10.0, shadow=False),
+                "hero_date": dict(cx=1030.0, cy=735.0, box_width=380.0, box_height=48.0,
+                                  format="%A, %d %B", color="#5d494f", background=False, shadow=False),
+            }),
         lock=dict(
             transition='[ "fade" ]', duration=0, tint_color="#fff7f8",
             tint_intensity=0.55, blur_intensity=0.55,
@@ -1475,8 +1585,24 @@ shadow = false
     ),
     "solstice": dict(
         anim=dict(enabled=False),
-        ui=dict(launcher_layout="full", sidebar="full", dock=True,
-                dock_position="bottom", dock_launcher="end", dock_icon_size=46, dock_opacity=0.80),
+        ui=dict(
+            launcher_layout="full", sidebar="full",
+            panel=dict(transparency="glass", cc_placement="floating", cc_position="center-right",
+                       launcher_placement="floating", launcher_position="center",
+                       shadow=True, borders=True, border_color="primary", border_width=1.0),
+            control_center=dict(width=560, show_shortcut_labels=True, hidden_tabs=["weather"]),
+            dock=dict(position="bottom", launcher_position="end",
+                      pinned=["foot.desktop", "yazi.desktop", "thunar.desktop", "ladybird.desktop"],
+                      icon_size=44, background_opacity=0.82, border="#f0a85a", border_width=1.0,
+                      radius=18, item_spacing=8, magnification=True, reserve_space=True),
+            clocks={
+                "hero_time": dict(cx=240.0, cy=650.0, box_width=360.0, box_height=130.0,
+                                  format="%H:%M", color="#f0a85a", background=True,
+                                  background_color="#1a1410", background_opacity=0.72,
+                                  background_radius=18.0, background_padding=10.0, shadow=True),
+                "hero_date": dict(cx=240.0, cy=735.0, box_width=360.0, box_height=48.0,
+                                  format="%A, %d %B", color="#f5e9dc", background=False, shadow=True),
+            }),
         lock=dict(
             transition='[ "fade" ]', duration=0, tint_color="#100c09",
             tint_intensity=0.55, blur_intensity=0.35,
@@ -1519,7 +1645,22 @@ shadow = true
     ),
     "atelier": dict(
         anim=dict(enabled=False),
-        ui=dict(launcher_layout="simple", launcher_search="top", sidebar="none"),
+        ui=dict(
+            launcher_layout="simple", launcher_search="top", sidebar="none",
+            panel=dict(transparency="soft", cc_placement="floating", cc_position="top-right",
+                       launcher_placement="floating", launcher_position="center",
+                       shadow=True, borders=True, border_color="primary", border_width=1.5),
+            control_center=dict(width=480, show_shortcut_labels=False, hidden_tabs=["weather"]),
+            dock=dict(position="left", launcher_position="end",
+                      pinned=["foot.desktop", "yazi.desktop", "thunar.desktop", "ladybird.desktop"],
+                      icon_size=42, background_opacity=0.90, border="#1e1c18", border_width=1.5,
+                      radius=12, item_spacing=6, magnification=False, reserve_space=True),
+            clocks={
+                "hero_time": dict(cx=1060.0, cy=650.0, box_width=380.0, box_height=130.0,
+                                  format="%H:%M", color="#1f4fd1", background=False, shadow=False),
+                "hero_date": dict(cx=1060.0, cy=735.0, box_width=380.0, box_height=48.0,
+                                  format="%A, %d %B", color="#e2522e", background=False, shadow=False),
+            }),
         lock=dict(
             transition='[ "fade" ]', duration=0, tint_color="#f4efe6",
             tint_intensity=0.55, blur_intensity=0.25,
@@ -1600,7 +1741,7 @@ def build():
         colors.update(t["palette"])
         colors["name"] = name
         (d / "palette.json").write_text(json.dumps(palette_v2(t["palette_base"], colors), indent=2) + "\n")
-        (d / "noctalia-settings.toml").write_text(noctalia_settings({**t, "bar": t["bar"]}))
+        (d / "noctalia-settings.toml").write_text(noctalia_settings({**t, "bar": t["bar"]}).rstrip() + "\n")
         (d / "hyprland.lua").write_text(hyprland_lua({**t, "hypr": t["hypr"]}))
         (d / "foot.ini").write_text(foot_ini({**t, **t["foot"], "name": name}))
         (d / "starship.toml").write_text(t["starship"])

@@ -11,6 +11,9 @@ search_position = "top"
 
 [control_center]
 sidebar = "compact"
+width = 700
+show_shortcut_labels = true
+hidden_tabs = [  ]
 
 [accessibility]
 font_scale = 1.2
@@ -116,14 +119,10 @@ tooltip = "Screen annotation (live) · Super+Shift+D"
 [widget.annotate.actions]
 left = "annotate"
 
-# Click the palette icon to open the Hyprland theme menu (label peeks on hover)
+# Palette icon only (no hover label/tooltip): click opens the theme menu.
 [widget.themeswitch]
 type = "custom_button"
 glyph = "palette"
-label = "old era"
-peek = true
-peek_delay_ms = 80
-tooltip = "Hyprland theme switcher · click: choose in menu · right-click: next · Super+Alt+T"
 
 [widget.themeswitch.actions]
 left = "exec vmwm-hypr-theme pick"
@@ -159,14 +158,10 @@ Super+LMB/RMB  Move / resize
 [widget.shortcuts.actions]
 left = "none"
 
-# Corner radius: click opens the radius menu (Hyprland + Noctalia + GTK)
+# Border-radius icon only (no hover label/tooltip): click opens the menu.
 [widget.radius]
 type = "custom_button"
 glyph = "border-radius"
-label = "0·4·8·12"
-peek = true
-peek_delay_ms = 80
-tooltip = "Corner radius · click: choose in menu · right-click: cycle 0 / 4 / 8 / 12 px"
 
 [widget.radius.actions]
 left = "exec vmwm-radius pick"
@@ -189,10 +184,18 @@ radius_bottom_left = 0
 radius_bottom_right = 0
 concave_edge_corners = false
 capsule = false
+capsule_border_width = 1.0
+capsule_fill = "surface_container"
+capsule_opacity = 1.0
+capsule_padding = 6.0
+capsule_thickness = 0.76
 background_opacity = 0.96
 border = "#ffb347"
 border_width = 2.0
 shadow = true
+compositor_blur = true
+contact_shadow = false
+hover_highlight = true
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
 end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session" ]
