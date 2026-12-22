@@ -56,12 +56,11 @@ everywhere: Hyprland windows, Noctalia panels/bar/launcher
 (`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across theme
 switches and sessions (default 8 px).
 
-Each theme is registered as a **Wayland session** for the Ly display manager
-(`Hyprland · hacker (creativity)`, `Hyprland · bw (creativity)`, …); these theme
-sessions are the only Hyprland choices at login (the plain non-theme entry is
-removed), alongside Wayfire (Noctalia), **SomeWM** (AwesomeWM-style Lua
-desktop) and the minimal **dwl** session (no Noctalia: dwlb bar + wmenu search,
-lowest RAM).
+Ly shows a **single `Hyprland` session entry**: it starts in the **bw** theme
+(`vmwm-session hyprland bw`) and themes are switched live inside the session
+(the old per-theme entries are removed). The other login choices are Wayfire
+(Noctalia), **SomeWM** (AwesomeWM-style Lua desktop) and the minimal **dwl**
+session (no Noctalia: dwlb bar + wmenu search, lowest RAM).
 
 ## Files
 
@@ -114,13 +113,15 @@ Inside the guest:
   right click = previous theme; hover peeks the current theme name.
 - **Shortcut**: `Super+Alt+T` = next theme.
 - **Radius widget**: icon on the bar → click cycles corner radius 0 / 4 / 8 / 12 px (Hyprland + Noctalia + GTK apps).
-- **Ly display manager**: pick any compositor or creativity theme session at boot.
+- **Ly display manager**: pick **Hyprland** (opens in bw), Wayfire, SomeWM or dwl at boot.
 
 The switcher writes the chosen theme to `~/.config/vmwm-creativity/theme`,
-reloads Hyprland, restarts Noctalia (new palette/mode/bar/lock screen), sets
-the theme wallpaper via `noctalia msg wallpaper-set` and re-applies the saved
-corner radius everywhere. Lock the session with `noctalia msg session lock` (any key unlocks
-during the 30 s grace window).
+pre-seeds Noctalia's persisted wallpaper/palette with `vmwm-noctalia-state`
+before restarting it (so there is no flash of the previous image), reloads
+Hyprland, restarts Noctalia (new palette/mode/bar/lock screen, stretched
+wallpaper), sets the theme wallpaper via `noctalia msg wallpaper-set` and
+re-applies the saved corner radius everywhere. Lock the session with
+`noctalia msg session lock` (any key unlocks during the 30 s grace window).
 
 ## Screenshots
 

@@ -21,6 +21,21 @@ LOG="$HOME/vmwm-autostart.log"
 {
   echo "== vmwm-autostart for $WM (background: $BG, theme: ${THEME:-default}) at $(date -Is)"
 
+  # Pre-seed Noctalia's persisted wallpaper/palette state before starting it,
+  # so the first frame already shows the target image (no old-image flash).
+  if [[ -n "$THEME" && -d "$THEME_DIR" ]]; then
+    target_wall="$THEME_DIR/wallpaper.png"
+    target_palette="$THEME"
+    target_mode="$(tr -d '[:space:]' < "$THEME_DIR/mode" 2>/dev/null || echo dark)"
+  else
+    target_wall="$WALL"
+    target_palette="vmwm"
+    target_mode="dark"
+  fi
+  if command -v vmwm-noctalia-state >/dev/null 2>&1; then
+    vmwm-noctalia-state "$target_wall" "$target_palette" "$target_mode" >/dev/null 2>&1 || true
+  fi
+
   # 1) Noctalia shell (native Wayland shell, single instance)
   if ! pgrep -x noctalia >/dev/null 2>&1; then
     noctalia -d

@@ -72,7 +72,7 @@ current_theme() {
   for x in "${THEME_LIST[@]}"; do
     if [[ "$x" == "$t" ]]; then printf '%s\n' "$t"; return 0; fi
   done
-  printf '%s\n' "${THEME_LIST[0]}"
+  printf 'bw\n'
 }
 
 arg="${1:-next}"
@@ -129,6 +129,11 @@ if [[ -f "$STATE_TOML" ]]; then
     /^[[:space:]]*\[/ { skip = 0 }
     !skip { print }
   ' "$STATE_TOML" > "$STATE_TOML.tmp" && mv "$STATE_TOML.tmp" "$STATE_TOML"
+fi
+# Pre-seed Noctalia's state so the restarted shell paints the new theme
+# wallpaper/palette immediately (no flash of the previous image).
+if command -v vmwm-noctalia-state >/dev/null 2>&1; then
+  vmwm-noctalia-state "$src/wallpaper.png" "$target" "$mode" >/dev/null 2>&1 || true
 fi
 pkill -x noctalia >/dev/null 2>&1 || true
 for _ in $(seq 1 25); do

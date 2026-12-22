@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Update Noctalia's persisted state before it starts so a session/theme
+# switch paints the target wallpaper (and palette/mode) from the first frame
+# instead of flashing the previous image and then changing.
+# Usage: vmwm-noctalia-state <wallpaper-path> [palette] [mode]
+set -u
+wp="${1:-}"
+[[ -n "$wp" ]] || exit 0
+palette="${2:-}"
+mode="${3:-}"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml"
+mkdir -p "$(dirname "$STATE")"
+tmp="$STATE.tmp.$$"
+
+if [[ -f "$STATE" ]]; then
+  awk -v wp="$wp" -v palette="$palette" -v mode="$mode" '
+    /^[[:space:]]*\[/ {
+      line=$0
+      sub(/^[[:space:]]+/, "", line)
+      in_wp = (line ~ /^\[wallpaper(\.|\])/)
+      in_theme = (line == "[theme]")
+      print
+      next
+    }
+    in_wp && /^[[:space:]]*path[[:space:]]*=/ {
+      print "path = \"" wp "\""
+      next
+    }
+    in_theme && palette != "" && /^[[:space:]]*custom_palette[[:space:]]*=/ {
+      print "custom_palette = \"" palette "\""
+      next
+    }
+    in_theme && mode != "" && /^[[:space:]]*mode[[:space:]]*=/ {
+      print "mode = \"" mode "\""
+      next
+    }
+    in_theme && /^[[:space:]]*source[[:space:]]*=/ {
+      print "source = \"custom\""
+      next
+    }
+    { print }
+  ' "$STATE" > "$tmp" || { rm -f "$tmp"; exit 0; }
+else
+  : > "$tmp"
+fi
+
+if ! grep -q '^[[:space:]]*\[wallpaper\.default\]' "$tmp"; then
+  printf '\n[wallpaper.default]\npath = "%s"\n' "$wp" >> "$tmp"
+fi
+if ! grep -q '^[[:space:]]*\[wallpaper\.last\]' "$tmp"; then
+  printf '\n[wallpaper.last]\npath = "%s"\n' "$wp" >> "$tmp"
+fi
+if ! grep -q '^[[:space:]]*\[theme\]' "$tmp"; then
+  {
+    printf '\n[theme]\nsource = "custom"\n'
+    [[ -n "$palette" ]] && printf 'custom_palette = "%s"\n' "$palette"
+    [[ -n "$mode" ]] && printf 'mode = "%s"\n' "$mode"
+  } >> "$tmp"
+fi
+mv "$tmp" "$STATE"

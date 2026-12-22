@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the two extra lab wallpapers (nature + black & white tree).
+"""Generate the black & white tree lab wallpaper.
 
 Run from the lab: python3 scripts/make-wallpapers.py
-Outputs: shared/wallpapers/nature.png, shared/wallpapers/bw-tree.png
+Outputs: shared/wallpapers/bw-tree.png
+
+`shared/wallpapers/nature.png` is a real Wikimedia Commons photograph (see
+creativity/SOURCES.md); it is intentionally NOT generated or overwritten here.
 """
 import math
 import random
@@ -40,6 +43,8 @@ def vertical_gradient(size, stops):
 
 
 def make_nature():
+    # Legacy procedural generator kept for reference only; never called because
+    # nature.png is the downloaded Moraine Lake photo.
     random.seed(7)
     horizon = 470
     img = vertical_gradient(
@@ -255,6 +260,5 @@ def make_bw_tree():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    make_nature()
     make_bw_tree()
-    print("wallpapers written to", OUT)
+    print("wallpaper written to", OUT / "bw-tree.png")

@@ -32,6 +32,7 @@ sudo install -Dm755 "$STAGE/bin/vmwm-autostart" /usr/local/bin/vmwm-autostart
 sudo install -Dm755 "$STAGE/bin/vmwm-use"       /usr/local/bin/vmwm-use
 sudo install -Dm755 "$STAGE/bin/vmwm-bg"        /usr/local/bin/vmwm-bg
 sudo install -Dm755 "$STAGE/bin/vmwm-radius"    /usr/local/bin/vmwm-radius
+sudo install -Dm755 "$STAGE/bin/vmwm-noctalia-state" /usr/local/bin/vmwm-noctalia-state
 sudo install -Dm755 "$STAGE/bin/vmwm-dwl-start" /usr/local/bin/vmwm-dwl-start
 # Minimal dwl + dwlb binaries (prebuilt x86_64, built from vendor sources)
 if [[ -x "$STAGE/prebuilt/dwl" && -x "$STAGE/prebuilt/dwlb" ]]; then
@@ -77,9 +78,8 @@ sudo install -m644 "$HOME/.config/gtk-3.0/settings.ini" /usr/local/share/vmwm/de
 sudo install -m644 "$HOME/.config/gtk-3.0/gtk.css"      /usr/local/share/vmwm/default-configs/gtk3.css
 
 # Register the VMWM lab Wayland sessions (all compositors in the same VM).
-# The plain, non-theme Hyprland entry is hidden: the creativity Hyprland
-# theme sessions (installed by creativity/install-creativity.sh in
-# /usr/local/share/wayland-sessions) are the only Hyprland choices in Ly.
+# Only one Hyprland entry is exposed, named "Hyprland": it starts in the bw
+# theme (/usr/local/bin/vmwm-session hyprland bw) and themes are switched live.
 if [[ -d "$STAGE/wayland-sessions" ]]; then
   sudo mkdir -p /usr/share/wayland-sessions
   sudo cp -a "$STAGE/wayland-sessions/." /usr/share/wayland-sessions/
@@ -92,6 +92,18 @@ sudo rm -f /usr/share/wayland-sessions/hyprland.desktop \
            /usr/share/wayland-sessions/niri.desktop \
            /usr/share/wayland-sessions/labwc.desktop \
            /usr/local/share/wayland-sessions/somewm.desktop
+sudo rm -f /usr/local/share/wayland-sessions/vmwm-hyprland*.desktop
+sudo mkdir -p /usr/local/share/wayland-sessions
+sudo tee /usr/local/share/wayland-sessions/vmwm-hyprland.desktop >/dev/null <<'SESSION'
+[Desktop Entry]
+Name=Hyprland
+Comment=VMWM Hyprland session — starts in the bw theme; switch live with Super+Alt+T or the palette icon
+Exec=/usr/local/bin/vmwm-session hyprland bw
+Type=Application
+DesktopNames=Hyprland
+Keywords=tiling;wayland;compositor;vmwm;creativity;
+SESSION
+sudo chmod 644 /usr/local/share/wayland-sessions/vmwm-hyprland.desktop
 rm -rf "$HOME/.config/river"
 
 # fish as the login/interactive shell (tty1 autostart hook lives in config.fish)
@@ -113,8 +125,8 @@ if command -v localectl >/dev/null 2>&1; then
   sudo localectl set-x11-keymap fr pc105 azerty >/dev/null 2>&1 || true
 fi
 
-# Display manager: Ly (minimal TUI DM listing every Wayland compositor and
-# every creativity Hyprland theme). Fallback to tty1 autologin if unavailable.
+# Display manager: Ly (minimal TUI DM listing Hyprland, Wayfire, dwl and
+# SomeWM). Fallback to tty1 autologin if unavailable.
 if ! command -v ly-dm >/dev/null 2>&1; then
   sudo pacman -S --needed --noconfirm ly >/dev/null 2>&1 || true
 fi

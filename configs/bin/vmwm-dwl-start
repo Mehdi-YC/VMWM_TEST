@@ -20,7 +20,8 @@ for dir in "${XDG_DATA_HOME:-$HOME/.local/share}/vmwm/wallpapers" /usr/local/sha
 done
 swaybg_pid=""
 if [ -n "$wall" ] && command -v swaybg >/dev/null 2>&1; then
-  swaybg -i "$wall" -m fill </dev/null >/dev/null 2>&1 &
+  # Stretch to the full output (slight distortion is fine; no letterboxing).
+  swaybg -i "$wall" -m stretch </dev/null >/dev/null 2>&1 &
   swaybg_pid=$!
 fi
 

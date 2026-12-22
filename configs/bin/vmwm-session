@@ -16,6 +16,11 @@ fi
 DEFAULTS="$SHARE/default-configs"
 THEMES="$SHARE/creativity/themes"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+# A Hyprland session without an explicit theme starts in the bw (b&w) theme;
+# themes can then be switched live inside the session.
+if [[ "$WM" == "hyprland" && -z "$THEME" && -d "$THEMES/bw" ]]; then
+  THEME="bw"
+fi
 
 restore_defaults() {
   [[ -d "$DEFAULTS" ]] || return 0

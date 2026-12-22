@@ -83,6 +83,10 @@ beautiful.init(gears.filesystem.get_themes_dir() .. theme_name .. "/theme.lua")
 -- Lab compact wibar: a bit smaller than the default 32 px bar.
 beautiful.wibar_height = dpi(24)
 beautiful.font = "sans 9"
+-- SNI tray icons: SomeWM's icon lookup defaults to hicolor, which lacks most
+-- app icons (e.g. udiskie's drive icon). Use Adwaita and space the icons a bit.
+beautiful.icon_theme = "Adwaita"
+beautiful.systray_icon_spacing = dpi(4)
 
 -- Setup the menu/launcher with an "s" instead of AwesomeWM's "a".
 -- Same blocky style as beautiful.theme_assets.gen_awesome_name (the "s" letter
@@ -147,7 +151,9 @@ awful.input.natural_scrolling = 0
 -- wallpapers natively, so don't run mako/dunst or a wallpaper daemon.
 -- awful.spawn.once("nm-applet")        -- network tray
 -- awful.spawn.once("blueman-applet")   -- bluetooth tray
--- awful.spawn.once("udiskie --tray")   -- auto-mount removable drives
+-- SomeWM is a StatusNotifierHost; udiskie provides a live tray icon (and
+-- auto-mounts removable drives) so the wibar tray is populated after login.
+awful.spawn.once("udiskie --tray")
 
 -- Auto-lock after N seconds of idle.
 -- awesome.set_idle_timeout("auto-lock", 600, function() awesome.lock() end)
@@ -240,18 +246,35 @@ screen.connect_signal("request::wallpaper", function(s)
     end
     if probe then
         probe:close()
+        -- Stretch the wallpaper to the full output (no letterboxing when the
+        -- image/output aspect ratio differs slightly, e.g. 16:10 on 16:9).
+        local surf = nil
+        local ok, loaded = pcall(gears.surface.load_uncached, wp)
+        if ok and loaded then
+            local sw, sh = gears.surface.get_size(loaded)
+            local w, h = s.geometry.width, s.geometry.height
+            if sw and sh and sw > 0 and sh > 0 and w > 0 and h > 0 then
+                local okc, cairo = pcall(require, "lgi")
+                if okc and cairo and cairo.cairo then
+                    local out = cairo.cairo.ImageSurface(cairo.cairo.Format.ARGB32, w, h)
+                    local cr = cairo.cairo.Context(out)
+                    cr:scale(w / sw, h / sh)
+                    cr:set_source_surface(loaded, 0, 0)
+                    cr.operator = cairo.cairo.Operator.SOURCE
+                    cr:paint()
+                    out:flush()
+                    surf = out
+                end
+            end
+        end
         awful.wallpaper {
             screen = s,
             widget = {
-                {
-                    image     = wp,
-                    upscale   = true,
-                    downscale = true,
-                    widget    = wibox.widget.imagebox,
-                },
-                valign = "center",
-                halign = "center",
-                widget = wibox.container.place,
+                image     = surf or wp,
+                resize    = true,
+                upscale   = true,
+                downscale = true,
+                widget    = wibox.widget.imagebox,
             }
         }
         return

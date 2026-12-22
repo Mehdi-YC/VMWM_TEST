@@ -14,7 +14,8 @@
 #   --extra-wms       also install Wayfire + Noctalia, SomeWM and minimal dwl
 #                     (dwl + dwlb bar + wmenu search, no Noctalia)
 #   --theme NAME      initial creativity theme (hacker|bw|simple|old-era|
-#                     default, default: bw)
+#                     default, default: bw; the Hyprland login entry always
+#                     opens in bw and themes switch live inside)
 #   --monitor NAME    force the Noctalia output connector (default: detected
 #                     from Hyprland/DRM, fallback eDP-1)
 #   --kb-layout L     override the keyboard layout (default: fr)
@@ -59,7 +60,7 @@ info() { printf '%s==>%s %s\n' "$C_INFO" "$C_OFF" "$*"; }
 warn() { printf '%s[!]%s %s\n' "$C_WARN" "$C_OFF" "$*" >&2; }
 die()  { printf '%serror:%s %s\n' "$C_ERR" "$C_OFF" "$*" >&2; exit 1; }
 
-usage() { sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -143,7 +144,8 @@ if [[ "$PM" == "pacman" ]]; then
                gdk-pixbuf2 librsvg glib2 dbus wayland wayland-protocols
                libinput libxkbcommon pixman libdrm seatd libdisplay-info
                libliftoff hwdata mesa libglvnd lcms2 xorg-xwayland libxcb
-               xcb-util xcb-util-wm xcb-util-renderutil xcb-util-errors)
+               xcb-util xcb-util-wm xcb-util-renderutil xcb-util-errors
+               udiskie libappindicator-gtk3)
   LY_PKG=(ly)
 else
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
@@ -165,7 +167,8 @@ else
                libdisplay-info-devel libliftoff-devel lcms2-devel hwdata
                xorg-x11-server-Xwayland xorg-x11-server-Xwayland-devel
                libxcb-devel xcb-util-devel xcb-util-wm-devel
-               xcb-util-renderutil-devel xcb-util-errors-devel)
+               xcb-util-renderutil-devel xcb-util-errors-devel
+               udiskie libappindicator-gtk3)
   LY_PKG=(ly)
 fi
 
@@ -507,6 +510,7 @@ install_user_files() {
   install -m755 "$REPO_DIR/configs/bin/vmwm-autostart"     "$BIN/vmwm-autostart"
   install -m755 "$REPO_DIR/creativity/theme-switcher.sh"   "$BIN/vmwm-hypr-theme"
   install -m755 "$REPO_DIR/configs/bin/vmwm-radius"        "$BIN/vmwm-radius"
+  install -m755 "$REPO_DIR/configs/bin/vmwm-noctalia-state" "$BIN/vmwm-noctalia-state"
   install -m755 "$REPO_DIR/configs/bin/vmwm-dwl-start"     "$BIN/vmwm-dwl-start"
 
   # Main configs (existing files are backed up with .bak.<timestamp>)
@@ -594,15 +598,11 @@ install_user_files() {
   fi
 
   # User-level Wayland sessions (Ly picks these up when configured by --with-ly):
-  # only the theme-aware Hyprland sessions are exposed (no plain duplicate).
-  rm -f "$DATA/wayland-sessions/vmwm-hyprland.desktop"
-  local t
-  for t in hacker bw simple old-era; do
-    [[ -d "$SHARE/creativity/themes/$t" ]] || continue
-    write_wayland_session "$DATA/wayland-sessions/vmwm-hyprland-$t.desktop" \
-      "Hyprland · $t (creativity)" "VMWM creativity Hyprland session — $t theme + Noctalia" \
-      "$BIN/vmwm-session hyprland $t"
-  done
+  # a single "Hyprland" entry that starts in bw and switches themes live.
+  rm -f "$DATA/wayland-sessions"/vmwm-hyprland*.desktop
+  write_wayland_session "$DATA/wayland-sessions/vmwm-hyprland.desktop" \
+    "Hyprland" "VMWM Hyprland session — starts in the bw theme; switch live with Super+Alt+T or the palette icon" \
+    "$BIN/vmwm-session hyprland bw"
   if [[ "$EXTRA_WMS" -eq 1 ]]; then
     # Build dwl + dwlb from the pinned upstream revisions with the lab configs.
     info "building minimal dwl + dwlb (pinned upstream, lab config)"
@@ -691,7 +691,7 @@ if [[ "$WITH_LY" -eq 1 ]]; then
       $SUDO systemctl daemon-reload
       $SUDO systemctl enable ly@tty1.service >/dev/null 2>&1 || warn "could not enable ly@tty1"
       $SUDO systemctl mask getty@tty1.service >/dev/null 2>&1 || true
-      info "Ly configured: pick a Hyprland creativity theme session at login"
+      info "Ly configured: pick Hyprland at login (starts in bw; switch themes inside)"
     fi
   fi
 fi
@@ -703,13 +703,13 @@ echo
 info "Done."
 cat <<EOF
   Configs     : $CFG/{hypr,noctalia,foot,yazi,gtk-3.0,fish,somewm,starship.toml,wayfire.ini}
-  Scripts     : $BIN/{vmwm-session,vmwm-autostart,vmwm-hypr-theme,vmwm-radius,vmwm-dwl-start}
+  Scripts     : $BIN/{vmwm-session,vmwm-autostart,vmwm-hypr-theme,vmwm-radius,vmwm-noctalia-state,vmwm-dwl-start}
   Themes      : $SHARE/creativity/themes  (active: $THEME)
-  Sessions    : $DATA/wayland-sessions/vmwm-hyprland*.desktop
+  Sessions    : $DATA/wayland-sessions/vmwm-hyprland.desktop  (single "Hyprland" entry, starts in bw)
   Next steps  :
     1. Ensure $BIN is in your PATH (fish config already adds it).
-    2. Log out, then pick a "Hyprland · <theme> (creativity)" session in your
-       display manager, or run: $BIN/vmwm-session hyprland <theme>
+    2. Log out, then pick "Hyprland" in your display manager, or run:
+       $BIN/vmwm-session hyprland bw
     3. Switch themes live: vmwm-hypr-theme next   (or Super+Alt+T in Hyprland)
     4. Tools: thunar (Super+F), opencode, podman, podman-compose,
        lazydocker (DOCKER_HOST is set in fish when podman.socket is active)

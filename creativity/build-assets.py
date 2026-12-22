@@ -449,7 +449,7 @@ mode = "{c["mode"]}"
 
 [wallpaper]
 enabled = true
-fill_mode = "crop"
+fill_mode = "stretch"
 transition_duration = 300.0
 transition_on_startup = false
 

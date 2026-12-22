@@ -4,7 +4,7 @@ Self-contained Arch Linux VM lab for trying four Wayland setups with the
 **same minimal app set** and the **same shortcuts as the host Hyprland config**
 (`~/.config/hypr/hyprland.lua`):
 
-- **Hyprland + Noctalia** (creativity theme sessions only)
+- **Hyprland + Noctalia** (single **Hyprland** login entry, opens in the **bw** theme; switch themes live inside)
 - **Wayfire + Noctalia**
 - **dwl** (minimal: dwlb bar + wmenu search, no Noctalia, lowest RAM)
 - **SomeWM** (AwesomeWM-style Lua desktop with its own wibar)
@@ -43,14 +43,15 @@ Every creativity theme also has its own lock screen
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
 4 themes (`hacker`, `bw`, `simple`, `old-era`) built without adding any
-package; the main-branch Hyprland/Noctalia configs stay as they are. Switch
+package; the main-branch Hyprland/Noctalia configs stay as they are. Ly shows a
+single **Hyprland** entry that always opens into the **bw** theme; switch
 inside the VM with `vmwm-hypr-theme [next|prev|<theme>]`, the Noctalia palette
 icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
 
 ## Status
 
 - [x] Arch cloud image downloaded + SHA256 verified, provisioned frozen template `base_completed.qcow2`
-- [x] 4 compositors: Hyprland (creativity theme sessions only), Wayfire (Noctalia), minimal **dwl** (dwl + dwlb bar + wmenu search, no Noctalia), and **SomeWM** 2.1.0 (Lua desktop, built from source)
+- [x] 4 compositors: Hyprland (single **Hyprland** entry, starts in bw, live theme switcher), Wayfire (Noctalia), minimal **dwl** (dwl + dwlb bar + wmenu search, no Noctalia), and **SomeWM** 2.1.0 (Lua desktop with system tray, built from source)
 - [x] Minimal apps: foot, fish + starship, fastfetch, yazi, helix, rustup, **bun 1.5.0**, **Ladybird** 2026.51.2 (AppImage), htop, thunar
 - [x] Dev/containers: opencode (+ripgrep), git, podman (rootless), podman-compose, lazydocker
 - [x] French AZERTY (`fr`/`azerty`) keyboard in every compositor, creativity theme, Hyprland main config, SomeWM and Ly/console
@@ -80,7 +81,7 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | `configs/` | source of truth: fish, foot, starship, Noctalia (settings + palette), Hyprland, Wayfire, SomeWM, dwl/dwlb compile-time configs |
 | `vendor/` | vendored dwl + dwlb upstream sources (offline build, licences included) |
 | `prebuilt/x86_64/` | tested stripped `dwl` + `dwlb` binaries (installed by `provision.sh`, checksums in `prebuilt/README.md`) |
-| `shared/wallpapers/` | `lab.png`, `nature.png` (default), `bw-tree.png` |
+| `shared/wallpapers/` | `lab.png`, `nature.png` (default, 4K 3840×2400), `bw-tree.png` |
 | `screenshots/` | `hyprland/`, `wayfire/`, `somewm/`, `creativity/` captures |
 | `scripts/` | run/stop/ssh/provision/build-dwl/build-somewm/wallpaper helpers |
 | `logs/`, `run/` | logs + runtime pid/socket/tmp files (safe to delete when VMs are off) |
@@ -110,8 +111,8 @@ directly — new VMs are created as overlays on top of it.
 ```bash
 cd /Xtra/VMWM_TEST
 
-# one VM holds every compositor (Hyprland theme sessions, Wayfire, dwl, SomeWM)
-# and every creativity Hyprland theme; pick one in the Ly login manager.
+# one VM holds every compositor: Hyprland (starts in bw, themes switch live),
+# Wayfire, dwl and SomeWM; pick one in the Ly login manager.
 ./scripts/run-vm.sh creativity         # boot the single lab VM (virgl + egl-headless)
 VMWM_DISPLAY=gtk ./scripts/run-vm.sh creativity   # same, visible QEMU window
 ./scripts/lab-ssh.sh creativity        # shell in the VM (user lab, no password)
@@ -125,11 +126,14 @@ VMWM_GL=0 ./scripts/run-vm.sh creativity   # VNC on 127.0.0.1:5901
 ```
 
 VM access: SSH `lab@127.0.0.1:2222` (key `ssh/id_lab`, passwordless `sudo`).
-TTY1 runs the minimal **Ly** TUI display manager (`ly@tty1`), which lists the
-compositors and creativity Hyprland themes from `/usr/share/wayland-sessions`
-and `/usr/local/share/wayland-sessions`. Each entry launches
+TTY1 runs the minimal **Ly** TUI display manager (`ly@tty1`), which lists
+**Hyprland** (one entry, starts in the bw theme), **Wayfire**, **SomeWM** and
+**dwl** from `/usr/share/wayland-sessions` and
+`/usr/local/share/wayland-sessions`. Each entry launches
 `/usr/local/bin/vmwm-session <compositor> [theme]`, which installs the
-matching configs and starts the session inside `dbus-run-session`.
+matching configs and starts the session inside `dbus-run-session`; the chosen
+theme/wallpaper is pre-seeded in Noctalia's state so the desktop opens on it
+directly (no flash of an old image before switching).
 `/usr/local/bin/vmwm-autostart` starts only Noctalia (top bar, launcher,
 notifications, wallpaper) for Hyprland and Wayfire — dwl and SomeWM do not
 run Noctalia (dwl uses dwlb/wmenu, SomeWM has its own wibar). No demo apps
@@ -145,16 +149,16 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 ## Guest software (minimal, official `extra` repo)
 
 - Compositors:
-  - `hyprland` 0.57.2 (only the `Hyprland · <theme> (creativity)` sessions are exposed in Ly) + Noctalia
+  - `hyprland` 0.57.2 (only one `Hyprland` entry is exposed in Ly; it starts in the bw theme and themes switch live) + Noctalia
   - `wayfire` 0.11.0 + Noctalia
   - **dwl** (`666a0c4`, Codeberg `dwl/dwl` against `wlroots0.20`) with **dwlb** (`48dbe0`, `kolunmi/dwlb`) as the bar, **wmenu-run** as search/launcher and **swaybg** for the `/etc/vmwm/background` wallpaper. Source is vendored in `vendor/` (offline build), tested binaries live in `prebuilt/x86_64/` (installed by `scripts/provision.sh <vm>`), and `scripts/build-dwl.sh <vm>` rebuilds from `configs/dwl/config.h` and `configs/dwlb/config.h`.
-  - **SomeWM** 2.1.0 (AwesomeWM-compatible Wayland compositor, built from the pinned `v2.1.0` source at `/usr/local/bin/somewm`; `configs/somewm/rc.lua` provides French AZERTY, lab shortcuts, `/etc/vmwm/background` wallpaper and its own compact 24 px wibar; `somewm-client` provides IPC; `scripts/build-somewm.sh <vm>` rebuilds/reinstalls it from https://somewm.org/docs/getting-started/installation).
+  - **SomeWM** 2.1.0 (AwesomeWM-compatible Wayland compositor, built from the pinned `v2.1.0` source at `/usr/local/bin/somewm`; `configs/somewm/rc.lua` provides French AZERTY, lab shortcuts, stretched `/etc/vmwm/background` wallpaper, a compact 24 px wibar and a StatusNotifier system tray with `udiskie --tray`; `somewm-client` provides IPC; `scripts/build-somewm.sh <vm>` rebuilds/reinstalls it from https://somewm.org/docs/getting-started/installation).
 - Shell / bar / launcher / wallpaper: `noctalia` 5.8.0 (native Wayland shell for Hyprland and Wayfire; SomeWM uses its own wibar, dwl uses dwlb + swaybg)
 - Terminal & shell: `foot` 1.29.0, `fish` 4.9.3 (login shell), `starship` 1.28.1
 - Apps: `yazi` 26.9.1 (Rust file manager), `helix` 25.07.1 (`hx`, Rust), `rustup` 1.29.4 (Rust toolchain installer, run `rustup default stable` on demand), **bun 1.5.0** (`/usr/local/bin/bun`), `fastfetch`, `htop` 3.5.3, and **Ladybird** 2026.51.2 (`ladybird-2026.51.2-Linux-x86_64.AppImage` at `/usr/local/bin/ladybird`).
 - GUI file manager: `thunar` 4.20.11 with `gvfs` 1.62 (trash, USB mounting, network), `tumbler` 4.20.2 (thumbnails), `thunar-volman` 4.20, `xdg-utils` 1.2.1. GTK3 (and Thunar) use Adwaita-dark + a per-theme accent selection in `~/.config/gtk-3.0/{settings.ini,gtk.css}`.
 - Dev / containers: `opencode` 2.6.7 (+ `ripgrep` 16.0), `git` 2.56.1, `podman` 6.2.1 (rootless, `passt` + `crun` + `netavark`, user unit `podman.socket` enabled), `podman-compose` 1.6.0, `lazydocker` 0.25.2. `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock` is exported in fish when the socket exists, so `lazydocker` (and docker clients) see podman.
-  Package count with all of this: **468** (`pacman -Q`, 53 explicit), with no orphaned packages. Ladybird (AppImage), SomeWM (source install in `/usr/local`) and bun 1.5.0 (`/usr/local/bin`) add no pacman packages.
+  Package count with all of this: **474** (`pacman -Q`, 55 explicit), with no orphaned packages; the SomeWM tray adds `udiskie`, `libappindicator-gtk3` (+ `python-gobject`, `python-docopt`, libdbusmenu deps). Ladybird (AppImage), SomeWM (source install in `/usr/local`) and bun 1.5.0 (`/usr/local/bin`) add no pacman packages.
 - Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `wmenu`, `swaybg`, `tllist`, `make`, `pkgconf`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
 
 ## Look & feel
@@ -190,7 +194,7 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   yourself.
 - **dwl (minimal / lowest RAM)**: the `dwl` session deliberately skips
   Noctalia and other autostarted services. `swaybg` paints
-  `/etc/vmwm/background` (default `nature`, `-m fill`); `dwl` uses 2 px
+  `/etc/vmwm/background` (default `nature`, `-m stretch` so it fills the screen); `dwl` uses 2 px
   slate/cyan borders; `dwlb` is a separate ~80 KB bar with 4 workspaces,
   window title and a tiny shell clock loop (`date` every 20 s); `Super+P`
   opens `wmenu-run` for application search. Same `Super` shortcuts as the
@@ -203,8 +207,10 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   yazi, `Super+F` Thunar, `Super+B` Ladybird, `Super+P` wmenu-run
   launcher, `Super+Q` close, `Super+Space` float, `Super+M` fullscreen,
   `Super+Arrows` focus windows, `Super+S` keybinding help, `Super+Shift+Q`
-  quit), its compact 24 px wibar with numbered tags (`1`–`5`), native
-  wallpaper using
+  quit), its compact 24 px wibar with numbered tags (`1`–`5`), a
+  StatusNotifier **system tray** (Adwaita icons, `udiskie --tray` started by
+  `rc.lua` for a live removable-drive/tray icon and auto-mounting), native
+  stretched wallpaper using
   `/etc/vmwm/background`, and `Print` / `Shift+Print` screenshots via
   `grim`/`slurp`. `somewm-client` controls tags, clients, keybinds and
   execution from the shell.
@@ -219,10 +225,13 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   (`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across
   theme switches and sessions.
 - **yazi** uses a custom square, flat theme (`configs/yazi/theme.toml`).
-- **Wallpapers**: `nature` (mountain lake sunrise, current default), `lab`
-  (VMWM LAB), `bw-tree` (black & white lone tree); switch with
+- **Wallpapers**: `nature` (4K 3840×2400 Moraine Lake sunrise photo, current
+  default), `lab` (VMWM LAB), `bw-tree` (black & white lone tree); switch with
   `sudo vmwm-bg <lab|nature|bw-tree>` (live in Noctalia; SomeWM and
-  dwl/swaybg read it on their next session start).
+  dwl/swaybg read it on their next session start). Noctalia uses
+  `fill_mode = "stretch"`, SomeWM stretches its image surface and dwl's
+  `swaybg` runs with `-m stretch`, so wallpapers fill the screen without
+  letterboxing even when the aspect ratio differs slightly.
 
 ## Shortcuts (same as host `~/.config/hypr/hyprland.lua`)
 
@@ -363,7 +372,7 @@ git clone https://github.com/Mehdi-YC/VMWM_TEST.git ~/VMWM_TEST
 cd ~/VMWM_TEST
 ./install.sh                       # Arch or Fedora, auto-detected
 ./install.sh --dry-run             # show what would be done
-./install.sh --theme hacker        # start with a creativity theme
+./install.sh --theme hacker        # initial theme configs (Hyprland login still opens bw)
 ./install.sh --kb-layout fr --kb-variant azerty
 ./install.sh --monitor eDP-1       # force the Noctalia lock-screen output
 ./install.sh --minimal             # skip Thunar stack + container tools
@@ -372,8 +381,9 @@ cd ~/VMWM_TEST
 ./install.sh --with-ly             # also configure the Ly TUI login manager
 ```
 
-Then log out and pick a `Hyprland · <theme> (creativity)` session in your
-display manager, or run `~/.local/bin/vmwm-session hyprland <theme>` from a TTY.
+Then log out and pick **Hyprland** in your display manager (it opens in the bw
+theme; switch themes live with the palette icon or `Super+Alt+T`), or run
+`~/.local/bin/vmwm-session hyprland bw` from a TTY.
 The installer writes the Wayland session files; for Ly run
 `./install.sh --with-ly` (needs the `ly` package; on Fedora it is not in the
 default repos, so install it first or use your existing display manager).
@@ -400,25 +410,26 @@ What gets installed:
   block that adds `~/.local/bin` to PATH and initialises starship (your
   existing `config.fish` is kept).
 - **Scripts** — `~/.local/bin/{vmwm-session, vmwm-autostart,
-  vmwm-hypr-theme, vmwm-radius, vmwm-dwl-start}`. They resolve the share
+  vmwm-hypr-theme, vmwm-radius, vmwm-noctalia-state, vmwm-dwl-start}`. They resolve the share
   directory from `VMWM_SHARE`, `~/.local/share/vmwm` or
   `/usr/local/share/vmwm`.
 - **Themes** — all 4 creativity themes in
   `~/.local/share/vmwm/creativity/themes` with the lock-screen `output`
   retargeted from `Virtual-1` to your detected monitor, plus wallpapers, and
-  pristine copies in `~/.local/share/vmwm/default-configs` for
-  `vmwm-session hyprland`.
-- **Sessions** — only one per creativity theme (`Hyprland · hacker`,
-  `Hyprland · bw`, `Hyprland · simple`, `Hyprland · old-era`) in
-  `~/.local/share/wayland-sessions/vmwm-hyprland*.desktop`; the plain non-theme
-  Hyprland entry is removed. With `--extra-wms`, `Wayfire`, `SomeWM` and
-  `dwl` sessions are also written (`vmwm-wayfire.desktop`,
-  `vmwm-somewm.desktop`, `vmwm-dwl.desktop`).
+  pristine copies in `~/.local/share/vmwm/default-configs` for restoring the
+  main configs outside themed Hyprland sessions.
+- **Sessions** — a single **Hyprland** entry in
+  `~/.local/share/wayland-sessions/vmwm-hyprland.desktop` that runs
+  `vmwm-session hyprland bw` (opens in the bw theme, themes switch live
+  inside); all other Hyprland entries are removed. With `--extra-wms`,
+  `Wayfire`, `SomeWM` and `dwl` sessions are also written
+  (`vmwm-wayfire.desktop`, `vmwm-somewm.desktop`, `vmwm-dwl.desktop`).
 - **Wayfire (`--extra-wms`)** — installs Wayfire + `xorg-xwayland`, copies
   `configs/wayfire.ini` (Noctalia autostart, cube/expo, lab shortcuts) and
   registers the Wayfire session.
-- **SomeWM (`--extra-wms`)** — installs the Arch/Fedora build dependencies,
-  clones the pinned `v2.1.0` release from GitHub, builds with meson/ninja
+- **SomeWM (`--extra-wms`)** — installs the Arch/Fedora build dependencies
+  plus `udiskie` + `libappindicator-gtk3` for its system tray, clones the
+  pinned `v2.1.0` release from GitHub, builds with meson/ninja
   and installs to `/usr/local` (https://somewm.org/docs/getting-started/installation),
   copies `configs/somewm/rc.lua` and registers the SomeWM session.
 - **Minimal dwl (`--extra-wms`)** — builds dwl + dwlb from the vendored
@@ -431,15 +442,21 @@ What gets installed:
 Notes:
 
 - The Hyprland config autostart only runs `vmwm-autostart` (which launches
-  Noctalia — no demo windows/apps). The fish config is not copied verbatim
+  Noctalia — no demo windows/apps; for Hyprland it pre-seeds the bw theme
+  wallpaper). The fish config is not copied verbatim
   (the VM's version auto-starts Hyprland on tty1); the installer appends only
   the PATH/starship/podman block.
 - Set the wallpaper with `sudo vmwm-bg <lab|nature|bw-tree>` (default
   `nature`); it writes `/etc/vmwm/background`, which Noctalia applies live
-  and SomeWM and dwl/swaybg read at session start. For a custom image on
+  and SomeWM and dwl/swaybg read at session start (stretched to fill the
+  screen). For a custom image on
   Noctalia use
   `noctalia msg wallpaper-set ~/Pictures/your-wallpaper.png`; SomeWM falls
   back to its bundled gradient if the background file is missing.
+- The single Hyprland entry always starts in the bw theme. `vmwm-noctalia-state`
+  pre-seeds Noctalia's saved wallpaper/palette before it (re)starts, so
+  entering Hyprland or switching themes shows the target image from the first
+  frame instead of showing another image and then changing.
 - Switch themes live with `vmwm-hypr-theme bw` (`hacker | bw | simple |
   old-era | next | prev`), the bar palette icon, or `Super+Alt+T`. The bar
   radius widget cycles 0 / 4 / 8 / 12 px everywhere (Hyprland, Noctalia, GTK).

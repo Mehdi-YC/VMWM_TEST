@@ -1,9 +1,12 @@
 # Wallpaper sources & credits
 
 No AI image generation was used for these; wallpapers are either generated
-procedurally by `creativity/build-assets.py` (only `hacker` and `bw`) or real
-images downloaded from the internet and cropped/resized to 1280×800 for the
-lab (no other modification).
+procedurally (`hacker` by `creativity/build-assets.py`, `lab`/`bw-tree` by
+`scripts/make-wallpaper.sh` / `scripts/make-wallpapers.py`) or real images
+downloaded from the internet and cropped/resized for the lab (no other
+modification). `shared/wallpapers/nature.png` is a 3840×2400 (4K, 16:10)
+crop/resize of the original 4928×3264 Moraine Lake sunrise photo, used
+full-screen (stretched slightly if the output aspect ratio differs).
 
 | File | Theme / use | Source | Author | License |
 | --- | --- | --- | --- | --- |
@@ -16,4 +19,6 @@ lab (no other modification).
 | `shared/wallpapers/nature.png` | main lab (`nature`) | [Moraine Lake sunrise.jpg, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Moraine_Lake_sunrise.jpg) | Jakub Fryš | CC BY-SA 4.0 |
 
 CC BY / CC BY-SA credit lines are kept here with links to the original files;
-`nature.png` and `simple/wallpaper.png` are derivative crops/resizes.
+`nature.png` (3840×2400 from 4928×3264), `bw/wallpaper.png`,
+`simple/wallpaper.png` and `old-era/wallpaper.png` are derivative
+crops/resizes.

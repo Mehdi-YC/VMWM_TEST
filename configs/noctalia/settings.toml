@@ -12,7 +12,7 @@ mode = "dark"
 
 [wallpaper]
 enabled = true
-fill_mode = "crop"
+fill_mode = "stretch"
 transition_on_startup = false
 
 # Screenshots: save + copy, and always open the built-in annotation editor
