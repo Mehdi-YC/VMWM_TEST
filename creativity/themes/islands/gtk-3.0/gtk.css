@@ -1,21 +1,21 @@
 /* VMWM creativity - GTK3 theme (islands) */
 @import url("vmwm-radius.css");
 
-@define-color theme_selected_bg_color #d3a6ff;
-@define-color theme_selected_fg_color #25103f;
-@define-color accent_color #d3a6ff;
-@define-color accent_bg_color #d3a6ff;
-@define-color accent_fg_color #25103f;
+@define-color theme_selected_bg_color #5ce1e6;
+@define-color theme_selected_fg_color #04262b;
+@define-color accent_color #5ce1e6;
+@define-color accent_bg_color #5ce1e6;
+@define-color accent_fg_color #04262b;
 
-window, window.background, dialog { background-color: #100a1f; color: #e8def8; }
-.titlebar, headerbar, toolbar, menubar { background-color: #18112c; background-image: none; color: #e8def8; border-color: #3a2a5c; box-shadow: none; }
-menubar > menuitem:hover, menu menuitem:hover { background-color: #d3a6ff; color: #25103f; }
-menu, popover, .popover, tooltip { background-color: #18112c; color: #e8def8; border-color: #3a2a5c; }
-button { background-color: #201636; background-image: none; color: #e8def8; border-color: #3a2a5c; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
-button:hover { background-color: #2a1f45; color: #e8def8; }
-button:active, button:checked { background-color: #d3a6ff; color: #25103f; }
-entry { background-color: #130d24; color: #e8def8; border-color: #3a2a5c; box-shadow: none; }
-treeview.view, iconview, .view { background-color: #080512; color: #e8def8; }
-placessidebar, placessidebar list, .sidebar, .sidebar list { background-color: #130d24; color: #e8def8; }
-placessidebar row:selected, placessidebar row:selected:focus, treeview.view:selected, iconview:selected, .view:selected { background-color: #d3a6ff; color: #25103f; }
-scrollbar slider { background-color: #7a68a8; border-color: transparent; }
+window, window.background, dialog { background-color: #071a22; color: #e0f7fa; }
+.titlebar, headerbar, toolbar, menubar { background-color: #0d2832; background-image: none; color: #e0f7fa; border-color: #2a5361; box-shadow: none; }
+menubar > menuitem:hover, menu menuitem:hover { background-color: #5ce1e6; color: #04262b; }
+menu, popover, .popover, tooltip { background-color: #0d2832; color: #e0f7fa; border-color: #2a5361; }
+button { background-color: #12323e; background-image: none; color: #e0f7fa; border-color: #2a5361; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-color: #16414f; color: #e0f7fa; }
+button:active, button:checked { background-color: #5ce1e6; color: #04262b; }
+entry { background-color: #09212b; color: #e0f7fa; border-color: #2a5361; box-shadow: none; }
+treeview.view, iconview, .view { background-color: #041116; color: #e0f7fa; }
+placessidebar, placessidebar list, .sidebar, .sidebar list { background-color: #09212b; color: #e0f7fa; }
+placessidebar row:selected, placessidebar row:selected:focus, treeview.view:selected, iconview:selected, .view:selected { background-color: #5ce1e6; color: #04262b; }
+scrollbar slider { background-color: #6fa3b2; border-color: transparent; }

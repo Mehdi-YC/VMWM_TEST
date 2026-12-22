@@ -152,6 +152,36 @@ Super+LMB/RMB  Move / resize
 [widget.shortcuts.actions]
 left = "none"
 
+[widget.app_foot]
+type = "custom_button"
+custom_image = "/usr/share/icons/hicolor/48x48/apps/foot.png"
+[widget.app_foot.actions]
+left = "exec foot"
+
+[widget.app_yazi]
+type = "custom_button"
+custom_image = "/usr/share/icons/hicolor/48x48/apps/yazi.png"
+[widget.app_yazi.actions]
+left = "exec sh -c 'foot --app-id=vmwm-yazi -e yazi ~/lab-demo'"
+
+[widget.app_thunar]
+type = "custom_button"
+custom_image = "/usr/share/icons/hicolor/48x48/apps/org.xfce.thunar.png"
+[widget.app_thunar.actions]
+left = "exec thunar"
+
+[widget.app_ladybird]
+type = "custom_button"
+custom_image = "/usr/share/icons/AdwaitaLegacy/48x48/legacy/applications-internet.png"
+[widget.app_ladybird.actions]
+left = "exec ladybird"
+
+[widget.app_grid]
+type = "custom_button"
+glyph = "grid-dots"
+[widget.app_grid.actions]
+left = "panel-toggle launcher"
+
 [bar.default]
 enabled = true
 position = "top"
@@ -184,33 +214,6 @@ reserve_space = true
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
 end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session", "control-center" ]
-
-[dock]
-enabled = true
-position = "left"
-auto_hide = false
-launcher_position = "end"
-pinned = [ "foot", "yazi", "thunar", "ladybird" ]
-icon_size = 46
-background_opacity = 0.0
-border = "#77216f"
-border_width = 0.0
-radius = 0
-radius_top_left = 0
-radius_top_right = 0
-radius_bottom_left = 0
-radius_bottom_right = 0
-margin_edge = -64
-margin_ends = 0
-main_axis_padding = 12
-cross_axis_padding = 9
-item_spacing = 8
-magnification = false
-show_running = true
-show_dots = true
-reserve_space = false
-shadow = false
-compositor_blur = false
 [bar]
 order = [ "default", "side" ]
 
@@ -218,8 +221,8 @@ order = [ "default", "side" ]
 enabled = true
 position = "left"
 thickness = 64
-padding = 0
-widget_spacing = 0
+padding = 8
+widget_spacing = 10
 margin_ends = 0
 margin_edge = 0
 margin_opposite_edge = 0
@@ -235,5 +238,5 @@ border_width = 0.0
 shadow = false
 reserve_space = true
 start = [  ]
-center = [  ]
+center = [ "app_foot", "app_yazi", "app_thunar", "app_ladybird", "app_grid" ]
 end = [  ]

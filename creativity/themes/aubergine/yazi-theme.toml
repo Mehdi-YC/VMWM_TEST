@@ -6,35 +6,35 @@ light = ""
 [mgr]
 cwd = { fg = "#e95420", bold = true }
 border_symbol = "│"
-border_style = { fg = "#5e2750" }
-find_keyword = { fg = "#b563b0", bold = true }
-find_position = { fg = "#1a1020", bg = "#e95420", bold = true }
-symlink_target = { fg = "#8f7f99" }
+border_style = { fg = "#5a3a14" }
+find_keyword = { fg = "#e95420", bold = true }
+find_position = { fg = "#141016", bg = "#e95420", bold = true }
+symlink_target = { fg = "#8a7a93" }
 
 [indicator]
-parent = { fg = "#8f7f99" }
-current = { fg = "#1a1020", bg = "#e95420", bold = true }
+parent = { fg = "#8a7a93" }
+current = { fg = "#141016", bg = "#e95420", bold = true }
 preview = {}
 padding = { open = "", close = "" }
 
 [tabs]
-active = { fg = "#1a1020", bg = "#e95420", bold = true }
-inactive = { fg = "#8f7f99", bg = "reset" }
+active = { fg = "#141016", bg = "#e95420", bold = true }
+inactive = { fg = "#8a7a93", bg = "reset" }
 sep_inner = { open = "", close = "" }
 sep_outer = { open = "", close = "" }
 
 [mode]
-normal_main = { fg = "#1a1020", bg = "#e95420", bold = true }
-normal_alt = { fg = "#8f7f99", bg = "reset" }
+normal_main = { fg = "#141016", bg = "#e95420", bold = true }
+normal_alt = { fg = "#8a7a93", bg = "reset" }
 select_main = { fg = "#1a1020", bg = "#f0c674", bold = true }
 select_alt = { fg = "#f0c674", bg = "reset" }
 unset_main = { fg = "#2b0b07", bg = "#ff6b6b", bold = true }
 unset_alt = { fg = "#ff6b6b", bg = "reset" }
 
 [status]
-overall = { fg = "#d0c2d4", bg = "reset" }
+overall = { fg = "#cfc4d2", bg = "reset" }
 sep_left = { open = "", close = "" }
 sep_right = { open = "", close = "" }
 progress_label = { bold = true }
-progress_normal = { fg = "#e95420", bg = "#5e2750" }
-progress_error = { fg = "#2b0b07", bg = "#5e2750" }
+progress_normal = { fg = "#e95420", bg = "#5a3a14" }
+progress_error = { fg = "#2b0b07", bg = "#5a3a14" }

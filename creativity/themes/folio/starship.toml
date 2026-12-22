@@ -9,7 +9,7 @@ format = "[$user]($style)"
 
 [hostname]
 ssh_only = false
-style = "bold #b4677c"
+style = "bold #5a6f8f"
 format = "[@$hostname]($style) "
 
 [directory]
@@ -18,7 +18,7 @@ truncation_length = 3
 format = "in [$path](bold #233022) "
 
 [git_branch]
-style = "bold #5a6f8f"
+style = "bold #b0904a"
 format = "[$branch]($style) "
 
 [character]

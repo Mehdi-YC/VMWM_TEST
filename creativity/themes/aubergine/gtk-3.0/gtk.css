@@ -7,15 +7,15 @@
 @define-color accent_bg_color #e95420;
 @define-color accent_fg_color #ffffff;
 
-window, window.background, dialog { background-color: #211a26; color: #f2e9f2; }
-.titlebar, headerbar, toolbar, menubar { background-color: #211a28; background-image: none; color: #f2e9f2; border-color: #4b3d57; box-shadow: none; }
+window, window.background, dialog { background-color: #1e1b22; color: #f6eff4; }
+.titlebar, headerbar, toolbar, menubar { background-color: #1e1b22; background-image: none; color: #f6eff4; border-color: #473a52; box-shadow: none; }
 menubar > menuitem:hover, menu menuitem:hover { background-color: #e95420; color: #ffffff; }
-menu, popover, .popover, tooltip { background-color: #211a28; color: #f2e9f2; border-color: #4b3d57; }
-button { background-color: #282031; background-image: none; color: #f2e9f2; border-color: #4b3d57; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
-button:hover { background-color: #3d2f4b; color: #f2e9f2; }
+menu, popover, .popover, tooltip { background-color: #1e1b22; color: #f6eff4; border-color: #473a52; }
+button { background-color: #26212b; background-image: none; color: #f6eff4; border-color: #473a52; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-color: #382e42; color: #f6eff4; }
 button:active, button:checked { background-color: #e95420; color: #ffffff; }
-entry { background-color: #1a1521; color: #f2e9f2; border-color: #4b3d57; box-shadow: none; }
-treeview.view, iconview, .view { background-color: #15101b; color: #f2e9f2; }
-placessidebar, placessidebar list, .sidebar, .sidebar list { background-color: #1a1521; color: #f2e9f2; }
+entry { background-color: #19161d; color: #f6eff4; border-color: #473a52; box-shadow: none; }
+treeview.view, iconview, .view { background-color: #141016; color: #f6eff4; }
+placessidebar, placessidebar list, .sidebar, .sidebar list { background-color: #19161d; color: #f6eff4; }
 placessidebar row:selected, placessidebar row:selected:focus, treeview.view:selected, iconview:selected, .view:selected { background-color: #e95420; color: #ffffff; }
-scrollbar slider { background-color: #8f7f99; border-color: transparent; }
+scrollbar slider { background-color: #8a7a93; border-color: transparent; }

@@ -3,8 +3,8 @@ format = "$username$hostname$directory$git_branch$character"
 
 [username]
 show_always = true
-style_user = "bold #d3a6ff"
-style_root = "bold #ff7b9c"
+style_user = "bold #5ce1e6"
+style_root = "bold #ff8a80"
 format = "[$user]($style)"
 
 [hostname]
@@ -13,14 +13,14 @@ style = "bold #8be9c7"
 format = "[@$hostname]($style) "
 
 [directory]
-style = "bold #f0dcff"
+style = "bold #d2fbff"
 truncation_length = 3
-format = "in [$path](bold #f0dcff) "
+format = "in [$path](bold #d2fbff) "
 
 [git_branch]
-style = "bold #8a9bff"
+style = "bold #ffd166"
 format = "[$branch]($style) "
 
 [character]
-success_symbol = "[❯](bold #8be9c7)"
-error_symbol = "[❯](bold #ff7b9c)"
+success_symbol = "[❯](bold #5ce1e6)"
+error_symbol = "[❯](bold #ff8a80)"

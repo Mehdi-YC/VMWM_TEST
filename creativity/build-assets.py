@@ -373,6 +373,27 @@ hidden_tabs = [ {cc_hidden} ]
                 "",
             ]
         extra_bar_block = "\n".join(lines) + "\n"
+    ew_block = ""
+    extra_widgets = ui.get("extra_widgets", {})
+    if extra_widgets:
+        lines = []
+        for wid, w in extra_widgets.items():
+            lines.append(f"[widget.{wid}]")
+            lines.append(f'type = "{w.get("type", "custom_button")}"')
+            for k in ("glyph", "custom_image", "custom_image_colorize", "label", "tooltip"):
+                if k in w:
+                    v = w[k]
+                    if isinstance(v, bool):
+                        v = "true" if v else "false"
+                    elif isinstance(v, str):
+                        v = f'"{v}"'
+                    lines.append(f"{k} = {v}")
+            if w.get("actions"):
+                lines.append(f"[widget.{wid}.actions]")
+                for act, cmd in w["actions"].items():
+                    lines.append(f'{act} = "{cmd}"')
+            lines.append("")
+        ew_block = "\n".join(lines) + "\n"
     return f'''# VMWM creativity - Noctalia settings ({c["name"]} theme)
 
 [shell]
@@ -478,7 +499,7 @@ Super+LMB/RMB  Move / resize
 [widget.shortcuts.actions]
 left = "none"
 
-[bar.default]
+{ew_block}[bar.default]
 enabled = true
 position = "{b.get("position", "top")}"
 thickness = {b["thickness"]}
@@ -721,14 +742,14 @@ N_ATELIER, B_ATELIER = ansi(
     ["#1e1c18", "#e2522e", "#5a8a5a", "#e3b23c", "#1f4fd1", "#8b5fbf", "#2f8f9d", "#dfd5c5"],
     ["#5c564c", "#ff7a55", "#7eae7e", "#ffd166", "#5c82e8", "#ad86db", "#56b5c4", "#fffaf0"])
 N_ISLAND, B_ISLAND = ansi(
-    ["#100a1f", "#ff7b9c", "#8be9c7", "#ffe08a", "#8a9bff", "#d3a6ff", "#6fe3d1", "#e8def8"],
-    ["#3a2a5c", "#ffa1b8", "#b8ffea", "#fff0b8", "#aeb9ff", "#e3c4ff", "#a6fff2", "#ffffff"])
+    ["#071a22", "#ff7a6b", "#6ee7b7", "#ffd166", "#38bdf8", "#5ce1e6", "#5ce1e6", "#e0f7fa"],
+    ["#31596b", "#ff9e92", "#a7f3d0", "#ffe6a3", "#7dd3fc", "#a5f3fc", "#a5f3fc", "#ffffff"])
 N_FOLIO, B_FOLIO = ansi(
-    ["#2b2823", "#b4677c", "#6f7f6a", "#b0904a", "#6a7f9a", "#9a7a9e", "#5f8f8a", "#e9e3d8"],
-    ["#6b6258", "#d88a9d", "#91a38b", "#cdae6c", "#8ea4be", "#b99cbd", "#82b3ad", "#fffaf0"])
+    ["#2b2823", "#b5532f", "#6f7f6a", "#b0904a", "#5a6f8f", "#7a8fa8", "#5f8f8a", "#e9e3d8"],
+    ["#6b6258", "#d9774f", "#91a38b", "#cdae6c", "#8ea4be", "#9aafc8", "#82b3ad", "#fffaf0"])
 N_AUBERGINE, B_AUBERGINE = ansi(
-    ["#2c001e", "#e95420", "#7ec796", "#f0c674", "#8c7ae6", "#b563b0", "#5fb3c4", "#f2e6ee"],
-    ["#5e2750", "#ff8052", "#a7e4ba", "#ffe09a", "#b3a4f5", "#d58ed0", "#8ad5e2", "#ffffff"])
+    ["#1e1b22", "#e95420", "#7ec796", "#f0c674", "#8c7ae6", "#f0a85a", "#5fb3c4", "#f6eff4"],
+    ["#4a3a54", "#ff8052", "#a7e4ba", "#ffe09a", "#b3a4f5", "#ffc37a", "#8ad5e2", "#ffffff"])
 N_LUNA, B_LUNA = ansi(
     ["#0a1b49", "#d0342c", "#3c9a3c", "#e8a33d", "#245edb", "#8b5fbf", "#1f8fa8", "#e8eefc"],
     ["#3a62c0", "#ff6b6b", "#6fd06f", "#ffd166", "#5c8cff", "#b48ae6", "#5fc3d9", "#ffffff"])
@@ -1044,39 +1065,39 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
     ),
     "islands": dict(
         name="islands", mode="dark", title="islands", palette_base="VMWM Islands",
-        hypr=dict(gaps_in=12, gaps_out=18, border=2, active=["rgb(d3a6ff)", "rgb(8be9c7)"], angle=60,
-                  inactive="rgba(3a2a5c88)", rounding=16, active_opacity=1.0, inactive_opacity=0.92,
+        hypr=dict(gaps_in=12, gaps_out=18, border=2, active=["rgb(5ce1e6)", "rgb(38bdf8)"], angle=60,
+                  inactive="rgba(2a6a8a88)", rounding=16, active_opacity=1.0, inactive_opacity=0.92,
                   blur=True, blur_size=4, blur_passes=2, shadow=True, shadow_range=18,
                   shadow_color="0x88000000", bezier=0.9, speed=4),
         bar=dict(position="top", thickness=48, padding=14, spacing=12,
                  margin_ends=0, margin_edge=0, radius=0,
-                 opacity=0.0, border="#d3a6ff", border_width=0.0, shadow=False, capsule=True,
+                 opacity=0.0, border="#5ce1e6", border_width=0.0, shadow=False, capsule=True,
                  capsule_fill="surface_container", capsule_opacity=0.78, capsule_padding=9.0,
                  capsule_thickness=0.80, capsule_border_width=0.0,
                  compositor_blur=False, contact_shadow=False,
                  start=["launcher", "workspaces"], center=["clock"],
                  end=UTIL_WIDGETS + ["control-center"]),
-        foot=dict(alpha=0.88, term_bg="#100a1f", term_fg="#e8def8", term_cursor="#d3a6ff",
-                  term_cursor_text="#100a1f", term_sel_bg="#4a2c6b", term_sel_fg="#f0dcff",
+        foot=dict(alpha=0.88, term_bg="#071a22", term_fg="#e0f7fa", term_cursor="#5ce1e6",
+                  term_cursor_text="#071a22", term_sel_bg="#0f5b66", term_sel_fg="#d2fbff",
                   ansi_normal=N_ISLAND, ansi_bright=B_ISLAND),
-        yazi=dict(hl_fg="#100a1f", hl_bg="#d3a6ff", cwd="#8be9c7", border="#3a2a5c",
-                  accent="#ff7b9c", dim="#8a7aa8", status="#aeb9ff",
-                  sel_fg="#100a1f", sel_bg="#8be9c7", warn_fg="#2a0810", warn_bg="#ff7b9c"),
+        yazi=dict(hl_fg="#071a22", hl_bg="#5ce1e6", cwd="#8be9c7", border="#3a2a5c",
+                  accent="#38bdf8", dim="#6fa3b2", status="#a5d8e6",
+                  sel_fg="#071a22", sel_bg="#8be9c7", warn_fg="#3b0906", warn_bg="#ff8a80"),
         palette=dict(
-            primary="#d3a6ff", on_primary="#25103f",
-            primary_container="#4a2c6b", on_primary_container="#f0dcff",
+            primary="#5ce1e6", on_primary="#04262b",
+            primary_container="#0f5b66", on_primary_container="#d2fbff",
             secondary="#8be9c7", on_secondary="#03221c",
             secondary_container="#1c5b54", on_secondary_container="#d6fff2",
-            tertiary="#8a9bff", on_tertiary="#0d1740",
-            tertiary_container="#2c3a78", on_tertiary_container="#dde4ff",
-            error="#ff7b9c", on_error="#3a0816", error_container="#5a1a34", on_error_container="#ffd7e2",
-            surface="#100a1f", on_surface="#e8def8", surface_variant="#2a1f45", on_surface_variant="#c8b8e8",
-            surface_dim="#080512", surface_bright="#1e1535",
-            surface_container_lowest="#080512", surface_container_low="#130d24",
-            surface_container="#18112c", surface_container_high="#201636", surface_container_highest="#2a1f45",
-            outline="#7a68a8", outline_variant="#3a2a5c",
-            hover="#2a1f45", on_hover="#e8def8", background="#080512", on_background="#e8def8"),
-        starship=starship_for("#d3a6ff", "#8be9c7", "#f0dcff", "#8a9bff", "#8be9c7", "#ff7b9c", "❯"),
+            tertiary="#ffd166", on_tertiary="#2b1f00",
+            tertiary_container="#5a4612", on_tertiary_container="#fff0b8",
+            error="#ff8a80", on_error="#3b0906", error_container="#5a201b", on_error_container="#ffd9d5",
+            surface="#071a22", on_surface="#e0f7fa", surface_variant="#12323d", on_surface_variant="#b5dce4",
+            surface_dim="#041116", surface_bright="#0f2a35",
+            surface_container_lowest="#041116", surface_container_low="#09212b",
+            surface_container="#0d2832", surface_container_high="#12323e", surface_container_highest="#183f4d",
+            outline="#6fa3b2", outline_variant="#2a5361",
+            hover="#16414f", on_hover="#e0f7fa", background="#041116", on_background="#e0f7fa"),
+        starship=starship_for("#5ce1e6", "#8be9c7", "#d2fbff", "#ffd166", "#5ce1e6", "#ff8a80", "❯"),
     ),
     "folio": dict(
         name="folio", mode="light", title="folio", palette_base="VMWM Folio",
@@ -1094,15 +1115,15 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                   term_cursor_text="#f7f3ec", term_sel_bg="#e3dccf", term_sel_fg="#2b2823",
                   ansi_normal=N_FOLIO, ansi_bright=B_FOLIO),
         yazi=dict(hl_fg="#fffaf0", hl_bg="#6f7f6a", cwd="#6f7f6a", border="#dcd4c6",
-                  accent="#b4677c", dim="#8f877b", status="#5c5548",
+                  accent="#5a6f8f", dim="#8f877b", status="#5c5548",
                   sel_fg="#fffaf0", sel_bg="#b4677c", warn_fg="#fffaf0", warn_bg="#ba1a1a"),
         palette=dict(
             primary="#6f7f6a", on_primary="#f8fff5",
             primary_container="#dbe6d5", on_primary_container="#233022",
-            secondary="#b4677c", on_secondary="#fff7f9",
-            secondary_container="#f6dbe2", on_secondary_container="#4a1f2b",
-            tertiary="#5a6f8f", on_tertiary="#f7faff",
-            tertiary_container="#d7e2f2", on_tertiary_container="#172437",
+            secondary="#5a6f8f", on_secondary="#f7faff",
+            secondary_container="#d7e2f2", on_secondary_container="#172437",
+            tertiary="#b0904a", on_tertiary="#2b1f00",
+            tertiary_container="#ffe6b8", on_tertiary_container="#3d2c00",
             error="#ba1a1a", on_error="#ffffff", error_container="#ffdad6", on_error_container="#410002",
             surface="#f7f3ec", on_surface="#2b2823", surface_variant="#eae4d9", on_surface_variant="#5c5548",
             surface_dim="#e8e1d5", surface_bright="#fffdf8",
@@ -1110,12 +1131,12 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
             surface_container="#ece6dc", surface_container_high="#e5ded2", surface_container_highest="#dcd4c6",
             outline="#8f877b", outline_variant="#dcd4c6",
             hover="#eae4d9", on_hover="#2b2823", background="#f7f3ec", on_background="#2b2823"),
-        starship=starship_for("#6f7f6a", "#b4677c", "#233022", "#5a6f8f", "#6f7f6a", "#ba1a1a", "❯"),
+        starship=starship_for("#6f7f6a", "#5a6f8f", "#233022", "#b0904a", "#6f7f6a", "#ba1a1a", "❯"),
     ),
     "aubergine": dict(
         name="aubergine", mode="dark", title="aubergine", palette_base="VMWM Aubergine",
         hypr=dict(gaps_in=8, gaps_out=12, border=2, active=["rgb(e95420)"], angle=45,
-                  inactive="rgba(77216f88)", rounding=14, active_opacity=1.0, inactive_opacity=0.94,
+                  inactive="rgba(5a4a6088)", rounding=14, active_opacity=1.0, inactive_opacity=0.94,
                   blur=True, blur_size=4, blur_passes=1, shadow=True, shadow_range=14,
                   shadow_color="0x88000000", bezier=0.9, speed=4),
         bar=dict(position="top", thickness=30, padding=14, spacing=10,
@@ -1124,27 +1145,27 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  compositor_blur=False, contact_shadow=False,
                  start=["launcher", "workspaces"], center=["clock"],
                  end=UTIL_WIDGETS + ["control-center"]),
-        foot=dict(alpha=0.90, term_bg="#211a26", term_fg="#f2e9f2", term_cursor="#e95420",
-                  term_cursor_text="#211a26", term_sel_bg="#5e2750", term_sel_fg="#fbe4f7",
+        foot=dict(alpha=0.90, term_bg="#1e1b22", term_fg="#f6eff4", term_cursor="#e95420",
+                  term_cursor_text="#211a26", term_sel_bg="#5a3a14", term_sel_fg="#ffe2c2",
                   ansi_normal=N_AUBERGINE, ansi_bright=B_AUBERGINE),
-        yazi=dict(hl_fg="#1a1020", hl_bg="#e95420", cwd="#e95420", border="#5e2750",
-                  accent="#b563b0", dim="#8f7f99", status="#d0c2d4",
+        yazi=dict(hl_fg="#141016", hl_bg="#e95420", cwd="#e95420", border="#5a3a14",
+                  accent="#e95420", dim="#8a7a93", status="#cfc4d2",
                   sel_fg="#1a1020", sel_bg="#f0c674", warn_fg="#2b0b07", warn_bg="#ff6b6b"),
         palette=dict(
             primary="#e95420", on_primary="#ffffff",
-            primary_container="#77216f", on_primary_container="#fbe4f7",
-            secondary="#b563b0", on_secondary="#23102b",
-            secondary_container="#5e2750", on_secondary_container="#f0e0ff",
-            tertiary="#f0c674", on_tertiary="#2b1f00",
-            tertiary_container="#57431b", on_tertiary_container="#ffeab8",
+            primary_container="#77216f", on_primary_container="#ffe3d6",
+            secondary="#f0a85a", on_secondary="#2b1605",
+            secondary_container="#5a3a14", on_secondary_container="#ffe2c2",
+            tertiary="#4da3ff", on_tertiary="#04172e",
+            tertiary_container="#1d3f6b", on_tertiary_container="#d6e8ff",
             error="#ff6b6b", on_error="#2b0505", error_container="#5a1a1a", on_error_container="#ffd6d6",
-            surface="#211a26", on_surface="#f2e9f2", surface_variant="#352b3f", on_surface_variant="#d0c2d4",
-            surface_dim="#15101b", surface_bright="#2e2536",
-            surface_container_lowest="#15101b", surface_container_low="#1a1521",
-            surface_container="#211a28", surface_container_high="#282031", surface_container_highest="#382c44",
-            outline="#8f7f99", outline_variant="#4b3d57",
-            hover="#3d2f4b", on_hover="#f2e9f2", background="#15101b", on_background="#f2e9f2"),
-        starship=starship_for("#e95420", "#b563b0", "#fbe4f7", "#f0c674", "#e95420", "#ff6b6b", "❯"),
+            surface="#1e1b22", on_surface="#f6eff4", surface_variant="#332d3a", on_surface_variant="#cfc4d2",
+            surface_dim="#141016", surface_bright="#29232f",
+            surface_container_lowest="#141016", surface_container_low="#19161d",
+            surface_container="#1e1b22", surface_container_high="#26212b", surface_container_highest="#302a36",
+            outline="#8a7a93", outline_variant="#473a52",
+            hover="#382e42", on_hover="#f6eff4", background="#141016", on_background="#f6eff4"),
+        starship=starship_for("#e95420", "#f0a85a", "#ffe2c2", "#4da3ff", "#e95420", "#ff6b6b", "❯"),
     ),
     "luna": dict(
         name="luna", mode="dark", title="luna", palette_base="VMWM Luna",
@@ -1653,18 +1674,24 @@ shadow = false
                        shadow=True, borders=True, border_color="primary", border_width=1.0),
             control_center=dict(width=520, show_shortcut_labels=True, hidden_tabs=["weather"]),
             extra_bars={
-                "side": dict(position="left", thickness=64, padding=0, spacing=0,
+                "side": dict(position="left", thickness=64, padding=8, spacing=10,
                              margin_ends=0, margin_edge=0, radius=0,
                              opacity=0.96, border="#77216f", border_width=0.0, shadow=False,
-                             reserve_space=True, start=[], center=[], end=[]),
+                             reserve_space=True, start=[],
+                             center=["app_foot", "app_yazi", "app_thunar", "app_ladybird", "app_grid"],
+                             end=[]),
             },
-            dock=dict(position="left", launcher_position="end",
-                      pinned=["foot", "yazi", "thunar", "ladybird"],
-                      icon_size=46, background_opacity=0.0, border="#77216f", border_width=0.0,
-                      radius=0, margin_edge=-64, margin_ends=0,
-                      main_axis_padding=12, cross_axis_padding=9,
-                      item_spacing=8, magnification=False, show_running=True, show_dots=True,
-                      reserve_space=False, shadow=False, compositor_blur=False),
+            extra_widgets={
+                "app_foot": dict(custom_image="/usr/share/icons/hicolor/48x48/apps/foot.png",
+                                 actions={"left": "exec foot"}),
+                "app_yazi": dict(custom_image="/usr/share/icons/hicolor/48x48/apps/yazi.png",
+                                 actions={"left": "exec sh -c 'foot --app-id=vmwm-yazi -e yazi ~/lab-demo'"}),
+                "app_thunar": dict(custom_image="/usr/share/icons/hicolor/48x48/apps/org.xfce.thunar.png",
+                                   actions={"left": "exec thunar"}),
+                "app_ladybird": dict(custom_image="/usr/share/icons/AdwaitaLegacy/48x48/legacy/applications-internet.png",
+                                     actions={"left": "exec ladybird"}),
+                "app_grid": dict(glyph="grid-dots", actions={"left": "panel-toggle launcher"}),
+            },
         ),
         lock=dict(
             transition='[ "fade" ]', duration=0, tint_color="#15101b",
