@@ -257,7 +257,8 @@ def noctalia_settings(c: dict) -> str:
 [dock]
 enabled = true
 position = "{dock.get("position", "bottom")}"
-auto_hide = false
+auto_hide = {str(dock.get("auto_hide", False)).lower()}
+smart_auto_hide = {str(dock.get("smart_auto_hide", False)).lower()}
 launcher_position = "{dock.get("launcher_position", "start")}"
 pinned = [ {pinned} ]
 icon_size = {dock.get("icon_size", 44)}
@@ -1461,7 +1462,7 @@ shadow = true
             dock=dict(position="right", launcher_position="end",
                       pinned=["foot", "yazi", "thunar", "ladybird"],
                       icon_size=42, background_opacity=0.78, border="#ffffff", border_width=1.0,
-                      radius=24, item_spacing=8, magnification=True, reserve_space=True),
+                      radius=24, item_spacing=8, magnification=True, smart_auto_hide=True, reserve_space=False),
             clocks={
                 "hero_time": dict(cx=1660.0, cy=1000.0, box_width=380.0, box_height=130.0,
                                   format="%H:%M", color="#c85a7c", background=True,
@@ -1521,7 +1522,7 @@ shadow = false
             dock=dict(position="left", launcher_position="end",
                       pinned=["foot", "yazi", "thunar", "ladybird"],
                       icon_size=42, background_opacity=0.90, border="#1e1c18", border_width=1.5,
-                      radius=12, item_spacing=6, magnification=False, reserve_space=True),
+                      radius=12, item_spacing=6, magnification=False, smart_auto_hide=True, reserve_space=False),
             clocks={
                 "hero_time": dict(cx=1700.0, cy=990.0, box_width=380.0, box_height=130.0,
                                   format="%H:%M", color="#1f4fd1", background=False, shadow=False),
@@ -1803,7 +1804,7 @@ shadow = false
                       radius=24, margin_edge=12, margin_ends=600,
                       main_axis_padding=16, cross_axis_padding=8,
                       item_spacing=8, magnification=True, show_running=True, show_dots=True,
-                      reserve_space=True),
+                      smart_auto_hide=True, reserve_space=False),
         ),
         lock=dict(
             transition='[ "fade" ]', duration=0, tint_color="#f5f5f7",

@@ -192,6 +192,7 @@ end = [ "color_picker", "screenshot", "annotate", "shortcuts", "themeswitch", "c
 enabled = true
 position = "right"
 auto_hide = false
+smart_auto_hide = true
 launcher_position = "end"
 pinned = [ "foot", "yazi", "thunar", "ladybird" ]
 icon_size = 42
@@ -211,7 +212,7 @@ item_spacing = 8
 magnification = true
 show_running = true
 show_dots = false
-reserve_space = true
+reserve_space = false
 shadow = true
 compositor_blur = true
 [desktop_widgets]
