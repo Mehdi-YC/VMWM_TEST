@@ -148,16 +148,6 @@ Super+LMB/RMB  Move / resize
 [widget.shortcuts.actions]
 left = "none"
 
-# Border-radius icon only (no hover label/tooltip): click opens the menu.
-[widget.radius]
-type = "custom_button"
-glyph = "border-radius"
-
-[widget.radius.actions]
-left = "exec vmwm-radius pick"
-right = "exec vmwm-radius cycle"
-
-
 [bar.default]
 enabled = true
 position = "top"
@@ -251,8 +241,9 @@ background_opacity = 0.0
 border = "#d3a6ff"
 border_width = 0.0
 shadow = false
+reserve_space = true
 start = [ "screenshot", "annotate" ]
-center = [ "radius" ]
+center = [  ]
 end = [ "session" ]
 
 [bar.right]
@@ -274,6 +265,7 @@ background_opacity = 0.0
 border = "#8be9c7"
 border_width = 0.0
 shadow = false
+reserve_space = true
 start = [ "shortcuts" ]
 center = [ "network" ]
 end = [ "color_picker" ]

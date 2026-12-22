@@ -31,7 +31,7 @@ hl.config({
         allow_tearing = false,
     },
     decoration = {
-        rounding = 8, -- default; the bar radius widget (vmwm-radius) overrides it live
+        rounding = 8, -- default; the theme menu / vmwm-radius overrides it live
         active_opacity = 1.0,
         inactive_opacity = 0.94,
         blur   = { enabled = false, size = 3, passes = 1 },

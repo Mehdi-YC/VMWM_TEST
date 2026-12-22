@@ -440,7 +440,7 @@ def noctalia_settings(c: dict) -> str:
         return ", ".join(f'"{x}"' for x in b.get(key, default))
     start_w = arr("start", ["launcher", "workspaces"])
     center_w = arr("center", ["clock"])
-    end_w = arr("end", ["color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session"])
+    end_w = arr("end", ["color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session"])
     dock_block = ""
     dock = ui.get("dock")
     if isinstance(dock, dict):
@@ -471,7 +471,8 @@ magnification = {str(dock.get("magnification", True)).lower()}
 show_running = {str(dock.get("show_running", True)).lower()}
 show_dots = {str(dock.get("show_dots", False)).lower()}
 reserve_space = {str(dock.get("reserve_space", True)).lower()}
-compositor_blur = true
+shadow = {str(dock.get("shadow", True)).lower()}
+compositor_blur = {str(dock.get("compositor_blur", True)).lower()}
 '''
     panel = ui.get("panel", {})
     panel_block = ""
@@ -560,6 +561,7 @@ hidden_tabs = [ {cc_hidden} ]
                 f'border = "{eb.get("border", "outline_variant")}"',
                 f'border_width = {eb.get("border_width", 0.0)}',
                 f'shadow = {str(eb.get("shadow", False)).lower()}',
+                f'reserve_space = {str(eb.get("reserve_space", True)).lower()}',
                 f'start = [ {s2} ]',
                 f'center = [ {c2} ]',
                 f'end = [ {e2} ]',
@@ -666,16 +668,6 @@ Super+LMB/RMB  Move / resize
 
 [widget.shortcuts.actions]
 left = "none"
-
-# Border-radius icon only (no hover label/tooltip): click opens the menu.
-[widget.radius]
-type = "custom_button"
-glyph = "border-radius"
-
-[widget.radius.actions]
-left = "exec vmwm-radius pick"
-right = "exec vmwm-radius cycle"
-
 
 [bar.default]
 enabled = true
@@ -811,7 +803,7 @@ hl.config({{
         allow_tearing = false,
     }},
     decoration = {{
-        rounding = 8, -- default; the bar radius widget (vmwm-radius) overrides it live
+        rounding = 8, -- default; the theme menu / vmwm-radius overrides it live
         active_opacity = {h["active_opacity"]},
         inactive_opacity = {h["inactive_opacity"]},
         blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]} }},
@@ -952,7 +944,7 @@ N_MICA, B_MICA = ansi(
 N_AQUA, B_AQUA = ansi(
     ["#1d1d1f", "#ff3b30", "#28cd41", "#ffcc00", "#007aff", "#af52de", "#32ade6", "#f5f5f7"],
     ["#6e6e73", "#ff6961", "#5ee274", "#ffe066", "#4da3ff", "#c88cf0", "#70c9f5", "#ffffff"])
-UTIL_WIDGETS = ["color_picker", "screenshot", "annotate", "radius",
+UTIL_WIDGETS = ["color_picker", "screenshot", "annotate",
                 "themeswitch", "shortcuts", "network", "session"]
 
 
@@ -2058,7 +2050,7 @@ shadow = false
                 "left": dict(position="left", thickness=56, padding=10, spacing=8,
                              margin_ends=300, margin_edge=18, radius=28,
                              opacity=0.0, border="#d3a6ff", border_width=0.0, shadow=False,
-                             start=["screenshot", "annotate"], center=["radius"], end=["session"]),
+                             start=["screenshot", "annotate"], center=[], end=["session"]),
                 "right": dict(position="right", thickness=56, padding=10, spacing=8,
                               margin_ends=300, margin_edge=18, radius=28,
                               opacity=0.0, border="#8be9c7", border_width=0.0, shadow=False,
@@ -2292,13 +2284,19 @@ shadow = false
                        launcher_placement="floating", launcher_position="center",
                        shadow=True, borders=True, border_color="primary", border_width=1.0),
             control_center=dict(width=520, show_shortcut_labels=True, hidden_tabs=["weather"]),
+            extra_bars={
+                "side": dict(position="left", thickness=64, padding=0, spacing=0,
+                             margin_ends=0, margin_edge=0, radius=0,
+                             opacity=0.88, border="#77216f", border_width=0.0, shadow=False,
+                             reserve_space=False, start=[], center=[], end=[]),
+            },
             dock=dict(position="left", launcher_position="end",
                       pinned=["foot", "yazi", "thunar", "ladybird"],
-                      icon_size=46, background_opacity=0.86, border="#77216f", border_width=1.0,
-                      radius=16, margin_edge=8, margin_ends=80,
+                      icon_size=46, background_opacity=0.0, border="#77216f", border_width=0.0,
+                      radius=0, margin_edge=0, margin_ends=0,
                       main_axis_padding=12, cross_axis_padding=8,
                       item_spacing=8, magnification=False, show_running=True, show_dots=True,
-                      reserve_space=True),
+                      reserve_space=False, shadow=False, compositor_blur=False),
         ),
         lock=dict(
             transition='[ "fade" ]', duration=0, tint_color="#15101b",

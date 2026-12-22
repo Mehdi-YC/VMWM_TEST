@@ -148,16 +148,6 @@ Super+LMB/RMB  Move / resize
 [widget.shortcuts.actions]
 left = "none"
 
-# Border-radius icon only (no hover label/tooltip): click opens the menu.
-[widget.radius]
-type = "custom_button"
-glyph = "border-radius"
-
-[widget.radius.actions]
-left = "exec vmwm-radius pick"
-right = "exec vmwm-radius cycle"
-
-
 [bar.default]
 enabled = true
 position = "top"
@@ -189,7 +179,7 @@ hover_highlight = true
 reserve_space = true
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session", "control-center" ]
+end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session", "control-center" ]
 
 [dock]
 enabled = true
@@ -198,21 +188,48 @@ auto_hide = false
 launcher_position = "end"
 pinned = [ "foot", "yazi", "thunar", "ladybird" ]
 icon_size = 46
-background_opacity = 0.86
+background_opacity = 0.0
 border = "#77216f"
-border_width = 1.0
-radius = 16
-radius_top_left = 16
-radius_top_right = 16
-radius_bottom_left = 16
-radius_bottom_right = 16
-margin_edge = 8
-margin_ends = 80
+border_width = 0.0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+margin_edge = 0
+margin_ends = 0
 main_axis_padding = 12
 cross_axis_padding = 8
 item_spacing = 8
 magnification = false
 show_running = true
 show_dots = true
-reserve_space = true
-compositor_blur = true
+reserve_space = false
+shadow = false
+compositor_blur = false
+[bar]
+order = [ "default", "side" ]
+
+[bar.side]
+enabled = true
+position = "left"
+thickness = 64
+padding = 0
+widget_spacing = 0
+margin_ends = 0
+margin_edge = 0
+margin_opposite_edge = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+capsule = false
+background_opacity = 0.88
+border = "#77216f"
+border_width = 0.0
+shadow = false
+reserve_space = false
+start = [  ]
+center = [  ]
+end = [  ]

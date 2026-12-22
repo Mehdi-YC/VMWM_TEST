@@ -76,13 +76,13 @@ opens **Thunar** (GTK3) with the theme's dark/light Adwaita variant and accent
 selection (`gtk-3.0/{settings.ini,gtk.css}` generated per theme and applied by
 the switcher/session launcher).
 
-The bar has a **radius** widget (`border-radius` icon) that opens the same
-**wmenu picker** (radius entries at the bottom) — or right-click to cycle
-through **0, 4, 8 and 12 px** (`vmwm-radius cycle`). It applies everywhere:
-Hyprland windows, Noctalia panels/bar/launcher (`corner_radius_scale`) and
-GTK3 apps like Thunar (`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius
-persists across theme switches and sessions (default 8 px). The menu is styled
-with the current theme's accent and shows the active theme/radius with `●`.
+Border radius is chosen from the **same wmenu picker** (radius entries at the
+bottom) — or via `vmwm-radius cycle` / `vmwm-radius 0|4|8|12`; there is no
+separate radius bar icon anymore. It applies everywhere: Hyprland windows,
+Noctalia panels/bar/launcher (`corner_radius_scale`) and GTK3 apps like Thunar
+(`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across theme
+switches and sessions (default 8 px). The menu is styled with the current
+theme's accent and shows the active theme/radius with `●`.
 
 Ly shows a **single `Hyprland` session entry**: it starts in the **bw** theme
 (`vmwm-session hyprland bw`) and themes are switched live inside the session

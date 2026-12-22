@@ -232,10 +232,10 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   `Super+E`). Uses dark Adwaita with the current theme's accent for selection
   (`~/.config/gtk-3.0/`, generated per theme); trash, USB auto-mount and
   network browsing work through `gvfs`.
-- **Corner radius widget**: the bar's **radius** widget (`border-radius`
-  icon) cycles the corner radius through **0, 4, 8 and 12 px** via
-  `vmwm-radius` and applies it everywhere: Hyprland windows, Noctalia
-  panels/bar/launcher (`corner_radius_scale`) and GTK3 apps like Thunar
+- **Corner radius**: chosen from the **wmenu theme picker** (0 / 4 / 8 / 12 px
+  entries at the bottom) or `vmwm-radius` CLI — no separate bar icon; it
+  applies everywhere: Hyprland windows, Noctalia panels/bar/launcher
+  (`corner_radius_scale`) and GTK3 apps like Thunar
   (`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across
   theme switches and sessions.
 - **yazi** uses a custom square, flat theme (`configs/yazi/theme.toml`).
@@ -471,14 +471,13 @@ Notes:
   pre-seeds Noctalia's saved wallpaper/palette before it (re)starts, so
   entering Hyprland or switching themes shows the target image from the first
   frame instead of showing another image and then changing.
-- Switch themes live with the **wmenu picker**: click the bar palette icon,
-  click the radius widget, or press `Super+Alt+T` — one styled menu lists all
-  discovered themes (with descriptions, current `●`) and border-radius options
-  (0 / 4 / 8 / 12 px). Scripted: `vmwm-hypr-theme pick|next|prev|<theme>` and
-  `vmwm-radius pick|cycle|0|4|8|12`. Right-click the palette icon = next theme;
-  right-click the radius widget = cycle radius. New themes are drop-in folders
-  under `creativity/themes/<name>/` (no hardcoded list; optional `theme.conf`
-  metadata).
+- Switch themes live with the **wmenu picker**: click the bar palette icon or
+  press `Super+Alt+T` — one styled menu lists all discovered themes (with
+  descriptions, current `●`) and border-radius options (0 / 4 / 8 / 12 px).
+  Scripted: `vmwm-hypr-theme pick|next|prev|<theme>` and
+  `vmwm-radius pick|cycle|0|4|8|12`. Right-click the palette icon = next theme.
+  New themes are drop-in folders under `creativity/themes/<name>/` (no
+  hardcoded list; optional `theme.conf` metadata).
 - Per-theme lock-screen widgets use positions tuned for 1280×800; edit
   `~/.config/noctalia/settings.toml` or `noctalia msg lockscreen-widgets-edit`
   on larger monitors. Themes ship `grace_period_seconds = 30` for the lab;
