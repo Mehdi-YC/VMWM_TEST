@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Select the wallpaper used by Noctalia at next boot AND live if it is running.
+# Select the wallpaper in /etc/vmwm/background. Noctalia is updated live when
+# running; SomeWM and dwl/swaybg read the file at session start.
 # Usage: vmwm-bg <lab|nature|bw-tree>
 set -euo pipefail
 BG="${1:-}"

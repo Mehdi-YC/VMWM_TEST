@@ -80,6 +80,10 @@ end
 
 beautiful.init(gears.filesystem.get_themes_dir() .. theme_name .. "/theme.lua")
 
+-- Lab compact wibar: a bit smaller than the default 32 px bar.
+beautiful.wibar_height = dpi(24)
+beautiful.font = "sans 9"
+
 -- Setup the menu/launcher with an "s" instead of AwesomeWM's "a".
 -- Same blocky style as beautiful.theme_assets.gen_awesome_name (the "s" letter
 -- is letter 3 in the "awesome" wordmark): a square filled with `fg`, with two
@@ -220,7 +224,7 @@ end)
 
 -- Wallpaper
 screen.connect_signal("request::wallpaper", function(s)
-    local bg = "lab"
+    local bg = "nature"
     local bf = io.open("/etc/vmwm/background", "r")
     if bf then
         local v = bf:read("*l")
@@ -319,8 +323,8 @@ local mytextclock = wibox.widget {
             format = "%a %b %d  %H:%M",
             widget = wibox.widget.textclock,
         },
-        left   = dpi(8),
-        right  = dpi(8),
+        left   = dpi(6),
+        right  = dpi(6),
         widget = wibox.container.margin,
     },
     bg     = beautiful.clock_bg or beautiful.bg_focus,
@@ -360,7 +364,7 @@ screen.connect_signal("request::desktop_decoration", function(s)
             c:tags(tags)
         end
     else
-        awful.tag({ "dev", "web", "chat", "files", "media" }, s, awful.layout.layouts[1])
+        awful.tag({ "1", "2", "3", "4", "5" }, s, awful.layout.layouts[1])
     end
 
     s.mypromptbox = awful.widget.prompt()
@@ -418,8 +422,8 @@ screen.connect_signal("request::desktop_decoration", function(s)
                     id     = "icon_margin_role",
                     left   = dpi(6),
                     right  = dpi(2),
-                    top    = dpi(4),
-                    bottom = dpi(4),
+                    top    = dpi(2),
+                    bottom = dpi(2),
                     widget = wibox.container.margin,
                 },
                 {
@@ -463,8 +467,8 @@ screen.connect_signal("request::desktop_decoration", function(s)
             },
             {
                 mytextclock,
-                top    = dpi(6),
-                bottom = dpi(6),
+                top    = dpi(3),
+                bottom = dpi(3),
                 widget = wibox.container.margin,
             },
             {
@@ -598,8 +602,8 @@ awful.keyboard.append_global_keybindings({
         group       = "launcher",
     },
     awful.key {
-        modifiers   = { modkey, "Shift" },
-        key         = "e",
+        modifiers   = { modkey },
+        key         = "f",
         on_press    = function() awful.spawn("thunar") end,
         description = "GUI file manager (Thunar)",
         group       = "launcher",
@@ -611,16 +615,30 @@ awful.keyboard.append_global_keybindings({
     awful.key {
         modifiers   = { modkey },
         key         = "Left",
-        on_press    = awful.tag.viewprev,
-        description = "view previous",
-        group       = "tag",
+        on_press    = function() awful.client.focus.bydirection("left") end,
+        description = "focus window left",
+        group       = "client",
     },
     awful.key {
         modifiers   = { modkey },
         key         = "Right",
-        on_press    = awful.tag.viewnext,
-        description = "view next",
-        group       = "tag",
+        on_press    = function() awful.client.focus.bydirection("right") end,
+        description = "focus window right",
+        group       = "client",
+    },
+    awful.key {
+        modifiers   = { modkey },
+        key         = "Up",
+        on_press    = function() awful.client.focus.bydirection("up") end,
+        description = "focus window up",
+        group       = "client",
+    },
+    awful.key {
+        modifiers   = { modkey },
+        key         = "Down",
+        on_press    = function() awful.client.focus.bydirection("down") end,
+        description = "focus window down",
+        group       = "client",
     },
     awful.key {
         modifiers   = { modkey },
@@ -1005,16 +1023,6 @@ end)
 
 client.connect_signal("request::default_keybindings", function()
     awful.keyboard.append_client_keybindings({
-        awful.key {
-            modifiers   = { modkey },
-            key         = "f",
-            on_press    = function(c)
-                c.fullscreen = not c.fullscreen
-                c:raise()
-            end,
-            description = "toggle fullscreen",
-            group       = "client",
-        },
         awful.key {
             modifiers   = { modkey, "Shift" },
             key         = "c",

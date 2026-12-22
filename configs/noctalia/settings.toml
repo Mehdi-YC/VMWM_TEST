@@ -44,7 +44,7 @@ glyph = "keyboard"
 tooltip = """
 Super+Return   Terminal
 Super+E        Files (yazi)
-Super+Shift+E  Files (Thunar)
+Super+F        Files (Thunar)
 Super+B        Ladybird
 Super+P        Launcher
 Tap Super      Launcher (tap)

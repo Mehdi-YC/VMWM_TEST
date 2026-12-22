@@ -43,7 +43,7 @@ sudo mkdir -p /usr/local/share/vmwm/wallpapers
 sudo cp -a "$STAGE/wallpapers/." /usr/local/share/vmwm/wallpapers/
 sudo chmod 644 /usr/local/share/vmwm/wallpapers/*
 sudo mkdir -p /etc/vmwm
-[[ -f /etc/vmwm/background ]] || echo lab | sudo tee /etc/vmwm/background >/dev/null
+[[ -f /etc/vmwm/background ]] || echo nature | sudo tee /etc/vmwm/background >/dev/null
 
 # Per-WM user configs
 mkdir -p "$HOME/.config"/{hypr,somewm,foot,fish,noctalia,yazi}
@@ -105,7 +105,7 @@ mkdir -p "$HOME/lab-demo/projects/src" "$HOME/lab-demo/dotfiles" "$HOME/lab-demo
 [[ -f "$HOME/lab-demo/projects/src/main.rs" ]] || printf 'fn main() {\n    println!("hello from the VMWM lab");\n}\n' > "$HOME/lab-demo/projects/src/main.rs"
 [[ -f "$HOME/lab-demo/projects/Cargo.toml" ]] || printf '[package]\nname = "vmwm-demo"\nversion = "0.1.0"\nedition = "2024"\n' > "$HOME/lab-demo/projects/Cargo.toml"
 [[ -f "$HOME/lab-demo/dotfiles/starship.toml" ]] || cp "$STAGE/starship.toml" "$HOME/lab-demo/dotfiles/starship.toml"
-[[ -f "$HOME/lab-demo/notes/shortcuts.md" ]] || printf '# Shortcuts\n\nSuper+Return foot\nSuper+E yazi\nSuper+B ladybird\nSuper+P launcher\nSuper+Q close\nSuper+Space float\nSuper+M fullscreen\nSuper+1..4 workspaces\n' > "$HOME/lab-demo/notes/shortcuts.md"
+[[ -f "$HOME/lab-demo/notes/shortcuts.md" ]] || printf '# Shortcuts\n\nSuper+Return foot\nSuper+E yazi\nSuper+F thunar\nSuper+B ladybird\nSuper+P launcher\nSuper+Q close\nSuper+Space float\nSuper+M fullscreen\nSuper+1..5 workspaces\n' > "$HOME/lab-demo/notes/shortcuts.md"
 
 # French AZERTY keyboard for Ly/console (vconsole) and X11/XWayland
 if command -v localectl >/dev/null 2>&1; then

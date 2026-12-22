@@ -1,12 +1,39 @@
 #!/bin/sh
 # Minimal dwl startup: dwlb bar consumes dwl's status on stdin; a tiny
-# background loop updates the clock on the right side of the bar.
-# No Noctalia, no wallpaper daemon, no extra desktop services.
-
+# background loop updates the clock on the right side of the bar, and swaybg
+# fills the background from /etc/vmwm/background (default: nature).
 dwlb_bin="${HOME:-/root}/.local/bin/dwlb"
 [ -x "$dwlb_bin" ] || dwlb_bin="/usr/local/bin/dwlb"
 [ -x "$dwlb_bin" ] || dwlb_bin="$(command -v dwlb 2>/dev/null || echo dwlb)"
+# Keep dwl's status stream on stdin across the background job (POSIX sh
+# redirects a background command's stdin to /dev/null otherwise).
+exec 3<&0
 
+bg="$(tr -d '[:space:]' < /etc/vmwm/background 2>/dev/null || true)"
+case "$bg" in
+  lab|nature|bw-tree) ;;
+  *) bg="nature" ;;
+esac
+wall=""
+for dir in "${XDG_DATA_HOME:-$HOME/.local/share}/vmwm/wallpapers" /usr/local/share/vmwm/wallpapers; do
+  if [ -f "$dir/$bg.png" ]; then wall="$dir/$bg.png"; break; fi
+done
+swaybg_pid=""
+if [ -n "$wall" ] && command -v swaybg >/dev/null 2>&1; then
+  swaybg -i "$wall" -m fill </dev/null >/dev/null 2>&1 &
+  swaybg_pid=$!
+fi
+
+cleanup() {
+  [ -n "${clock_pid:-}" ] && kill "$clock_pid" 2>/dev/null || true
+  [ -n "${swaybg_pid:-}" ] && kill "$swaybg_pid" 2>/dev/null || true
+  [ -n "${dwlb_pid:-}" ] && kill "$dwlb_pid" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM HUP
+
+"$dwlb_bin" <&3 &
+exec 3<&-
+dwlb_pid=$!
 (
   sleep 1
   while :; do
@@ -17,20 +44,7 @@ dwlb_bin="${HOME:-/root}/.local/bin/dwlb"
 ) </dev/null >/dev/null 2>&1 &
 clock_pid=$!
 
-cleanup() {
-  kill "$clock_pid" 2>/dev/null || true
-  [ -n "${dwlb_pid:-}" ] && kill "$dwlb_pid" 2>/dev/null || true
-}
-trap cleanup EXIT INT TERM HUP
-
-# Keep dwl's status stream on stdin across the background job (POSIX sh
-# redirects a background command's stdin to /dev/null otherwise).
-exec 3<&0
-"$dwlb_bin" <&3 &
-exec 3<&-
-dwlb_pid=$!
 wait "$dwlb_pid"
 status=$?
-kill "$dwlb_pid" 2>/dev/null || true
 cleanup
 exit "$status"

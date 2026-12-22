@@ -44,7 +44,7 @@ wallpapers.
   the Noctalia launcher on Hyprland (Wayfire and dwl have no Super release bind; SomeWM uses its own desktop).
 
 No applications are auto-started: open foot, yazi or htop yourself with the
-usual shortcuts and they use the selected theme colours. `Super+Shift+E`
+usual shortcuts and they use the selected theme colours. `Super+F`
 opens **Thunar** (GTK3) with the theme's dark/light Adwaita variant and accent
 selection (`gtk-3.0/{settings.ini,gtk.css}` generated per theme and applied by
 the switcher/session launcher).

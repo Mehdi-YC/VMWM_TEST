@@ -35,13 +35,13 @@ if [[ "$SKIP_PKGS" != "1" ]]; then
   if command -v pacman >/dev/null 2>&1; then
     info "installing dwl/dwlb build + runtime packages (pacman)"
     sudo pacman -S --needed --noconfirm \
-      make pkgconf gcc git wmenu tllist \
+      make pkgconf gcc git wmenu tllist swaybg \
       wlroots0.20 wayland-protocols wayland libinput libxkbcommon pixman fcft \
       >/dev/null
   elif command -v dnf >/dev/null 2>&1; then
     info "installing dwl/dwlb build + runtime packages (dnf)"
     sudo dnf install -y \
-      gcc make pkgconf-pkg-config git wmenu tllist-devel \
+      gcc make pkgconf-pkg-config git wmenu tllist-devel swaybg \
       wlroots-devel wayland-devel wayland-protocols-devel libinput-devel \
       libxkbcommon-devel pixman-devel fcft-devel >/dev/null
   else

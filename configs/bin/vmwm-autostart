@@ -10,9 +10,9 @@ if [[ -z "$SHARE" ]]; then
   else SHARE="/usr/local/share/vmwm"; fi
 fi
 BG="$(tr -d '[:space:]' < /etc/vmwm/background 2>/dev/null || true)"
-BG="${BG:-lab}"
+BG="${BG:-nature}"
 WALL="$SHARE/wallpapers/$BG.png"
-[[ -f "$WALL" ]] || WALL="$SHARE/wallpapers/lab.png"
+[[ -f "$WALL" ]] || WALL="$SHARE/wallpapers/nature.png"
 THEME_FILE="$HOME/.config/vmwm-creativity/theme"
 THEME="$(tr -d '[:space:]' < "$THEME_FILE" 2>/dev/null || true)"
 THEME_DIR="$SHARE/creativity/themes/$THEME"

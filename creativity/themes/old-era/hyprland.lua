@@ -78,7 +78,7 @@ end
 
 bind("SUPER + RETURN", hl.dsp.exec_cmd(terminal),     "Terminal")
 bind("SUPER + E",      hl.dsp.exec_cmd(file_manager), "File manager (yazi)")
-bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("thunar"), "File manager (Thunar)")
+bind("SUPER + F", hl.dsp.exec_cmd("thunar"), "File manager (Thunar)")
 bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Ladybird)")
 bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
 bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")

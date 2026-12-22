@@ -138,7 +138,7 @@ if [[ "$PM" == "pacman" ]]; then
   TOOL_PKGS=(opencode podman podman-compose lazydocker ripgrep)
   WM_PKGS=(wayfire xorg-xwayland)
   DWL_PKGS=(make pkgconf gcc git wmenu tllist wlroots0.20 wayland-protocols
-            wayland libinput libxkbcommon pixman fcft)
+            wayland libinput libxkbcommon pixman fcft swaybg)
   SOMEWM_PKGS=(base-devel git meson ninja pkgconf luajit lua51-lgi cairo pango
                gdk-pixbuf2 librsvg glib2 dbus wayland wayland-protocols
                libinput libxkbcommon pixman libdrm seatd libdisplay-info
@@ -155,7 +155,7 @@ else
   WM_PKGS=(wayfire xorg-x11-server-Xwayland)
   DWL_PKGS=(gcc make pkgconf-pkg-config git wmenu tllist-devel
             wlroots-devel wayland-devel wayland-protocols-devel libinput-devel
-            libxkbcommon-devel pixman-devel fcft-devel)
+            libxkbcommon-devel pixman-devel fcft-devel swaybg)
   SOMEWM_PKGS=(gcc make git meson ninja-build pkgconf-pkg-config luajit
                luajit-devel lua-lgi cairo-devel pango-devel gdk-pixbuf2-devel
                librsvg2-devel glib2-devel dbus-devel wayland-devel
@@ -711,7 +711,7 @@ cat <<EOF
     2. Log out, then pick a "Hyprland · <theme> (creativity)" session in your
        display manager, or run: $BIN/vmwm-session hyprland <theme>
     3. Switch themes live: vmwm-hypr-theme next   (or Super+Alt+T in Hyprland)
-    4. Tools: thunar (Super+Shift+E), opencode, podman, podman-compose,
+    4. Tools: thunar (Super+F), opencode, podman, podman-compose,
        lazydocker (DOCKER_HOST is set in fish when podman.socket is active)
   Ly display manager: re-run with --with-ly to add the sessions to Ly.
 EOF

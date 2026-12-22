@@ -80,7 +80,7 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | `configs/` | source of truth: fish, foot, starship, Noctalia (settings + palette), Hyprland, Wayfire, SomeWM, dwl/dwlb compile-time configs |
 | `vendor/` | vendored dwl + dwlb upstream sources (offline build, licences included) |
 | `prebuilt/x86_64/` | tested stripped `dwl` + `dwlb` binaries (installed by `provision.sh`, checksums in `prebuilt/README.md`) |
-| `shared/wallpapers/` | `lab.png` (current VMWM LAB), `nature.png`, `bw-tree.png` |
+| `shared/wallpapers/` | `lab.png`, `nature.png` (default), `bw-tree.png` |
 | `screenshots/` | `hyprland/`, `wayfire/`, `somewm/`, `creativity/` captures |
 | `scripts/` | run/stop/ssh/provision/build-dwl/build-somewm/wallpaper helpers |
 | `logs/`, `run/` | logs + runtime pid/socket/tmp files (safe to delete when VMs are off) |
@@ -147,15 +147,15 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
 - Compositors:
   - `hyprland` 0.57.2 (only the `Hyprland · <theme> (creativity)` sessions are exposed in Ly) + Noctalia
   - `wayfire` 0.11.0 + Noctalia
-  - **dwl** (`666a0c4`, Codeberg `dwl/dwl` against `wlroots0.20`) with **dwlb** (`48dbe0`, `kolunmi/dwlb`) as the bar and **wmenu-run** as search/launcher. Source is vendored in `vendor/` (offline build), tested binaries live in `prebuilt/x86_64/` (installed by `scripts/provision.sh <vm>`), and `scripts/build-dwl.sh <vm>` rebuilds from `configs/dwl/config.h` and `configs/dwlb/config.h`.
-  - **SomeWM** 2.1.0 (AwesomeWM-compatible Wayland compositor, built from the pinned `v2.1.0` source at `/usr/local/bin/somewm`; `configs/somewm/rc.lua` provides French AZERTY, lab shortcuts, lab wallpaper and its own wibar; `somewm-client` provides IPC; `scripts/build-somewm.sh <vm>` rebuilds/reinstalls it from https://somewm.org/docs/getting-started/installation).
-- Shell / bar / launcher / wallpaper: `noctalia` 5.8.0 (native Wayland shell for Hyprland and Wayfire; SomeWM uses its own wibar, dwl uses dwlb)
+  - **dwl** (`666a0c4`, Codeberg `dwl/dwl` against `wlroots0.20`) with **dwlb** (`48dbe0`, `kolunmi/dwlb`) as the bar, **wmenu-run** as search/launcher and **swaybg** for the `/etc/vmwm/background` wallpaper. Source is vendored in `vendor/` (offline build), tested binaries live in `prebuilt/x86_64/` (installed by `scripts/provision.sh <vm>`), and `scripts/build-dwl.sh <vm>` rebuilds from `configs/dwl/config.h` and `configs/dwlb/config.h`.
+  - **SomeWM** 2.1.0 (AwesomeWM-compatible Wayland compositor, built from the pinned `v2.1.0` source at `/usr/local/bin/somewm`; `configs/somewm/rc.lua` provides French AZERTY, lab shortcuts, `/etc/vmwm/background` wallpaper and its own compact 24 px wibar; `somewm-client` provides IPC; `scripts/build-somewm.sh <vm>` rebuilds/reinstalls it from https://somewm.org/docs/getting-started/installation).
+- Shell / bar / launcher / wallpaper: `noctalia` 5.8.0 (native Wayland shell for Hyprland and Wayfire; SomeWM uses its own wibar, dwl uses dwlb + swaybg)
 - Terminal & shell: `foot` 1.29.0, `fish` 4.9.3 (login shell), `starship` 1.28.1
 - Apps: `yazi` 26.9.1 (Rust file manager), `helix` 25.07.1 (`hx`, Rust), `rustup` 1.29.4 (Rust toolchain installer, run `rustup default stable` on demand), **bun 1.5.0** (`/usr/local/bin/bun`), `fastfetch`, `htop` 3.5.3, and **Ladybird** 2026.51.2 (`ladybird-2026.51.2-Linux-x86_64.AppImage` at `/usr/local/bin/ladybird`).
 - GUI file manager: `thunar` 4.20.11 with `gvfs` 1.62 (trash, USB mounting, network), `tumbler` 4.20.2 (thumbnails), `thunar-volman` 4.20, `xdg-utils` 1.2.1. GTK3 (and Thunar) use Adwaita-dark + a per-theme accent selection in `~/.config/gtk-3.0/{settings.ini,gtk.css}`.
 - Dev / containers: `opencode` 2.6.7 (+ `ripgrep` 16.0), `git` 2.56.1, `podman` 6.2.1 (rootless, `passt` + `crun` + `netavark`, user unit `podman.socket` enabled), `podman-compose` 1.6.0, `lazydocker` 0.25.2. `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock` is exported in fish when the socket exists, so `lazydocker` (and docker clients) see podman.
-  Package count with all of this: **467** (`pacman -Q`, 52 explicit), with no orphaned packages. Ladybird (AppImage), SomeWM (source install in `/usr/local`) and bun 1.5.0 (`/usr/local/bin`) add no pacman packages.
-- Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `wmenu`, `tllist`, `make`, `pkgconf`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
+  Package count with all of this: **468** (`pacman -Q`, 53 explicit), with no orphaned packages. Ladybird (AppImage), SomeWM (source install in `/usr/local`) and bun 1.5.0 (`/usr/local/bin`) add no pacman packages.
+- Helpers only: `grim`, `slurp`, `wl-clipboard`, `xorg-xwayland`, `wmenu`, `swaybg`, `tllist`, `make`, `pkgconf`, `JetBrainsMono Nerd Font`, `DejaVu Sans`
 
 ## Look & feel
 
@@ -186,28 +186,29 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   transitions. SomeWM keeps its lightweight AwesomeWM-style client titlebars
   and its default theme switcher (`gruvbox`, `catppuccin`, `nord`).
 - **No demo auto-start**: `vmwm-autostart` starts only Noctalia; open foot,
-  yazi (`Super+E`), Thunar (`Super+Shift+E`) and htop (`foot -e htop`)
+  yazi (`Super+E`), Thunar (`Super+F`) and htop (`foot -e htop`)
   yourself.
 - **dwl (minimal / lowest RAM)**: the `dwl` session deliberately skips
-  Noctalia, wallpaper daemon and other autostarted services. `dwl` draws a
-  flat `#0b1220` root color and 2 px slate/cyan borders; `dwlb` is a separate
-  ~80 KB bar with 4 workspaces, window title and a tiny shell clock loop
-  (`date` every 20 s); `Super+P` opens `wmenu-run` for application search.
-  Same `Super` shortcuts as the other sessions where dwl supports them
-  (tiling, tags 1–4 and AZERTY `& é " '`, `Super+j/k` or arrows to cycle
-  windows, `Super+h/l` to resize master, `Super+i/d` master count,
-  `Super+Shift+Q` quits dwl). Touchpad defaults: tap-to-click, tap-and-drag,
-  2-finger scroll.
+  Noctalia and other autostarted services. `swaybg` paints
+  `/etc/vmwm/background` (default `nature`, `-m fill`); `dwl` uses 2 px
+  slate/cyan borders; `dwlb` is a separate ~80 KB bar with 4 workspaces,
+  window title and a tiny shell clock loop (`date` every 20 s); `Super+P`
+  opens `wmenu-run` for application search. Same `Super` shortcuts as the
+  other sessions where dwl supports them (tiling, tags 1–4 and AZERTY
+  `& é " '`, `Super+j/k` or arrows to cycle windows, `Super+h/l` to resize
+  master, `Super+i/d` master count, `Super+Shift+Q` quits dwl). Touchpad
+  defaults: tap-to-click, tap-and-drag, 2-finger scroll.
 - **SomeWM**: starts its bundled Lua desktop from `~/.config/somewm/rc.lua`
   with French AZERTY input, lab shortcuts (`Super+Return` foot, `Super+E`
-  yazi, `Super+Shift+E` Thunar, `Super+B` Ladybird, `Super+P` wmenu-run
+  yazi, `Super+F` Thunar, `Super+B` Ladybird, `Super+P` wmenu-run
   launcher, `Super+Q` close, `Super+Space` float, `Super+M` fullscreen,
-  `Super+S` keybinding help, `Super+Shift+Q` quit), its built-in wibar/tags
-  (`dev`, `web`, `chat`, `files`, `media`), native wallpaper using
+  `Super+Arrows` focus windows, `Super+S` keybinding help, `Super+Shift+Q`
+  quit), its compact 24 px wibar with numbered tags (`1`–`5`), native
+  wallpaper using
   `/etc/vmwm/background`, and `Print` / `Shift+Print` screenshots via
   `grim`/`slurp`. `somewm-client` controls tags, clients, keybinds and
   execution from the shell.
-- **Thunar (GUI file manager)**: `Super+Shift+E` opens Thunar (yazi stays on
+- **Thunar (GUI file manager)**: `Super+F` opens Thunar (yazi stays on
   `Super+E`). Uses dark Adwaita with the current theme's accent for selection
   (`~/.config/gtk-3.0/`, generated per theme); trash, USB auto-mount and
   network browsing work through `gvfs`.
@@ -218,20 +219,22 @@ Other helpers: `scripts/fetch-image.sh`, `scripts/init.sh`,
   (`~/.config/gtk-3.0/vmwm-radius.css`). The chosen radius persists across
   theme switches and sessions.
 - **yazi** uses a custom square, flat theme (`configs/yazi/theme.toml`).
-- **Wallpapers**: `lab` (VMWM LAB, current), `nature` (mountain lake sunrise),
-  `bw-tree` (black & white lone tree).
+- **Wallpapers**: `nature` (mountain lake sunrise, current default), `lab`
+  (VMWM LAB), `bw-tree` (black & white lone tree); switch with
+  `sudo vmwm-bg <lab|nature|bw-tree>` (live in Noctalia; SomeWM and
+  dwl/swaybg read it on their next session start).
 
 ## Shortcuts (same as host `~/.config/hypr/hyprland.lua`)
 
 Apps: `Super+Return` terminal (foot), `Super+E` file manager (yazi),
-`Super+Shift+E` GUI file manager (Thunar),
+`Super+F` GUI file manager (Thunar),
 `Super+B` browser (Ladybird), `Super+P` / **tap `Super` alone** Noctalia
 launcher (`noctalia msg panel-toggle launcher`; on dwl and SomeWM `Super+P`
 opens `wmenu-run` search), `Super+C` Noctalia color picker,
 `Print` region screenshot → annotate editor, `Shift+Print` fullscreen
 screenshot, `Super+Shift+D` live screen annotation (`noctalia msg annotate`),
 `Super+Q` close, `Super+Space` toggle floating, `Super+M` fullscreen,
-`Super+Arrows` focus, `Super+Shift+Arrows` move window, `Super+1..4` /
+`Super+Arrows` focus windows, `Super+Shift+Arrows` move window, `Super+1..4` /
 `Super+Shift+1..4` workspaces, `Super+T` toggle split, `Super+LMB` move /
 `Super+RMB` resize. On Wayfire `Super+C` is the 3D **cube** (color picker is
 `Super+Shift+C`) and `Super+Tab` is the **expo** workspace overview. Hover the
@@ -245,7 +248,7 @@ keys (`& é " '`). Only shortcuts with a real equivalent are bound:
 | --- | --- | --- | --- | --- |
 | `Super+Return` foot | yes | yes | yes | yes |
 | `Super+E` yazi | yes | yes | yes | yes |
-| `Super+Shift+E` Thunar | yes | yes | yes | yes |
+| `Super+F` Thunar | yes | yes | yes | yes |
 | `Super+B` Ladybird | yes | yes | yes | yes |
 | `Super+P` launcher/search | yes | yes | `wmenu-run` | `wmenu-run` |
 | Tap `Super` alone → launcher | yes | – | – | – |
@@ -255,11 +258,11 @@ keys (`& é " '`). Only shortcuts with a real equivalent are bound:
 | `Super+Q` close | yes | yes | yes (quit: `Super+Shift+Q`) | yes |
 | `Super+Space` float / maximize | float | maximize | float | float |
 | `Super+M` fullscreen | yes | yes | yes | yes |
-| `Super+Arrows` focus | yes | yes (simple-tile) | yes | `Super+j/k` clients; `Super+Left/Right` tags |
+| `Super+Arrows` focus window | yes | yes (simple-tile) | yes | yes (directional) |
 | `Super+Shift+Arrows` move | yes | grid slots | – | – |
 | `Super+1..4` workspaces | yes | yes | yes (+ `& é " '`) | tags 1–5 (`Super+1..5`) |
 | `Super+Shift+1..4` move to ws | yes | yes | yes | yes (`Super+Shift+1..5`) |
-| `Super+T` layout | toggle split | – | tile (`T`) / float (`F`) / monocle (`Shift+M`) | `Super+Shift+Space` cycle |
+| `Super+T` layout | toggle split | – | tile (`T`) / float (`Shift+F`) / monocle (`Shift+M`) | `Super+Shift+Space` cycle |
 | `Super+Tab` workspace overview | – | expo | previous tag | previous client |
 | `Super+C` cube / `Super+I` invert | – | cube + invert | – | – |
 | `Super+LMB/RMB` drag/resize | yes | yes | yes | yes |
@@ -326,7 +329,7 @@ the host are untouched.
 ./scripts/lab-ssh.sh base_completed 'sudo pacman -Syu --noconfirm && sudo reboot'
 # install: hyprland xdg-desktop-portal-hyprland wayfire wmenu noctalia foot
 #          fish starship yazi helix rustup fastfetch htop grim slurp
-#          wl-clipboard xorg-xwayland fonts (see logs/base-pacman-*.log)
+#          wl-clipboard xorg-xwayland swaybg fonts (see logs/base-pacman-*.log)
 #          (dwl/dwlb binaries are installed from prebuilt/x86_64 by provision.sh)
 # SomeWM 2.1.0: build/install deps + https://somewm.org/docs/getting-started/installation
 #          (or ./scripts/build-somewm.sh base_completed)
@@ -421,8 +424,8 @@ What gets installed:
 - **Minimal dwl (`--extra-wms`)** — builds dwl + dwlb from the vendored
   sources in `vendor/` (offline; falls back to `prebuilt/x86_64` on Arch
   x86_64), installs them into `~/.local/bin`, and registers the `dwl` session.
-  It uses `wmenu-run` search and the dwlb bar with no Noctalia or wallpaper
-  daemon. `configs/dwl/config.h` and `configs/dwlb/config.h` are copied to
+  It uses `wmenu-run` search, the dwlb bar and `swaybg` for the background,
+  with no Noctalia. `configs/dwl/config.h` and `configs/dwlb/config.h` are copied to
   `~/.local/share/vmwm/dwl-configs/` for reference/rebuilds.
 
 Notes:
@@ -431,10 +434,12 @@ Notes:
   Noctalia — no demo windows/apps). The fish config is not copied verbatim
   (the VM's version auto-starts Hyprland on tty1); the installer appends only
   the PATH/starship/podman block.
-- Set your wallpaper once Noctalia is running:
-  `noctalia msg wallpaper-set ~/Pictures/your-wallpaper.png`. SomeWM reads
-  `/etc/vmwm/background` if present, else falls back to its bundled gradient
-  wallpaper.
+- Set the wallpaper with `sudo vmwm-bg <lab|nature|bw-tree>` (default
+  `nature`); it writes `/etc/vmwm/background`, which Noctalia applies live
+  and SomeWM and dwl/swaybg read at session start. For a custom image on
+  Noctalia use
+  `noctalia msg wallpaper-set ~/Pictures/your-wallpaper.png`; SomeWM falls
+  back to its bundled gradient if the background file is missing.
 - Switch themes live with `vmwm-hypr-theme bw` (`hacker | bw | simple |
   old-era | next | prev`), the bar palette icon, or `Super+Alt+T`. The bar
   radius widget cycles 0 / 4 / 8 / 12 px everywhere (Hyprland, Noctalia, GTK).
