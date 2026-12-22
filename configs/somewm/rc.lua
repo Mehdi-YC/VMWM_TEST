@@ -151,9 +151,9 @@ awful.input.natural_scrolling = 0
 -- wallpapers natively, so don't run mako/dunst or a wallpaper daemon.
 -- awful.spawn.once("nm-applet")        -- network tray
 -- awful.spawn.once("blueman-applet")   -- bluetooth tray
--- SomeWM is a StatusNotifierHost; udiskie provides a live tray icon (and
--- auto-mounts removable drives) so the wibar tray is populated after login.
-awful.spawn.once("udiskie --tray")
+-- SomeWM is a StatusNotifierHost; start udiskie only if present (optional
+-- tray icon / removable-drive automount; no extra package required).
+awful.spawn.once("sh -c 'command -v udiskie >/dev/null 2>&1 && exec udiskie --tray'")
 
 -- Auto-lock after N seconds of idle.
 -- awesome.set_idle_timeout("auto-lock", 600, function() awesome.lock() end)

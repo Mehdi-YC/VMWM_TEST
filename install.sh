@@ -144,8 +144,7 @@ if [[ "$PM" == "pacman" ]]; then
                gdk-pixbuf2 librsvg glib2 dbus wayland wayland-protocols
                libinput libxkbcommon pixman libdrm seatd libdisplay-info
                libliftoff hwdata mesa libglvnd lcms2 xorg-xwayland libxcb
-               xcb-util xcb-util-wm xcb-util-renderutil xcb-util-errors
-               udiskie libappindicator-gtk3)
+               xcb-util xcb-util-wm xcb-util-renderutil xcb-util-errors)
   LY_PKG=(ly)
 else
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
@@ -167,8 +166,7 @@ else
                libdisplay-info-devel libliftoff-devel lcms2-devel hwdata
                xorg-x11-server-Xwayland xorg-x11-server-Xwayland-devel
                libxcb-devel xcb-util-devel xcb-util-wm-devel
-               xcb-util-renderutil-devel xcb-util-errors-devel
-               udiskie libappindicator-gtk3)
+               xcb-util-renderutil-devel xcb-util-errors-devel)
   LY_PKG=(ly)
 fi
 
