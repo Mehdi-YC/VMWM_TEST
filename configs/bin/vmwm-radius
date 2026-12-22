@@ -35,11 +35,13 @@ for x in "${RADII[@]}"; do [[ "$x" == "$cur" ]] && valid=1; done
 [[ "$valid" -eq 1 ]] || cur="$DEFAULT"
 
 action="${1:-cycle}"
+explicit=0
 case "$action" in
   cycle)
     idx=0
     for i in "${!RADII[@]}"; do [[ "${RADII[$i]}" == "$cur" ]] && idx=$i; done
     n="${RADII[$(((idx + 1) % ${#RADII[@]}))]}"
+    explicit=1
     ;;
   pick)
     # Prefer the unified wmenu theme + radius menu when running Hyprland.
@@ -60,9 +62,10 @@ case "$action" in
     [[ -n "$sel" ]] || exit 0
     n="$(printf '%s\n' "$sel" | awk '{print $2}')"
     [[ "$n" =~ ^(0|4|8|12)$ ]] || exit 0
+    explicit=1
     ;;
   apply) n="$cur" ;;
-  0|4|8|12) n="$action" ;;
+  0|4|8|12) n="$action"; explicit=1 ;;
   -h|--help) echo "usage: vmwm-radius [cycle|pick|apply|0|4|8|12]"; exit 0 ;;
   *) echo "vmwm-radius: invalid value '$action' (use 0, 4, 8 or 12)" >&2; exit 2 ;;
 esac
@@ -103,6 +106,18 @@ if command -v noctalia >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
   esac
   if noctalia msg wallpaper-get >/dev/null 2>&1; then
     noctalia msg config-set shell.corner_radius_scale "$scale" >/dev/null 2>&1 || true
+    if [[ "$explicit" -eq 1 ]]; then
+      for bar in default side; do
+        [[ "$bar" == "side" ]] && ! grep -q '^\[bar\.side\]' "$CONFIG_HOME/noctalia/settings.toml" 2>/dev/null && continue
+        for k in radius radius_top_left radius_top_right radius_bottom_left radius_bottom_right; do
+          noctalia msg config-set "bar.$bar.$k" "$n" >/dev/null 2>&1 || true
+        done
+      done
+      for k in radius radius_top_left radius_top_right radius_bottom_left radius_bottom_right; do
+        noctalia msg config-set "dock.$k" "$n" >/dev/null 2>&1 || true
+      done
+    fi
+    noctalia msg config-reload >/dev/null 2>&1 || true
   fi
 fi
 

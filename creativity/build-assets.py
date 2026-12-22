@@ -1846,7 +1846,7 @@ shadow = false
             extra_bars={
                 "side": dict(position="left", thickness=64, padding=0, spacing=0,
                              margin_ends=0, margin_edge=0, radius=0,
-                             opacity=0.88, border="#77216f", border_width=0.0, shadow=False,
+                             opacity=0.96, border="#77216f", border_width=0.0, shadow=False,
                              reserve_space=True, start=[], center=[], end=[]),
             },
             dock=dict(position="left", launcher_position="end",
