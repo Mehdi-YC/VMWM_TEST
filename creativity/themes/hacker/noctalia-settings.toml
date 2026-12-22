@@ -3,11 +3,26 @@
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
-corner_radius_scale = 0.0
+corner_radius_scale = 0.6667
+button_borders = true
+card_borders = true
+popup_borders = true
+popup_shadows = true
 
 [shell.launcher]
 layout = "full"
 search_position = "top"
+
+[shell.panel]
+transparency_mode = "solid"
+control_center_placement = "floating"
+control_center_position = "auto"
+launcher_placement = "floating"
+launcher_position = "center"
+shadow = true
+borders = true
+border_color = "primary"
+border_width = 1.0
 
 [control_center]
 sidebar = "compact"

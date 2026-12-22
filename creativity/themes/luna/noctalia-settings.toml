@@ -3,19 +3,23 @@
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
-corner_radius_scale = 0.0
+corner_radius_scale = 0.6667
+button_borders = true
+card_borders = true
+popup_borders = true
+popup_shadows = true
 
 [shell.launcher]
 layout = "simple"
 search_position = "top"
 
 [shell.panel]
-transparency_mode = "solid"
+transparency_mode = "soft"
 control_center_placement = "floating"
-control_center_position = "bottom-right"
+control_center_position = "bottom_right"
 launcher_placement = "floating"
-launcher_position = "center"
-shadow = false
+launcher_position = "bottom_left"
+shadow = true
 borders = true
 border_color = "primary"
 border_width = 1.0
@@ -169,11 +173,11 @@ capsule_fill = "surface_container"
 capsule_opacity = 1.0
 capsule_padding = 6.0
 capsule_thickness = 0.76
-background_opacity = 0.96
+background_opacity = 0.8
 border = "#0a2a8a"
 border_width = 1.0
-shadow = false
-compositor_blur = false
+shadow = true
+compositor_blur = true
 contact_shadow = false
 hover_highlight = true
 reserve_space = true

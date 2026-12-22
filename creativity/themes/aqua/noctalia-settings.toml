@@ -3,7 +3,11 @@
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
-corner_radius_scale = 0.0
+corner_radius_scale = 0.6667
+button_borders = true
+card_borders = true
+popup_borders = true
+popup_shadows = true
 
 [shell.launcher]
 layout = "full"
@@ -12,7 +16,7 @@ search_position = "top"
 [shell.panel]
 transparency_mode = "glass"
 control_center_placement = "floating"
-control_center_position = "top-right"
+control_center_position = "top_right"
 launcher_placement = "floating"
 launcher_position = "center"
 shadow = true
@@ -169,7 +173,7 @@ capsule_fill = "surface_container"
 capsule_opacity = 1.0
 capsule_padding = 6.0
 capsule_thickness = 0.76
-background_opacity = 0.72
+background_opacity = 0.5
 border = "#ffffff"
 border_width = 0.0
 shadow = false
@@ -188,7 +192,7 @@ auto_hide = false
 launcher_position = "start"
 pinned = [ "foot", "yazi", "thunar", "ladybird" ]
 icon_size = 48
-background_opacity = 0.55
+background_opacity = 0.4
 border = "#ffffff"
 border_width = 1.0
 radius = 24

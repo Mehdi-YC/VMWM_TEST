@@ -91,8 +91,9 @@ if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}
   hyprctl eval "hl.config({ decoration = { rounding = $n } })" >/dev/null 2>&1 || true
 fi
 
-# 3) Noctalia panels/bar (live; Noctalia stores these in its state settings,
-#    so they survive theme switches and restarts)
+# 3) Noctalia panels/launcher (live; Noctalia stores corner_radius_scale in its
+#    state settings, so it survives theme switches and restarts). The theme's
+#    own bar/dock roundness and border colors are left untouched.
 if command -v noctalia >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
   case "$n" in
     0)  scale="0.0" ;;
@@ -102,9 +103,6 @@ if command -v noctalia >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
   esac
   if noctalia msg wallpaper-get >/dev/null 2>&1; then
     noctalia msg config-set shell.corner_radius_scale "$scale" >/dev/null 2>&1 || true
-    for k in radius radius_top_left radius_top_right radius_bottom_left radius_bottom_right; do
-      noctalia msg config-set "bar.default.$k" "$n" >/dev/null 2>&1 || true
-    done
   fi
 fi
 

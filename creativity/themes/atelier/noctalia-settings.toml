@@ -3,7 +3,11 @@
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
-corner_radius_scale = 0.0
+corner_radius_scale = 0.6667
+button_borders = true
+card_borders = true
+popup_borders = true
+popup_shadows = true
 
 [shell.launcher]
 layout = "simple"
@@ -12,7 +16,7 @@ search_position = "top"
 [shell.panel]
 transparency_mode = "soft"
 control_center_placement = "floating"
-control_center_position = "top-right"
+control_center_position = "top_right"
 launcher_placement = "floating"
 launcher_position = "center"
 shadow = true

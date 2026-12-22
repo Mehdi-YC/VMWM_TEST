@@ -3,7 +3,11 @@
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
-corner_radius_scale = 0.0
+corner_radius_scale = 0.6667
+button_borders = true
+card_borders = true
+popup_borders = true
+popup_shadows = true
 
 [shell.launcher]
 layout = "full"
@@ -12,7 +16,7 @@ search_position = "top"
 [shell.panel]
 transparency_mode = "glass"
 control_center_placement = "floating"
-control_center_position = "top-right"
+control_center_position = "top_right"
 launcher_placement = "floating"
 launcher_position = "center"
 shadow = true
@@ -85,7 +89,7 @@ rotation = 0.0
 
 [lockscreen_widgets.widget.lock_label.settings]
 title = "ISLANDS"
-description = "floating · no bar background · press any key"
+description = "floating top island · glass control center · press any key"
 color = "#c8b8e8"
 background = false
 shadow = true
@@ -154,8 +158,8 @@ position = "top"
 thickness = 44
 padding = 12
 widget_spacing = 10
-margin_ends = 520
-margin_edge = 18
+margin_ends = 340
+margin_edge = 14
 margin_opposite_edge = 0
 radius = 22
 radius_top_left = 22
@@ -163,23 +167,23 @@ radius_top_right = 22
 radius_bottom_left = 22
 radius_bottom_right = 22
 concave_edge_corners = false
-capsule = false
+capsule = true
 capsule_border_width = 1.0
 capsule_fill = "surface_container"
-capsule_opacity = 1.0
-capsule_padding = 6.0
-capsule_thickness = 0.76
-background_opacity = 0.0
+capsule_opacity = 0.72
+capsule_padding = 8.0
+capsule_thickness = 0.84
+background_opacity = 0.66
 border = "#d3a6ff"
-border_width = 0.0
-shadow = false
-compositor_blur = false
-contact_shadow = false
+border_width = 1.0
+shadow = true
+compositor_blur = true
+contact_shadow = true
 hover_highlight = true
 reserve_space = true
 start = [ "launcher", "workspaces" ]
 center = [ "clock" ]
-end = [ "themeswitch", "control-center" ]
+end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session", "control-center" ]
 [desktop_widgets]
 enabled = true
 
@@ -218,54 +222,3 @@ color = "#8be9c7"
 background = false
 shadow = true
 show_seconds = false
-
-[bar]
-order = [ "default", "left", "right" ]
-
-[bar.left]
-enabled = true
-position = "left"
-thickness = 56
-padding = 10
-widget_spacing = 8
-margin_ends = 300
-margin_edge = 18
-margin_opposite_edge = 0
-radius = 28
-radius_top_left = 28
-radius_top_right = 28
-radius_bottom_left = 28
-radius_bottom_right = 28
-capsule = false
-background_opacity = 0.0
-border = "#d3a6ff"
-border_width = 0.0
-shadow = false
-reserve_space = true
-start = [ "screenshot", "annotate" ]
-center = [  ]
-end = [ "session" ]
-
-[bar.right]
-enabled = true
-position = "right"
-thickness = 56
-padding = 10
-widget_spacing = 8
-margin_ends = 300
-margin_edge = 18
-margin_opposite_edge = 0
-radius = 28
-radius_top_left = 28
-radius_top_right = 28
-radius_bottom_left = 28
-radius_bottom_right = 28
-capsule = false
-background_opacity = 0.0
-border = "#8be9c7"
-border_width = 0.0
-shadow = false
-reserve_space = true
-start = [ "shortcuts" ]
-center = [ "network" ]
-end = [ "color_picker" ]

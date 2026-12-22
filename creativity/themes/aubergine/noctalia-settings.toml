@@ -3,7 +3,11 @@
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
-corner_radius_scale = 0.0
+corner_radius_scale = 0.6667
+button_borders = true
+card_borders = true
+popup_borders = true
+popup_shadows = true
 
 [shell.launcher]
 layout = "full"
@@ -196,10 +200,10 @@ radius_top_left = 0
 radius_top_right = 0
 radius_bottom_left = 0
 radius_bottom_right = 0
-margin_edge = 0
+margin_edge = -64
 margin_ends = 0
 main_axis_padding = 12
-cross_axis_padding = 8
+cross_axis_padding = 9
 item_spacing = 8
 magnification = false
 show_running = true
@@ -229,7 +233,7 @@ background_opacity = 0.88
 border = "#77216f"
 border_width = 0.0
 shadow = false
-reserve_space = false
+reserve_space = true
 start = [  ]
 center = [  ]
 end = [  ]
