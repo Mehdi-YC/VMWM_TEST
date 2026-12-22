@@ -7,9 +7,9 @@ downloaded from the internet and cropped/resized for the lab (no other
 modification). `shared/wallpapers/nature.png` is a 3840×2400 (4K, 16:10)
 crop/resize of the original 4928×3264 Moraine Lake sunrise photo, used
 full-screen (stretched slightly if the output aspect ratio differs).
-The `aurora`, `sakura`, `solstice`, `atelier`, `islands`, `folio`,
-`aubergine`, `luna` and `aqua` wallpapers are 2560×1600 crops/resizes of the
-real internet images listed below (no AI generation).
+The `sakura`, `atelier`, `islands`, `folio`, `aubergine`, `luna` and
+`aqua` wallpapers are 2560×1600 crops/resizes of the real internet images
+listed below (no AI generation).
 
 | File | Theme / use | Source | Author | License |
 | --- | --- | --- | --- | --- |
@@ -17,11 +17,9 @@ real internet images listed below (no AI generation).
 | `creativity/themes/bw/wallpaper.png` | bw (b&w) | [Looking up in the Financial District — Flickr](https://www.flickr.com/photos/116417508@N06/17221448952) (via Openverse) | Matt Henry photos | CC BY 2.0 |
 | `creativity/themes/simple/wallpaper.png` | simple | [Dune Study III (Croissant).jpg — Flickr](https://www.flickr.com/photos/117085583@N05/32030203143) (via Openverse) | Emmanuel Debrand | CC BY 2.0 |
 | `creativity/themes/old-era/wallpaper.png` | old-era | [Caspar David Friedrich — Abtei im Eichwald (Google Art Project), Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Abtei_im_Eichwald_-_Google_Art_Project.jpg) | Caspar David Friedrich (1809/1810) | Public domain |
-| `creativity/themes/aurora/wallpaper.png` | aurora | [Lofoten, Norway (Unsplash).jpg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lofoten,_Norway_(Unsplash).jpg) | Johannes Groll (followhansi) | CC0 |
 | `creativity/themes/sakura/wallpaper.png` | sakura | [Cherry blossom in Fukuokazeki sakura park.JPG — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cherry_blossom_in_Fukuokazeki_sakura_park.JPG) | On-chan | CC0 |
-| `creativity/themes/solstice/wallpaper.png` | solstice | [Sand Dunes sa.jpg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sand_Dunes_sa.jpg) | Meshari Alawfi | CC BY 4.0 |
 | `creativity/themes/atelier/wallpaper.png` | atelier | [Blue & Orange sounds together — Fons Heijnsbroek, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%27Blue_%26_Orange_sounds_together%27_contemporary_abstract_art_-_colorful_watercolor_art_sketch_on_paper_and_gouache,_by_artist_Fons_Heijnsbroek;_free_download_art_image_CC0,_high_resolution_TIFF.tif) | Fons Heijnsbroek | CC0 |
-| `creativity/themes/islands/wallpaper.png` | islands | [Aurora and perseids.jpg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aurora_and_perseids.jpg) | Stephan Sprinz | CC BY 4.0 |
+| `creativity/themes/islands/wallpaper.png` | islands | [El Nido Bay, Palawan Island, Philippines — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:El_Nido_Bay,_Desert_tropical_island,_Coastline,_Palawan_Island,_Philippines.jpg) | Vyacheslav Argenberg | CC BY 4.0 |
 | `creativity/themes/folio/wallpaper.png` | folio | [Minimal hike on the dunes (Unsplash).jpg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Minimal_hike_on_the_dunes_(Unsplash).jpg) | Matt Le (mattlephoto) | CC0 |
 | `creativity/themes/aubergine/wallpaper.png` | aubergine | [Campo de Lavandas.jpg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Campo_de_Lavandas.jpg) | Oescalona | CC BY 4.0 |
 | `creativity/themes/luna/wallpaper.png` | luna | [Vayang Rolling Hills, Batanes, Philippines.jpg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vayang_Rolling_Hills,_Batanes,_Philippines.jpg) | Johnkevinreglos | CC BY-SA 4.0 |
@@ -32,8 +30,8 @@ real internet images listed below (no AI generation).
 
 CC BY / CC BY-SA credit lines are kept here with links to the original files;
 `nature.png` (3840×2400 from 4928×3264), `bw/wallpaper.png`,
-`simple/wallpaper.png`, `old-era/wallpaper.png`, `aurora/wallpaper.png`,
-`sakura/wallpaper.png`, `solstice/wallpaper.png`, `atelier/wallpaper.png`,
-`islands/wallpaper.png`, `folio/wallpaper.png`, `aubergine/wallpaper.png`,
+`simple/wallpaper.png`, `old-era/wallpaper.png`, `sakura/wallpaper.png`,
+`atelier/wallpaper.png`, `islands/wallpaper.png`, `folio/wallpaper.png`,
+`aubergine/wallpaper.png`,
 `luna/wallpaper.png` and `aqua/wallpaper.png` are derivative crops/resizes
 (folio is a crop of the same photo without the hiker).

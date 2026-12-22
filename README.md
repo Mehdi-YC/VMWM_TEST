@@ -42,16 +42,15 @@ Every creativity theme also has its own lock screen
 ## Creativity: Hyprland theme switcher
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
-**13 drop-in themes**: `hacker`, `bw`, `simple`, `old-era`, plus nine static
-(no-motion) modern experiments — `aurora` (floating bottom glass capsule bar
-+ left dock + desktop clock), `sakura` (light left side rail + right dock),
-`solstice` (right rail + bottom dock), `atelier` (abstract art, floating
-top pill bar + left dock), `islands` (single floating top island with
-background + all widgets), `folio` (minimal paper-like, no dock, pastel dune
-horizon without person), `aubergine` (Ubuntu-style aubergine top panel +
-full-height left side dock), `luna` (Windows XP-style translucent blue
-bottom taskbar + rolling green hills + bottom-left launcher) and `aqua`
-(macOS-style translucent menu bar + glass dock + McWay Falls Big Sur coast).
+**11 drop-in themes**: `hacker`, `bw`, `simple`, `old-era`, plus seven static
+(no-motion) modern experiments — `sakura` (light left side rail + right dock),
+`atelier` (abstract art, floating top pill bar + left dock), `islands`
+(iOS-style widget capsules on a transparent top bar over a real tropical
+island wallpaper), `folio` (minimal paper-like, no dock, pastel dune horizon
+without person), `aubergine` (Ubuntu-style aubergine top panel + full-height
+left side dock), `luna` (Windows XP-style translucent blue bottom taskbar +
+rolling green hills + bottom-left launcher) and `aqua` (macOS-style
+translucent menu bar + glass dock + McWay Falls Big Sur coast).
 Drop a valid folder into
 `creativity/themes/` and it is discovered automatically — no hardcoded theme
 list, no extra packages. Ly shows a single **Hyprland** entry that always opens
@@ -73,7 +72,7 @@ lists themes **and** border-radius options in one menu, or use
 - [x] Shortcuts mirroring host `~/.config/hypr/hyprland.lua`
 - [x] Simple animations (Hyprland, Wayfire) + touchpad gestures (Hyprland, Wayfire)
 - [x] 3 wallpapers (lab / nature / black & white tree)
-- [x] Creativity folder: bash Hyprland theme switcher, 13 drop-in themes (hacker, bw, simple, old-era + static aurora, sakura, solstice, atelier, islands, folio, aubergine, luna, aqua), unified wmenu theme/radius picker
+- [x] Creativity folder: bash Hyprland theme switcher, 11 drop-in themes (hacker, bw, simple, old-era + static sakura, atelier, islands, folio, aubergine, luna, aqua), unified wmenu theme/radius picker
 - [x] `teardown.sh` removes everything without host residue
 
 ## Requirements (host)
