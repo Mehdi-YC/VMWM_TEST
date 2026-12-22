@@ -10,6 +10,30 @@ Everything lives inside `/Xtra/VMWM_TEST`. Nothing is installed or modified
 on the host (no `sudo`, no libvirt, no packages, no `~/.ssh` edits), and
 `./teardown.sh` deletes the whole directory, leaving nothing behind.
 
+## Preview
+
+| Hyprland · lab | Hyprland · nature | Hyprland · bw-tree |
+| --- | --- | --- |
+| ![Hyprland lab](screenshots/hyprland/lab.png) | ![Hyprland nature](screenshots/hyprland/nature.png) | ![Hyprland bw-tree](screenshots/hyprland/bw-tree.png) |
+
+| Noctalia launcher (`Super+P`) | Hover keyboard icon → shortcut sheet |
+| --- | --- |
+| ![Noctalia launcher](screenshots/hyprland/launcher.png) | ![Shortcut tooltip](screenshots/hyprland/shortcuts-tooltip.png) |
+
+| hacker | bw | simple | old-era |
+| --- | --- | --- | --- |
+| ![hacker](screenshots/creativity/hacker.png) | ![bw](screenshots/creativity/bw.png) | ![simple](screenshots/creativity/simple.png) | ![old-era](screenshots/creativity/old-era.png) |
+
+Every creativity theme also has its own lock screen
+(`screenshots/creativity/lockscreen-<theme>.png`) and an animated cycle
+(`screenshots/creativity/theme-cycle.gif`).
+
+| Waybar experiment (Sway) | Waybar experiment (niri) |
+| --- | --- |
+| ![Waybar on Sway](screenshots/shell-waybar/waybar-sway.png) | ![Waybar on niri](screenshots/shell-waybar/waybar-niri.png) |
+
+More in [`screenshots/`](screenshots/): every WM × 3 wallpapers.
+
 ## Creativity: Hyprland theme switcher
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
@@ -52,6 +76,7 @@ Already present on this machine: `qemu-system-x86_64` (virgl), `qemu-img`,
 | `vendor/` | vendored dwl + dwlb upstream sources (offline build, licences included) |
 | `prebuilt/x86_64/` | tested stripped `dwl` + `dwlb` binaries (installed by `provision.sh`, checksums in `prebuilt/README.md`) |
 | `shared/wallpapers/` | `lab.png` (current VMWM LAB), `nature.png`, `bw-tree.png` |
+| `screenshots/` | `<wm>/{lab,nature,bw-tree}.png`, `hyprland/{launcher,shortcuts-tooltip}.png`, `shell-waybar/`, `creativity/` |
 | `scripts/` | run/stop/ssh/provision/build-dwl/wallpaper helpers |
 | `logs/`, `run/` | logs + runtime pid/socket/tmp files (safe to delete when VMs are off) |
 
@@ -268,6 +293,54 @@ and columns, and the top-left hot corner opens the overview.
 | Wayfire | `vswipe` plugin, 3-finger horizontal/vertical swipe between workspaces |
 | labwc | no built-in gesture support (not bound) |
 | dwl | no gesture engine; libinput tap-to-click, tap-and-drag and 2-finger scroll |
+
+## Screenshots
+
+Each WM folder holds the same session with **fastfetch (fish + starship),
+yazi and htop** open, on the three backgrounds: `lab.png`, `nature.png`,
+`bw-tree.png`.
+
+```text
+screenshots/
+  hyprland/  lab.png  nature.png  bw-tree.png  launcher.png  shortcuts-tooltip.png
+  sway/      lab.png  nature.png  bw-tree.png
+  niri/      lab.png  nature.png  bw-tree.png
+  labwc/     lab.png  nature.png  bw-tree.png
+  wayfire/   lab.png  nature.png  bw-tree.png
+  shell-waybar/  waybar-sway.png  waybar-niri.png
+  creativity/    hacker.png  bw.png  simple.png  old-era.png
+                 lockscreen-<theme>.png  theme-cycle.gif
+```
+
+`hyprland/launcher.png` shows the Noctalia launcher opened with `Super+P`.
+`hyprland/shortcuts-tooltip.png` shows the keyboard bar icon hovered with the
+full shortcut cheat-sheet open (also demonstrates the right-side color picker /
+screenshot / annotate buttons).
+
+### Shell experiment (Noctalia vs Waybar)
+
+Waybar was tested only in a throwaway overlay, so the base image and WM
+overlays stay minimal, on Sway and niri with the same slate/cyan theme and 3
+windows. Results:
+[`screenshots/shell-waybar/waybar-sway.png`](screenshots/shell-waybar/waybar-sway.png)
+and [`waybar-niri.png`](screenshots/shell-waybar/waybar-niri.png).
+
+Findings:
+
+- **Noctalia** (default): one native binary gives the full-length bar with
+  rounded-2 px capsules, workspace pills with per-compositor backends, clock,
+  network, session/power, launcher (`Super+P`), notifications, wallpaper
+  switching with transitions, OSDs and control center. Same config works on
+  all compositors; only Wayfire lacks workspace-pill integration (it shows a
+  single workspace badge / nothing).
+- **Waybar**: small and fast, but bar-only. Each compositor needs its own
+  module names (`sway/workspaces` vs `niri/workspaces`), and a full desktop
+  still needs extra tools for launcher (`fuzzel`), notifications (`mako`),
+  wallpaper (`swaybg`), which the minimal lab deliberately does not install.
+  Its workspace buttons are flat/triangular (no pill capsule) unless styled
+  per compositor; clock and network/volume modules worked fine on both.
+- Verdict: keep Noctalia as the single shell; Waybar was only for the
+  experiment.
 
 ## Driver / notes
 

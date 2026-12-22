@@ -120,3 +120,13 @@ reloads Hyprland, restarts Noctalia (new palette/mode/bar/lock screen), sets
 the theme wallpaper via `noctalia msg wallpaper-set` and re-applies the saved
 corner radius everywhere. Lock the session with `noctalia msg session lock` (any key unlocks
 during the 30 s grace window).
+
+## Screenshots
+
+`screenshots/creativity/` contains the four themes on Hyprland and their lock
+screens, also previewed in the root [`README.md`](../README.md):
+
+- desktop: `hacker.png`, `bw.png`, `simple.png`, `old-era.png`
+- lock screen: `lockscreen-hacker.png`, `lockscreen-bw.png`,
+  `lockscreen-simple.png`, `lockscreen-old-era.png`
+- animated cycle: `theme-cycle.gif` (desktop + lock screen, 8 frames, 960×600)

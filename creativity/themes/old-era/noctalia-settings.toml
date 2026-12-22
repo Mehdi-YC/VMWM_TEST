@@ -126,17 +126,17 @@ right = "exec vmwm-hypr-theme prev"
 type = "custom_button"
 glyph = "keyboard"
 tooltip = """
-Super+Alt+T    Next colour theme (old-era)
-Super+Return   Terminal (foot)
+Super+Alt+T    Next theme
+Super+Return   Terminal
 Super+E        Files (yazi)
 Super+Shift+E  Files (Thunar)
 Super+B        Firefox
 Super+P        Launcher
-Tap Super      Launcher (Hyprland/Sway/labwc)
+Tap Super      Launcher (tap)
 Super+C        Color picker
-Print          Screenshot → annotate
-Shift+Print    Fullscreen screenshot
-Super+Shift+D  Screen annotation (live)
+Print          Screenshot
+Shift+Print    Fullscreen shot
+Super+Shift+D  Annotate (live)
 Super+Q        Close window
 Super+Space    Float / maximize
 Super+M        Fullscreen
@@ -144,8 +144,8 @@ Super+T        Toggle split
 Super+Arrows   Focus window
 Super+Shift+Arrows  Move window
 Super+1..4     Workspaces 1–4
-Super+Shift+1..4    Move to workspace
-Super+LMB/RMB  Move / resize window
+Super+Shift+1..4  Move to ws
+Super+LMB/RMB  Move / resize
 """
 
 [widget.shortcuts.actions]
