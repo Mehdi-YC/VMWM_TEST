@@ -16,7 +16,7 @@ runs in its own `images/creativity.qcow2` overlay.
 | --- | --- | --- | --- | --- |
 | `hacker` | dark | green-on-black terminal, square, digital rain, fast snappy animations, CRT lock transition | **generated** ASCII digital rain + `root@vmwm` prompt | `#00ff66` |
 | `bw` | dark | stark black & white, fast hard-cut animations, analog lock clock | **internet photo**: Looking up in the Financial District (Matt Henry, CC BY 2.0) | `#ffffff` |
-| `simple` | light | calm minimal slate-blue, subtle blur/shadows, soft-but-quick animations, clean date/time lock pill | **internet photo**: Dune Study III (Emmanuel Debrand, CC BY 2.0) | `#4f7ca8` |
+| `simple` | light | calm minimal slate-blue, subtle blur/shadows, soft-but-quick animations, clean date/time lock pill | **internet photo**: Sand Dune Ripples (Todd Vogel, CC0) | `#4f7ca8` |
 | `old-era` | dark | amber + magenta gradient borders, boxed amber clock lock widgets, pixel-dissolve transition | **internet image**: Caspar David Friedrich — *Abtei im Eichwald* (public domain) | `#ffb347` |
 | `sakura` | light | **static / no motion** · soft pink bloom: **left vertical side rail** + **right dock** + soft floating control center + desktop clock card | **internet photo**: Fukuokazeki sakura park (On-chan, CC0) | `#c85a7c` |
 | `atelier` | light | **static / no motion** · editorial cream: **floating top pill bar** + **left dock** + soft floating control center + editorial desktop clock/date | **internet artwork**: Fons Heijnsbroek — *Blue & Orange sounds together* (CC0) | `#1f4fd1` |
