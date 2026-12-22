@@ -6,7 +6,7 @@ local terminal     = "foot"
 local file_manager = "foot --app-id=vmwm-yazi -e yazi " .. home .. "/lab-demo"
 local browser      = "ladybird"
 local launcher     = "noctalia msg panel-toggle launcher"
-local themeswitch  = "vmwm-hypr-theme next"
+local themeswitch  = "vmwm-hypr-theme pick"
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
@@ -82,7 +82,8 @@ bind("SUPER + F", hl.dsp.exec_cmd("thunar"), "File manager (Thunar)")
 bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Ladybird)")
 bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
 bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
-bind("SUPER + ALT + T", hl.dsp.exec_cmd(themeswitch), "Next Hyprland colour theme")
+bind("SUPER + ALT + T", hl.dsp.exec_cmd(themeswitch), "Hyprland theme menu")
+bind("SUPER + ALT + N", hl.dsp.exec_cmd("vmwm-hypr-theme next"), "Next Hyprland colour theme")
 
 -- Tap Super alone (release without pressing another key) opens the Noctalia launcher
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(launcher), { release = true, description = "Launcher (tap Super)" })

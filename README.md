@@ -42,11 +42,17 @@ Every creativity theme also has its own lock screen
 ## Creativity: Hyprland theme switcher
 
 A separate `creativity/` folder adds a bash-only Hyprland theme switcher with
-4 themes (`hacker`, `bw`, `simple`, `old-era`) built without adding any
-package; the main-branch Hyprland/Noctalia configs stay as they are. Ly shows a
-single **Hyprland** entry that always opens into the **bw** theme; switch
-inside the VM with `vmwm-hypr-theme [next|prev|<theme>]`, the Noctalia palette
-icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
+**8 drop-in themes**: `hacker`, `bw`, `simple`, `old-era`, plus four static
+(no-motion) modern experiments — `aurora` (floating bottom glass capsule bar),
+`sakura` (light left side rail), `solstice` (right rail + dock) and `atelier`
+(abstract art, floating top pill bar). Drop a valid folder into
+`creativity/themes/` and it is discovered automatically — no hardcoded theme
+list, no extra packages. Ly shows a single **Hyprland** entry that always opens
+into the **bw** theme; switch inside the VM with the **wmenu picker**
+(`vmwm-hypr-theme pick`, the Noctalia palette icon, or `Super+Alt+T`) which
+lists themes **and** border-radius options in one menu, or use
+`vmwm-hypr-theme [next|prev|<theme>]`. Details:
+[`creativity/README.md`](creativity/README.md).
 
 ## Status
 
@@ -60,7 +66,7 @@ icon, or `Super+Alt+T`. Details: [`creativity/README.md`](creativity/README.md).
 - [x] Shortcuts mirroring host `~/.config/hypr/hyprland.lua`
 - [x] Simple animations (Hyprland, Wayfire) + touchpad gestures (Hyprland, Wayfire)
 - [x] 3 wallpapers (lab / nature / black & white tree)
-- [x] Creativity folder: bash Hyprland theme switcher (hacker, bw, simple, old-era)
+- [x] Creativity folder: bash Hyprland theme switcher, 8 drop-in themes (hacker, bw, simple, old-era + static aurora, sakura, solstice, atelier), unified wmenu theme/radius picker
 - [x] `teardown.sh` removes everything without host residue
 
 ## Requirements (host)
@@ -457,9 +463,14 @@ Notes:
   pre-seeds Noctalia's saved wallpaper/palette before it (re)starts, so
   entering Hyprland or switching themes shows the target image from the first
   frame instead of showing another image and then changing.
-- Switch themes live with `vmwm-hypr-theme bw` (`hacker | bw | simple |
-  old-era | next | prev`), the bar palette icon, or `Super+Alt+T`. The bar
-  radius widget cycles 0 / 4 / 8 / 12 px everywhere (Hyprland, Noctalia, GTK).
+- Switch themes live with the **wmenu picker**: click the bar palette icon,
+  click the radius widget, or press `Super+Alt+T` — one styled menu lists all
+  discovered themes (with descriptions, current `●`) and border-radius options
+  (0 / 4 / 8 / 12 px). Scripted: `vmwm-hypr-theme pick|next|prev|<theme>` and
+  `vmwm-radius pick|cycle|0|4|8|12`. Right-click the palette icon = next theme;
+  right-click the radius widget = cycle radius. New themes are drop-in folders
+  under `creativity/themes/<name>/` (no hardcoded list; optional `theme.conf`
+  metadata).
 - Per-theme lock-screen widgets use positions tuned for 1280×800; edit
   `~/.config/noctalia/settings.toml` or `noctalia msg lockscreen-widgets-edit`
   on larger monitors. Themes ship `grace_period_seconds = 30` for the lab;

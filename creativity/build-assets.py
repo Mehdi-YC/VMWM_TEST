@@ -4,7 +4,7 @@
 Host-side only, no extra packages: uses Pillow to draw the 5 wallpapers and
 writes every theme's config files under creativity/themes/<name>/.
 
-Themes: hacker, bw, simple, old-era
+Themes: hacker, bw, simple, old-era + aurora, sakura, solstice, atelier
 Run:  python3 creativity/build-assets.py
 """
 from __future__ import annotations
@@ -432,12 +432,38 @@ def starship_toml(c: dict) -> str:
 
 def noctalia_settings(c: dict) -> str:
     b = c["bar"]
+    ui = c.get("ui", {})
+    anim_on = c.get("anim", {}).get("enabled", True)
+    anim_ms = 300.0 if anim_on else 0.0
+    def arr(key, default):
+        return ", ".join(f'"{x}"' for x in b.get(key, default))
+    start_w = arr("start", ["launcher", "workspaces"])
+    center_w = arr("center", ["clock"])
+    end_w = arr("end", ["color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session"])
+    dock_block = ""
+    if ui.get("dock"):
+        dock_block = f'''
+[dock]
+enabled = true
+position = "{ui.get("dock_position", "bottom")}"
+auto_hide = false
+launcher_position = "{ui.get("dock_launcher", "start")}"
+icon_size = {ui.get("dock_icon_size", 44)}
+background_opacity = {ui.get("dock_opacity", 0.82)}
+'''
     return f'''# VMWM creativity - Noctalia settings ({c["name"]} theme)
 
 [shell]
 setup_wizard_enabled = false
 telemetry_enabled = false
 corner_radius_scale = 0.0
+
+[shell.launcher]
+layout = "{ui.get("launcher_layout", "full")}"
+search_position = "{ui.get("launcher_search", "top")}"
+
+[control_center]
+sidebar = "{ui.get("sidebar", "compact")}"
 
 [accessibility]
 font_scale = 1.2
@@ -450,7 +476,7 @@ mode = "{c["mode"]}"
 [wallpaper]
 enabled = true
 fill_mode = "stretch"
-transition_duration = 300.0
+transition_duration = {anim_ms}
 transition_on_startup = false
 
 # Per-theme lock screen (passwordless grace window for the lab; any key unlocks)
@@ -487,24 +513,25 @@ tooltip = "Screen annotation (live) · Super+Shift+D"
 [widget.annotate.actions]
 left = "annotate"
 
-# Click the palette icon to cycle the Hyprland colour theme (label peeks on hover)
+# Click the palette icon to open the Hyprland theme menu (label peeks on hover)
 [widget.themeswitch]
 type = "custom_button"
 glyph = "palette"
 label = "{c["title"]}"
 peek = true
 peek_delay_ms = 80
-tooltip = "Hyprland theme switcher · click: next · right-click: previous · Super+Alt+T"
+tooltip = "Hyprland theme switcher · click: choose in menu · right-click: next · Super+Alt+T"
 
 [widget.themeswitch.actions]
-left = "exec vmwm-hypr-theme next"
-right = "exec vmwm-hypr-theme prev"
+left = "exec vmwm-hypr-theme pick"
+right = "exec vmwm-hypr-theme next"
 
 [widget.shortcuts]
 type = "custom_button"
 glyph = "keyboard"
 tooltip = """
-Super+Alt+T    Next theme
+Super+Alt+T    Theme menu (wmenu)
+Super+Alt+N    Next theme
 Super+Return   Terminal
 Super+E        Files (yazi)
 Super+F        Files (Thunar)
@@ -529,47 +556,48 @@ Super+LMB/RMB  Move / resize
 [widget.shortcuts.actions]
 left = "none"
 
-# Corner radius: click cycles 0 → 4 → 8 → 12 px (Hyprland + Noctalia + GTK)
+# Corner radius: click opens the radius menu (Hyprland + Noctalia + GTK)
 [widget.radius]
 type = "custom_button"
 glyph = "border-radius"
 label = "0·4·8·12"
 peek = true
 peek_delay_ms = 80
-tooltip = "Corner radius · click: cycle 0 / 4 / 8 / 12 px"
+tooltip = "Corner radius · click: choose in menu · right-click: cycle 0 / 4 / 8 / 12 px"
 
 [widget.radius.actions]
-left = "exec vmwm-radius cycle"
+left = "exec vmwm-radius pick"
+right = "exec vmwm-radius cycle"
 
 
 [bar.default]
 enabled = true
-position = "top"
+position = "{b.get("position", "top")}"
 thickness = {b["thickness"]}
 padding = {b["padding"]}
 widget_spacing = {b["spacing"]}
 margin_ends = {b["margin_ends"]}
 margin_edge = {b["margin_edge"]}
-margin_opposite_edge = 0
+margin_opposite_edge = {b.get("margin_opposite_edge", 0)}
 radius = {b["radius"]}
-radius_top_left = {b["radius"]}
-radius_top_right = {b["radius"]}
-radius_bottom_left = {b["radius"]}
-radius_bottom_right = {b["radius"]}
-concave_edge_corners = false
-capsule = false
+radius_top_left = {b.get("radius_top_left", b["radius"])}
+radius_top_right = {b.get("radius_top_right", b["radius"])}
+radius_bottom_left = {b.get("radius_bottom_left", b["radius"])}
+radius_bottom_right = {b.get("radius_bottom_right", b["radius"])}
+concave_edge_corners = {str(b.get("concave_edge_corners", False)).lower()}
+capsule = {str(b.get("capsule", False)).lower()}
 background_opacity = {b["opacity"]}
 border = "{b["border"]}"
 border_width = {b["border_width"]}
 shadow = {str(b["shadow"]).lower()}
-start = [ "launcher", "workspaces" ]
-center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "radius", "themeswitch", "shortcuts", "network", "session" ]
-'''
+start = [ {start_w} ]
+center = [ {center_w} ]
+end = [ {end_w} ]
+{dock_block}'''
 
 
 
-def gtk_settings_ini(name: str, mode: str) -> str:
+def gtk_settings_ini(name: str, mode: str, animate: bool = True) -> str:
     dark = mode != "light"
     return f"""# VMWM creativity - GTK3 settings ({name})
 [Settings]
@@ -577,7 +605,7 @@ gtk-theme-name={'Adwaita-dark' if dark else 'Adwaita'}
 gtk-application-prefer-dark-theme={1 if dark else 0}
 gtk-icon-theme-name=Adwaita
 gtk-font-name=JetBrainsMono Nerd Font 10
-gtk-enable-animations=true
+gtk-enable-animations={'true' if animate else 'false'}
 """
 
 
@@ -614,9 +642,26 @@ def hyprland_lua(c: dict) -> str:
     angle = f', angle = {h["angle"]}' if len(h["active"]) > 1 else ""
     blur = "true" if h["blur"] else "false"
     shadow = "true" if h["shadow"] else "false"
-    cpx0, cpy0, cpx1, cpy1 = a["curve"]
-    popin = a.get("popin", "")
-    style_suffix = f', style = "{popin}"' if popin else ""
+    anim_on = a.get("enabled", True)
+    anim_str = "true" if anim_on else "false"
+    if anim_on:
+        cpx0, cpy0, cpx1, cpy1 = a["curve"]
+        popin = a.get("popin", "")
+        style_suffix = f', style = "{popin}"' if popin else ""
+        anim_block = f'''hl.curve("smooth", {{ type = "bezier", points = {{ {{ {cpx0}, {cpy0} }}, {{ {cpx1}, {cpy1} }} }} }})
+
+hl.animation({{ leaf = "global",      enabled = true, speed = {a["speed"]}, bezier = "default" }})
+hl.animation({{ leaf = "windows",     enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "windowsIn",   enabled = true, speed = {a["speed"]}, bezier = "smooth"{style_suffix} }})
+hl.animation({{ leaf = "windowsOut",  enabled = true, speed = {a["speed"]}, bezier = "smooth"{style_suffix} }})
+hl.animation({{ leaf = "windowsMove", enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "border",      enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "fade",        enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "layers",      enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
+hl.animation({{ leaf = "workspaces",  enabled = true, speed = {a["ws_speed"]}, bezier = "smooth", style = "{a["ws"]}" }})
+'''
+    else:
+        anim_block = "-- Animations are disabled for this static theme.\n"
     return f'''-- VMWM creativity - Hyprland "{c["name"]}" theme (switch with: vmwm-hypr-theme {c["name"]})
 hl.config({{ autogenerated = false }})
 
@@ -625,7 +670,7 @@ local terminal     = "foot"
 local file_manager = "foot --app-id=vmwm-yazi -e yazi " .. home .. "/lab-demo"
 local browser      = "ladybird"
 local launcher     = "noctalia msg panel-toggle launcher"
-local themeswitch  = "vmwm-hypr-theme next"
+local themeswitch  = "vmwm-hypr-theme pick"
 
 hl.monitor({{ output = "", mode = "preferred", position = "auto", scale = 1 }})
 
@@ -656,9 +701,9 @@ hl.config({{
         blur   = {{ enabled = {blur}, size = {h["blur_size"]}, passes = {h["blur_passes"]} }},
         shadow = {{ enabled = {shadow}, range = {h["shadow_range"]}, render_power = 3, color = {h["shadow_color"]} }},
         -- built-in Hyprland 0.57 wobbly spring deformation on move/resize
-        wobble = {{ enabled = true, mesh = 14, stiffness = 260, damping = 16, mass = 1.0, intensity = 0.30 }},
+        wobble = {{ enabled = {anim_str}, mesh = 14, stiffness = 260, damping = 16, mass = 1.0, intensity = 0.30 }},
     }},
-    animations = {{ enabled = true }},
+    animations = {{ enabled = {anim_str} }},
     dwindle = {{ preserve_split = true }},
     master  = {{ new_status = "master" }},
     misc = {{
@@ -667,18 +712,7 @@ hl.config({{
     }},
 }})
 
-hl.curve("smooth", {{ type = "bezier", points = {{ {{ {cpx0}, {cpy0} }}, {{ {cpx1}, {cpy1} }} }} }})
-
-hl.animation({{ leaf = "global",      enabled = true, speed = {a["speed"]}, bezier = "default" }})
-hl.animation({{ leaf = "windows",     enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
-hl.animation({{ leaf = "windowsIn",   enabled = true, speed = {a["speed"]}, bezier = "smooth"{style_suffix} }})
-hl.animation({{ leaf = "windowsOut",  enabled = true, speed = {a["speed"]}, bezier = "smooth"{style_suffix} }})
-hl.animation({{ leaf = "windowsMove", enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
-hl.animation({{ leaf = "border",      enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
-hl.animation({{ leaf = "fade",        enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
-hl.animation({{ leaf = "layers",      enabled = true, speed = {a["speed"]}, bezier = "smooth" }})
-hl.animation({{ leaf = "workspaces",  enabled = true, speed = {a["ws_speed"]}, bezier = "smooth", style = "{a["ws"]}" }})
-
+{anim_block}
 hl.gesture({{ fingers = 3, direction = "horizontal", action = "workspace" }})
 hl.gesture({{ fingers = 3, direction = "vertical",   action = "workspace" }})
 
@@ -701,7 +735,8 @@ bind("SUPER + F", hl.dsp.exec_cmd("thunar"), "File manager (Thunar)")
 bind("SUPER + B",      hl.dsp.exec_cmd(browser),      "Browser (Ladybird)")
 bind("SUPER + P",      hl.dsp.exec_cmd(launcher),     "Launcher")
 bind("SUPER + C",      hl.dsp.exec_cmd("noctalia msg color-pick"), "Color picker")
-bind("SUPER + ALT + T", hl.dsp.exec_cmd(themeswitch), "Next Hyprland colour theme")
+bind("SUPER + ALT + T", hl.dsp.exec_cmd(themeswitch), "Hyprland theme menu")
+bind("SUPER + ALT + N", hl.dsp.exec_cmd("vmwm-hypr-theme next"), "Next Hyprland colour theme")
 
 -- Tap Super alone (release without pressing another key) opens the Noctalia launcher
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(launcher), {{ release = true, description = "Launcher (tap Super)" }})
@@ -765,6 +800,49 @@ N_OLD, B_OLD = ansi(
 N_PLAY, B_PLAY = ansi(
     ["#6b5563", "#f27d9b", "#7bbf8a", "#e0a83c", "#6fa8d6", "#c88ad6", "#6cc5c9", "#efe2d8"],
     ["#9c8492", "#ff9fb8", "#9ad6a8", "#f5c76a", "#8fc2ea", "#dca9e8", "#8fe0e3", "#ffffff"])
+N_AURORA, B_AURORA = ansi(
+    ["#071018", "#ff7b8a", "#8be9c7", "#ffe08a", "#7aa7ff", "#d3a6ff", "#6fe3d1", "#d6e8f2"],
+    ["#355568", "#ffa1ab", "#b8ffea", "#fff0b8", "#a8c4ff", "#e3c4ff", "#a6fff2", "#ffffff"])
+N_SAKURA, B_SAKURA = ansi(
+    ["#3a2a30", "#c85a7c", "#6f9a8d", "#b58a3a", "#7a8fb8", "#b37aa8", "#5f9aa8", "#f3e4e8"],
+    ["#7a646c", "#e17a9a", "#8fb8ab", "#d4aa5c", "#9bafd4", "#cf9bc4", "#7eb9c6", "#ffffff"])
+N_SOL, B_SOL = ansi(
+    ["#1a1410", "#ff8a80", "#a8c686", "#f0c36a", "#8fabd8", "#d98c7a", "#8fc7c0", "#e6d6c6"],
+    ["#4a3a30", "#ffaea6", "#c9e3aa", "#ffdc99", "#abc4e8", "#f0b0a1", "#b3e3dd", "#fff6ea"])
+N_ATELIER, B_ATELIER = ansi(
+    ["#1e1c18", "#e2522e", "#5a8a5a", "#e3b23c", "#1f4fd1", "#8b5fbf", "#2f8f9d", "#dfd5c5"],
+    ["#5c564c", "#ff7a55", "#7eae7e", "#ffd166", "#5c82e8", "#ad86db", "#56b5c4", "#fffaf0"])
+
+
+def starship_for(user, host, directory, branch, ok, err, glyph="❯"):
+    return f'''add_newline = true
+format = "$username$hostname$directory$git_branch$character"
+
+[username]
+show_always = true
+style_user = "bold {user}"
+style_root = "bold {err}"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "bold {host}"
+format = "[@$hostname]($style) "
+
+[directory]
+style = "bold {directory}"
+truncation_length = 3
+format = "in [$path](bold {directory}) "
+
+[git_branch]
+style = "bold {branch}"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[{glyph}](bold {ok})"
+error_symbol = "[{glyph}](bold {err})"
+'''
+
 
 THEME_DEFS = {
     "hacker": dict(
@@ -968,6 +1046,138 @@ format = "[$branch]($style) "
 success_symbol = "[╰─❯](bold #ffb347)"
 error_symbol = "[╰─❯](bold #ff6e8a)"
 ''',
+    ),
+    "aurora": dict(
+        name="aurora", mode="dark", title="aurora", palette_base="VMWM Aurora",
+        hypr=dict(gaps_in=12, gaps_out=18, border=2, active=["rgb(8be9c7)", "rgb(7aa7ff)"], angle=45,
+                  inactive="rgba(5f8fa488)", rounding=14, active_opacity=1.0, inactive_opacity=0.92,
+                  blur=True, blur_size=4, blur_passes=2, shadow=True, shadow_range=18,
+                  shadow_color="0x66000000", bezier=0.9, speed=4),
+        bar=dict(position="bottom", thickness=42, padding=16, spacing=12,
+                 margin_ends=220, margin_edge=14, radius=21,
+                 opacity=0.72, border="#8be9c7", border_width=1.0, shadow=True, capsule=True,
+                 start=["launcher", "workspaces"], center=["clock"],
+                 end=["color_picker", "screenshot", "themeswitch", "network", "session"]),
+        foot=dict(alpha=0.84, term_bg="#07111a", term_fg="#e6f5ff", term_cursor="#8be9c7",
+                  term_cursor_text="#07111a", term_sel_bg="#1c5b54", term_sel_fg="#ecfff8",
+                  ansi_normal=N_AURORA, ansi_bright=B_AURORA),
+        yazi=dict(hl_fg="#03221c", hl_bg="#8be9c7", cwd="#8be9c7", border="#1c5b54",
+                  accent="#7aa7ff", dim="#6f8aa0", status="#b5cbdc",
+                  sel_fg="#03221c", sel_bg="#7aa7ff", warn_fg="#2a0810", warn_bg="#ff7b8a"),
+        palette=dict(
+            primary="#8be9c7", on_primary="#03221c",
+            primary_container="#1c5b54", on_primary_container="#d6fff2",
+            secondary="#7aa7ff", on_secondary="#0a1433",
+            secondary_container="#273a6b", on_secondary_container="#dbe5ff",
+            tertiary="#d3a6ff", on_tertiary="#2a1045",
+            tertiary_container="#4a2c6b", on_tertiary_container="#f0dcff",
+            error="#ff7b8a", on_error="#3a0810", error_container="#5a1a28", on_error_container="#ffd7dc",
+            surface="#07111a", on_surface="#e6f5ff", surface_variant="#1a2c3a", on_surface_variant="#b5cbdc",
+            surface_dim="#040b11", surface_bright="#122636",
+            surface_container_lowest="#03080d", surface_container_low="#0a1620",
+            surface_container="#0e1d2a", surface_container_high="#132636", surface_container_highest="#1a3044",
+            outline="#6f8aa0", outline_variant="#2d4254",
+            hover="#1c3548", on_hover="#e6f5ff", background="#040b11", on_background="#e6f5ff"),
+        starship=starship_for("#8be9c7", "#7aa7ff", "#d6fff2", "#d3a6ff", "#8be9c7", "#ff7b8a", "❯"),
+    ),
+    "sakura": dict(
+        name="sakura", mode="light", title="sakura", palette_base="VMWM Sakura",
+        hypr=dict(gaps_in=10, gaps_out=16, border=2, active=["rgb(c85a7c)"], angle=45,
+                  inactive="rgba(c8a0aa88)", rounding=18, active_opacity=1.0, inactive_opacity=0.96,
+                  blur=True, blur_size=4, blur_passes=1, shadow=True, shadow_range=14,
+                  shadow_color="0x26000000", bezier=0.9, speed=4),
+        bar=dict(position="left", thickness=52, padding=12, spacing=10,
+                 margin_ends=170, margin_edge=16, radius=26,
+                 opacity=0.80, border="#ffffff", border_width=1.0, shadow=True, capsule=True,
+                 start=["launcher", "workspaces"], center=["clock"],
+                 end=["themeswitch", "radius", "network", "session"]),
+        foot=dict(alpha=0.92, term_bg="#fff7f8", term_fg="#2c1f23", term_cursor="#c85a7c",
+                  term_cursor_text="#fff7f8", term_sel_bg="#ffd6e4", term_sel_fg="#401526",
+                  ansi_normal=N_SAKURA, ansi_bright=B_SAKURA),
+        yazi=dict(hl_fg="#fff7f8", hl_bg="#c85a7c", cwd="#c85a7c", border="#e7cdd5",
+                  accent="#7a8fb8", dim="#a88a93", status="#5d494f",
+                  sel_fg="#fff7f8", sel_bg="#7a8fb8", warn_fg="#ffffff", warn_bg="#ba1a1a"),
+        palette=dict(
+            primary="#c85a7c", on_primary="#fff7fa",
+            primary_container="#ffd6e4", on_primary_container="#5a1730",
+            secondary="#7a8fb8", on_secondary="#f7f9ff",
+            secondary_container="#dfe7f7", on_secondary_container="#263450",
+            tertiary="#6f9a8d", on_tertiary="#f6fffb",
+            tertiary_container="#d5eee6", on_tertiary_container="#1b3d35",
+            error="#ba1a1a", on_error="#ffffff", error_container="#ffdad6", on_error_container="#410002",
+            surface="#fff7f8", on_surface="#2c1f23", surface_variant="#f3e3e7", on_surface_variant="#5d494f",
+            surface_dim="#f5e7ea", surface_bright="#ffffff",
+            surface_container_lowest="#ffffff", surface_container_low="#fff1f4",
+            surface_container="#fbeaee", surface_container_high="#f5e2e7", surface_container_highest="#eedae0",
+            outline="#a88a93", outline_variant="#e7cdd5",
+            hover="#ffdbe6", on_hover="#401526", background="#fff7f8", on_background="#2c1f23"),
+        starship=starship_for("#c85a7c", "#7a8fb8", "#3f6a60", "#6f9a8d", "#c85a7c", "#ba1a1a", "❯"),
+    ),
+    "solstice": dict(
+        name="solstice", mode="dark", title="solstice", palette_base="VMWM Solstice",
+        hypr=dict(gaps_in=10, gaps_out=14, border=2, active=["rgb(f0a85a)"], angle=45,
+                  inactive="rgba(6a5444aa)", rounding=10, active_opacity=1.0, inactive_opacity=0.94,
+                  blur=False, blur_size=3, blur_passes=1, shadow=True, shadow_range=12,
+                  shadow_color="0x88000000", bezier=0.9, speed=4),
+        bar=dict(position="right", thickness=50, padding=12, spacing=12,
+                 margin_ends=90, margin_edge=16, radius=14,
+                 opacity=0.96, border="#f0a85a", border_width=1.0, shadow=True, capsule=False,
+                 start=["launcher", "workspaces"], center=["clock"],
+                 end=["themeswitch", "radius", "network", "session"]),
+        foot=dict(alpha=0.88, term_bg="#14110e", term_fg="#f0dcc6", term_cursor="#f0a85a",
+                  term_cursor_text="#14110e", term_sel_bg="#5c3a1a", term_sel_fg="#ffe8d1",
+                  ansi_normal=N_SOL, ansi_bright=B_SOL),
+        yazi=dict(hl_fg="#24160a", hl_bg="#f0a85a", cwd="#f0a85a", border="#5c3a1a",
+                  accent="#a8c686", dim="#8f7668", status="#d5c0b0",
+                  sel_fg="#24160a", sel_bg="#e7b277", warn_fg="#2b0b07", warn_bg="#ff8a80"),
+        palette=dict(
+            primary="#f0a85a", on_primary="#2b1605",
+            primary_container="#5c3a1a", on_primary_container="#ffe2c2",
+            secondary="#d98c7a", on_secondary="#35100a",
+            secondary_container="#5e2f26", on_secondary_container="#ffdad3",
+            tertiary="#a8c686", on_tertiary="#1a2a08",
+            tertiary_container="#33461c", on_tertiary_container="#dff5c0",
+            error="#ff8a80", on_error="#3b0906", error_container="#5a201b", on_error_container="#ffd9d5",
+            surface="#1a1410", on_surface="#f5e9dc", surface_variant="#3a2c24", on_surface_variant="#d5c0b0",
+            surface_dim="#100c09", surface_bright="#2a211b",
+            surface_container_lowest="#0d0906", surface_container_low="#1a1410",
+            surface_container="#221a15", surface_container_high="#2b211b", surface_container_highest="#362a23",
+            outline="#8f7668", outline_variant="#4a3a30",
+            hover="#3a2a1f", on_hover="#f5e9dc", background="#100c09", on_background="#f5e9dc"),
+        starship=starship_for("#f0a85a", "#d98c7a", "#ffe2c2", "#a8c686", "#f0a85a", "#ff8a80", "❯"),
+    ),
+    "atelier": dict(
+        name="atelier", mode="light", title="atelier", palette_base="VMWM Atelier",
+        hypr=dict(gaps_in=14, gaps_out=20, border=3, active=["rgb(1f4fd1)", "rgb(e2522e)"], angle=90,
+                  inactive="rgba(8a817288)", rounding=2, active_opacity=1.0, inactive_opacity=1.0,
+                  blur=False, blur_size=3, blur_passes=1, shadow=False, shadow_range=8,
+                  shadow_color="0x33000000", bezier=0.9, speed=4),
+        bar=dict(position="top", thickness=36, padding=18, spacing=14,
+                 margin_ends=360, margin_edge=16, radius=18,
+                 opacity=0.96, border="#1e1c18", border_width=1.5, shadow=True, capsule=True,
+                 start=["launcher", "workspaces"], center=["clock"],
+                 end=["color_picker", "themeswitch", "radius", "network", "session"]),
+        foot=dict(alpha=0.96, term_bg="#f4efe6", term_fg="#1e1c18", term_cursor="#1f4fd1",
+                  term_cursor_text="#f4efe6", term_sel_bg="#d7e0ff", term_sel_fg="#0a1a55",
+                  ansi_normal=N_ATELIER, ansi_bright=B_ATELIER),
+        yazi=dict(hl_fg="#ffffff", hl_bg="#1f4fd1", cwd="#1f4fd1", border="#d6cbbb",
+                  accent="#e2522e", dim="#8a8172", status="#5c564c",
+                  sel_fg="#ffffff", sel_bg="#e2522e", warn_fg="#ffffff", warn_bg="#ba1a1a"),
+        palette=dict(
+            primary="#1f4fd1", on_primary="#ffffff",
+            primary_container="#d7e0ff", on_primary_container="#0a1a55",
+            secondary="#e2522e", on_secondary="#ffffff",
+            secondary_container="#ffd9cc", on_secondary_container="#541507",
+            tertiary="#e3b23c", on_tertiary="#2b1f00",
+            tertiary_container="#ffe6a3", on_tertiary_container="#3d2c00",
+            error="#ba1a1a", on_error="#ffffff", error_container="#ffdad6", on_error_container="#410002",
+            surface="#f4efe6", on_surface="#1e1c18", surface_variant="#e8dfd0", on_surface_variant="#5c564c",
+            surface_dim="#e6ddcf", surface_bright="#fbf8f2",
+            surface_container_lowest="#fbf8f2", surface_container_low="#efe8dc",
+            surface_container="#ece4d6", surface_container_high="#e5dbcb", surface_container_highest="#dcd0be",
+            outline="#8a8172", outline_variant="#d6cbbb",
+            hover="#e5dccb", on_hover="#1e1c18", background="#f4efe6", on_background="#1e1c18"),
+        starship=starship_for("#1f4fd1", "#e2522e", "#3d2c00", "#8b5fbf", "#1f4fd1", "#ba1a1a", "❯"),
     ),
 
 }
@@ -1177,12 +1387,197 @@ background_padding = 12.0
 shadow = true
 '''),
     ),
+    "aurora": dict(
+        anim=dict(enabled=False),
+        ui=dict(launcher_layout="full", launcher_search="top", sidebar="compact"),
+        lock=dict(
+            transition='[ "fade" ]', duration=0, tint_color="#040b11",
+            tint_intensity=0.55, blur_intensity=0.55,
+            widgets='''[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 350.0
+box_width = 460.0
+box_height = 140.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "%H:%M"
+color = "#8be9c7"
+background = true
+background_color = "#07111a"
+background_opacity = 0.72
+background_radius = 28.0
+background_padding = 18.0
+shadow = true
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 445.0
+box_width = 460.0
+box_height = 52.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "AURORA"
+description = "glass · calm · press any key"
+color = "#b5cbdc"
+background = false
+shadow = true
+'''),
+    ),
+    "sakura": dict(
+        anim=dict(enabled=False),
+        ui=dict(launcher_layout="simple", launcher_search="bottom", sidebar="compact"),
+        lock=dict(
+            transition='[ "fade" ]', duration=0, tint_color="#fff7f8",
+            tint_intensity=0.55, blur_intensity=0.55,
+            widgets='''[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 350.0
+box_width = 420.0
+box_height = 130.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "{:%H:%M}"
+color = "#c85a7c"
+background = true
+background_color = "#fff7f8"
+background_opacity = 0.84
+background_radius = 30.0
+background_padding = 18.0
+shadow = false
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 440.0
+box_width = 420.0
+box_height = 52.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "SAKURA"
+description = "soft bloom · press any key"
+color = "#5d494f"
+background = false
+shadow = false
+'''),
+    ),
+    "solstice": dict(
+        anim=dict(enabled=False),
+        ui=dict(launcher_layout="full", sidebar="full", dock=True,
+                dock_position="bottom", dock_launcher="end", dock_icon_size=46, dock_opacity=0.80),
+        lock=dict(
+            transition='[ "fade" ]', duration=0, tint_color="#100c09",
+            tint_intensity=0.55, blur_intensity=0.35,
+            widgets='''[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 350.0
+box_width = 380.0
+box_height = 130.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "%H:%M"
+color = "#f0a85a"
+background = true
+background_color = "#1a1410"
+background_opacity = 0.86
+background_radius = 12.0
+background_padding = 18.0
+shadow = true
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 440.0
+box_width = 420.0
+box_height = 52.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "SOLSTICE"
+description = "warm dune · press any key"
+color = "#f5e9dc"
+background = false
+shadow = true
+'''),
+    ),
+    "atelier": dict(
+        anim=dict(enabled=False),
+        ui=dict(launcher_layout="simple", launcher_search="top", sidebar="none"),
+        lock=dict(
+            transition='[ "fade" ]', duration=0, tint_color="#f4efe6",
+            tint_intensity=0.55, blur_intensity=0.25,
+            widgets='''[lockscreen_widgets.widget.lock_clock]
+type = "clock"
+output = "Virtual-1"
+cx = 640.0
+cy = 350.0
+box_width = 420.0
+box_height = 130.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_clock.settings]
+clock_style = "digital"
+format = "{:%H:%M}"
+color = "#1f4fd1"
+background = true
+background_color = "#f4efe6"
+background_opacity = 0.90
+background_radius = 8.0
+background_padding = 18.0
+shadow = false
+
+[lockscreen_widgets.widget.lock_label]
+type = "label"
+output = "Virtual-1"
+cx = 640.0
+cy = 440.0
+box_width = 420.0
+box_height = 52.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lock_label.settings]
+title = "ATELIER"
+description = "colour studies · press any key"
+color = "#1e1c18"
+background = false
+shadow = false
+'''),
+    ),
 
 }
 
-# Only the hacker wallpaper is generated here. bw / simple / old-era
-# wallpapers are real internet images kept in their theme folders (see
-# creativity/SOURCES.md) and are never overwritten by this script.
+# Menu metadata for the drop-in theme switcher (order, description).
+THEME_META = {
+    "hacker": (10, "terminal green · ASCII rain · sharp"),
+    "bw": (20, "stark monochrome · photo · analog clock"),
+    "simple": (30, "calm light slate · soft corners"),
+    "old-era": (40, "amber + magenta · gradient borders"),
+    "aurora": (50, "arctic glass · bottom capsule bar · no motion"),
+    "sakura": (60, "soft light bloom · left side rail · no motion"),
+    "solstice": (70, "warm dune · right rail + dock · no motion"),
+    "atelier": (80, "abstract colour study · floating pill bar · no motion"),
+}
+
+# Only the hacker wallpaper is generated here. Existing downloaded/internet
+# wallpapers (bw, simple, old-era, aurora, sakura, solstice, atelier) are kept
+# untouched in their theme folders (see creativity/SOURCES.md).
 WALLPAPERS = {
     "hacker": wall_hacker,
 }
@@ -1211,9 +1606,14 @@ def build():
         (d / "starship.toml").write_text(t["starship"])
         (d / "yazi-theme.toml").write_text(yazi_theme_toml({**t["yazi"], "name": name}))
         (d / "mode").write_text(t["mode"] + "\n")
+        order, desc = THEME_META.get(name, (100, "custom theme"))
+        (d / "theme.conf").write_text(
+            f"order={order}\ntitle={t['title']}\ndescription={desc}\naccent={t['palette']['primary']}\n"
+        )
         gtk_dir = d / "gtk-3.0"
         gtk_dir.mkdir(exist_ok=True)
-        (gtk_dir / "settings.ini").write_text(gtk_settings_ini(name, t["mode"]))
+        animate = t.get("anim", {}).get("enabled", True)
+        (gtk_dir / "settings.ini").write_text(gtk_settings_ini(name, t["mode"], animate=animate))
         (gtk_dir / "gtk.css").write_text(gtk_css(name, t["palette"]))
         print(f"built theme: {name} ({t['title']}) -> {d}")
 

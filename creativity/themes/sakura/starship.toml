@@ -1,0 +1,26 @@
+add_newline = true
+format = "$username$hostname$directory$git_branch$character"
+
+[username]
+show_always = true
+style_user = "bold #c85a7c"
+style_root = "bold #ba1a1a"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "bold #7a8fb8"
+format = "[@$hostname]($style) "
+
+[directory]
+style = "bold #3f6a60"
+truncation_length = 3
+format = "in [$path](bold #3f6a60) "
+
+[git_branch]
+style = "bold #6f9a8d"
+format = "[$branch]($style) "
+
+[character]
+success_symbol = "[❯](bold #c85a7c)"
+error_symbol = "[❯](bold #ba1a1a)"

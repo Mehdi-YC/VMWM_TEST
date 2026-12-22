@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Cycle the desktop corner radius (0, 4, 8 or 12 px) and apply it everywhere:
-# Hyprland window corners, Noctalia panels/bar and GTK3 apps (Thunar).
-# Usage: vmwm-radius [cycle|apply|0|4|8|12]
+# Choose/cycle the desktop corner radius (0, 4, 8 or 12 px) and apply it
+# everywhere: Hyprland window corners, Noctalia panels/bar and GTK3 apps.
+# Usage: vmwm-radius [cycle|pick|apply|0|4|8|12]
 set -u
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="$CONFIG_HOME/vmwm-creativity"
@@ -41,9 +41,29 @@ case "$action" in
     for i in "${!RADII[@]}"; do [[ "${RADII[$i]}" == "$cur" ]] && idx=$i; done
     n="${RADII[$(((idx + 1) % ${#RADII[@]}))]}"
     ;;
+  pick)
+    # Prefer the unified wmenu theme + radius menu when running Hyprland.
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v vmwm-hypr-theme >/dev/null 2>&1; then
+      exec vmwm-hypr-theme pick
+    fi
+    command -v wmenu >/dev/null 2>&1 || {
+      echo "vmwm-radius: wmenu not found (use 'vmwm-radius cycle' or 0/4/8/12)" >&2
+      exit 1
+    }
+    menu=()
+    for x in "${RADII[@]}"; do
+      if [[ "$x" == "$cur" ]]; then menu+=("● $x px — border radius"); else menu+=("○ $x px — border radius"); fi
+    done
+    sel="$(printf '%s\n' "${menu[@]}" | wmenu -i -l 6 -p "border radius" \
+      -f "JetBrainsMono Nerd Font 11" -N "#e8edf2" -n "#0b1016" \
+      -M "#0b1016" -m "#8be9c7" -S "#8be9c7" -s "#0b1016" 2>/dev/null)" || exit 0
+    [[ -n "$sel" ]] || exit 0
+    n="$(printf '%s\n' "$sel" | awk '{print $2}')"
+    [[ "$n" =~ ^(0|4|8|12)$ ]] || exit 0
+    ;;
   apply) n="$cur" ;;
   0|4|8|12) n="$action" ;;
-  -h|--help) echo "usage: vmwm-radius [cycle|apply|0|4|8|12]"; exit 0 ;;
+  -h|--help) echo "usage: vmwm-radius [cycle|pick|apply|0|4|8|12]"; exit 0 ;;
   *) echo "vmwm-radius: invalid value '$action' (use 0, 4, 8 or 12)" >&2; exit 2 ;;
 esac
 printf '%s\n' "$n" > "$STATE_FILE"

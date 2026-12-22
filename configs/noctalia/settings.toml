@@ -73,10 +73,11 @@ glyph = "border-radius"
 label = "0·4·8·12"
 peek = true
 peek_delay_ms = 80
-tooltip = "Corner radius · click: cycle 0 / 4 / 8 / 12 px"
+tooltip = "Corner radius · click: choose in menu · right-click: cycle 0 / 4 / 8 / 12 px"
 
 [widget.radius.actions]
-left = "exec vmwm-radius cycle"
+left = "exec vmwm-radius pick"
+right = "exec vmwm-radius cycle"
 
 # Full-length top bar, barely rounded corners (2 px), minimal widgets:
 # launcher + workspaces | clock | network, volume, session

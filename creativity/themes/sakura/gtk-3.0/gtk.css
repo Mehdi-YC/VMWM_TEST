@@ -1,0 +1,21 @@
+/* VMWM creativity - GTK3 theme (sakura) */
+@import url("vmwm-radius.css");
+
+@define-color theme_selected_bg_color #c85a7c;
+@define-color theme_selected_fg_color #fff7fa;
+@define-color accent_color #c85a7c;
+@define-color accent_bg_color #c85a7c;
+@define-color accent_fg_color #fff7fa;
+
+window, window.background, dialog { background-color: #fff7f8; color: #2c1f23; }
+.titlebar, headerbar, toolbar, menubar { background-color: #fbeaee; background-image: none; color: #2c1f23; border-color: #e7cdd5; box-shadow: none; }
+menubar > menuitem:hover, menu menuitem:hover { background-color: #c85a7c; color: #fff7fa; }
+menu, popover, .popover, tooltip { background-color: #fbeaee; color: #2c1f23; border-color: #e7cdd5; }
+button { background-color: #f5e2e7; background-image: none; color: #2c1f23; border-color: #e7cdd5; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-color: #ffdbe6; color: #401526; }
+button:active, button:checked { background-color: #c85a7c; color: #fff7fa; }
+entry { background-color: #fff1f4; color: #2c1f23; border-color: #e7cdd5; box-shadow: none; }
+treeview.view, iconview, .view { background-color: #ffffff; color: #2c1f23; }
+placessidebar, placessidebar list, .sidebar, .sidebar list { background-color: #fff1f4; color: #2c1f23; }
+placessidebar row:selected, placessidebar row:selected:focus, treeview.view:selected, iconview:selected, .view:selected { background-color: #c85a7c; color: #fff7fa; }
+scrollbar slider { background-color: #a88a93; border-color: transparent; }

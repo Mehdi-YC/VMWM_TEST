@@ -54,4 +54,4 @@ rm -rf "$STAGE"
 echo "CREATIVITY_INSTALL_OK"
 REMOTE
 
-info "installed: use 'vmwm-hypr-theme next|prev|current|list|<theme>' inside $VM"
+info "installed: use 'vmwm-hypr-theme pick|next|prev|current|list|<theme>' inside $VM"
