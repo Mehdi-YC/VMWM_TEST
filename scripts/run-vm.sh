@@ -16,7 +16,7 @@ mkdir -p "$RUN_DIR" "$LOG_DIR" "$TMPDIR"
 rm -f "$(vm_monitor "$VM")" "$(vm_pidfile "$VM")"
 
 # Display/GPU: by default use virtio-vga-gl (virgl) + egl-headless so guests
-# get a real EGL/GBM renderer (required by niri, smoother for Hyprland and
+# get a real EGL/GBM renderer (smoother for Hyprland and Wayfire, and
 # Noctalia). Set VMWM_GL=0 for plain 2D virtio-vga + VNC on 127.0.0.1:5901.
 if [[ "${VMWM_DISPLAY:-}" == "gtk" ]]; then
   # Visible QEMU window on the current desktop session (GTK + virgl).

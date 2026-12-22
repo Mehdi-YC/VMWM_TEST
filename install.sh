@@ -4,16 +4,15 @@
 # Supports Arch Linux (pacman) and Fedora (dnf). Everything is installed
 # user-level: configs in ~/.config, scripts in ~/.local/bin, themes and
 # wallpapers in ~/.local/share/vmwm, Wayland sessions in
-# ~/.local/share/wayland-sessions. No sudo is needed except for the packages
-# (and the optional --with-ly display manager step).
+# ~/.local/share/wayland-sessions. Sudo is only needed for packages,
+# --with-ly and the optional --extra-wms SomeWM install into /usr/local.
 #
 # Usage: ./install.sh [options]
 #   --no-packages     skip distro package installation
 #   --no-configs      skip configs / scripts / themes installation
 #   --minimal         skip optional stacks (Thunar stack + container tools)
-#   --extra-wms       also install the other compositors (Sway, Niri,
-#                     labwc, Wayfire) and minimal dwl (dwl + dwlb bar +
-#                     wmenu search, no Noctalia)
+#   --extra-wms       also install Wayfire + Noctalia, SomeWM and minimal dwl
+#                     (dwl + dwlb bar + wmenu search, no Noctalia)
 #   --theme NAME      initial creativity theme (hacker|bw|simple|old-era|
 #                     default, default: bw)
 #   --monitor NAME    force the Noctalia output connector (default: detected
@@ -60,7 +59,7 @@ info() { printf '%s==>%s %s\n' "$C_INFO" "$C_OFF" "$*"; }
 warn() { printf '%s[!]%s %s\n' "$C_WARN" "$C_OFF" "$*" >&2; }
 die()  { printf '%serror:%s %s\n' "$C_ERR" "$C_OFF" "$*" >&2; exit 1; }
 
-usage() { sed -n '2,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -132,26 +131,41 @@ fi
 # ---------------------------------------------------------------------------
 if [[ "$PM" == "pacman" ]]; then
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
-             htop fastfetch git curl grim slurp wl-clipboard)
+             htop fastfetch git curl grim slurp wl-clipboard unzip)
   FONT_PKGS=(ttf-jetbrains-mono-nerd ttf-dejavu noto-fonts)
-  APP_PKGS=(yazi helix)
+  APP_PKGS=(yazi helix rustup)
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
   TOOL_PKGS=(opencode podman podman-compose lazydocker ripgrep)
-  WM_PKGS=(sway niri labwc wayfire xorg-xwayland)
+  WM_PKGS=(wayfire xorg-xwayland)
   DWL_PKGS=(make pkgconf gcc git wmenu tllist wlroots0.20 wayland-protocols
             wayland libinput libxkbcommon pixman fcft)
+  SOMEWM_PKGS=(base-devel git meson ninja pkgconf luajit lua51-lgi cairo pango
+               gdk-pixbuf2 librsvg glib2 dbus wayland wayland-protocols
+               libinput libxkbcommon pixman libdrm seatd libdisplay-info
+               libliftoff hwdata mesa libglvnd lcms2 xorg-xwayland libxcb
+               xcb-util xcb-util-wm xcb-util-renderutil xcb-util-errors)
   LY_PKG=(ly)
 else
   CORE_PKGS=(hyprland xdg-desktop-portal-hyprland noctalia foot fish starship
-             htop fastfetch git curl grim slurp wl-clipboard)
+             htop fastfetch git curl grim slurp wl-clipboard unzip)
   FONT_PKGS=(jetbrains-mono-fonts-all dejavu-sans-fonts google-noto-sans-fonts)
-  APP_PKGS=(helix)
+  APP_PKGS=(helix rustup)
   THUNAR_PKGS=(thunar gvfs tumbler thunar-volman xdg-utils)
   TOOL_PKGS=(podman podman-compose ripgrep)
-  WM_PKGS=(sway niri labwc wayfire xorg-x11-server-Xwayland)
+  WM_PKGS=(wayfire xorg-x11-server-Xwayland)
   DWL_PKGS=(gcc make pkgconf-pkg-config git wmenu tllist-devel
             wlroots-devel wayland-devel wayland-protocols-devel libinput-devel
             libxkbcommon-devel pixman-devel fcft-devel)
+  SOMEWM_PKGS=(gcc make git meson ninja-build pkgconf-pkg-config luajit
+               luajit-devel lua-lgi cairo-devel pango-devel gdk-pixbuf2-devel
+               librsvg2-devel glib2-devel dbus-devel wayland-devel
+               wayland-protocols-devel libdrm-devel libinput-devel
+               libxkbcommon-devel mesa-libgbm-devel libglvnd-egl-devel
+               libglvnd-gles-devel pixman-devel systemd-devel libseat-devel
+               libdisplay-info-devel libliftoff-devel lcms2-devel hwdata
+               xorg-x11-server-Xwayland xorg-x11-server-Xwayland-devel
+               libxcb-devel xcb-util-devel xcb-util-wm-devel
+               xcb-util-renderutil-devel xcb-util-errors-devel)
   LY_PKG=(ly)
 fi
 
@@ -291,6 +305,48 @@ install_yazi() {
   rm -rf "$tmp"
 }
 
+install_bun() {
+  if command -v bun >/dev/null 2>&1 && [[ "$(bun --version 2>/dev/null)" == 1.5.* ]]; then return 0; fi
+  command -v unzip >/dev/null 2>&1 || { warn "bun: unzip is missing"; return 1; }
+  local arch tmp
+  case "$(uname -m)" in
+    x86_64|amd64) arch="x64" ;;
+    aarch64|arm64) arch="aarch64" ;;
+    *) warn "bun: unsupported architecture $(uname -m)"; return 1 ;;
+  esac
+  local url="https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-${arch}.zip"
+  if [[ "$DRY_RUN" -eq 1 ]]; then info "would download bun 1.5.0: $url -> $BIN/bun"; return 0; fi
+  tmp="$(mktemp -d)"
+  if curl -fsSL "$url" -o "$tmp/bun.zip" && unzip -q "$tmp/bun.zip" -d "$tmp"; then
+    local bin; bin="$(find "$tmp" -type f -name bun | head -1)"
+    if [[ -n "$bin" ]]; then
+      install -Dm755 "$bin" "$BIN/bun"
+      ln -sf bun "$BIN/bunx"
+      info "installed bun 1.5.0 -> $BIN/bun"
+    else
+      warn "bun: binary not found in archive"
+    fi
+  else
+    warn "bun: download failed ($url)"
+  fi
+  rm -rf "$tmp"
+}
+
+install_somewm() {
+  command -v somewm >/dev/null 2>&1 && return 0
+  local tag="${SOMEWM_TAG:-v2.1.0}" src
+  if [[ "$DRY_RUN" -eq 1 ]]; then info "would build SomeWM $tag from source (https://somewm.org/docs/getting-started/installation)"; return 0; fi
+  src="$(mktemp -d)"
+  if git clone --depth 1 --branch "$tag" https://github.com/trip-zip/somewm "$src/somewm" \
+     && (cd "$src/somewm" && make) \
+     && (cd "$src/somewm" && ${SUDO:-sudo} make install); then
+    info "installed SomeWM $tag -> /usr/local/bin/somewm"
+  else
+    warn "SomeWM build failed; see https://somewm.org/docs/getting-started/installation"
+  fi
+  rm -rf "$src"
+}
+
 install_ladybird() {
   command -v ladybird >/dev/null 2>&1 && return 0
   case "$(uname -m)" in
@@ -349,6 +405,7 @@ if [[ "$DO_PACKAGES" -eq 1 ]]; then
   if [[ "$EXTRA_WMS" -eq 1 ]]; then
     install_pkgs "${WM_PKGS[@]}"
     install_pkgs "${DWL_PKGS[@]}"
+    install_pkgs "${SOMEWM_PKGS[@]}"
   fi
   if [[ "$WITH_LY" -eq 1 ]]; then
     install_pkgs "${LY_PKG[@]}"
@@ -362,6 +419,10 @@ if [[ "$DO_PACKAGES" -eq 1 ]]; then
   install_starship || true
   install_yazi || true
   install_ladybird || true
+  install_bun || true
+  if [[ "$EXTRA_WMS" -eq 1 ]]; then
+    install_somewm || true
+  fi
 
   if [[ ${#MISSING_PKGS[@]} -gt 0 ]]; then
     warn "some packages were unavailable on ${OS_NAME}: ${MISSING_PKGS[*]}"
@@ -454,6 +515,11 @@ install_user_files() {
   backup_and_install "$REPO_DIR/configs/noctalia/palettes/vmwm.json" "$CFG/noctalia/palettes/vmwm.json"
   backup_and_install "$REPO_DIR/configs/foot/foot.ini"              "$CFG/foot/foot.ini"
   backup_and_install "$REPO_DIR/configs/starship.toml"              "$CFG/starship.toml"
+  backup_and_install "$REPO_DIR/configs/wayfire.ini"                 "$CFG/wayfire.ini"
+  backup_and_install "$REPO_DIR/configs/somewm/rc.lua"               "$CFG/somewm/rc.lua"
+  if [[ "$DRY_RUN" -eq 0 && -f "$CFG/wayfire.ini" ]]; then
+    sed -i "s|/usr/local/bin/vmwm-autostart|$BIN/vmwm-autostart|g" "$CFG/wayfire.ini"
+  fi
   backup_and_install "$REPO_DIR/configs/yazi/yazi.toml"             "$CFG/yazi/yazi.toml"
   backup_and_install "$REPO_DIR/configs/yazi/theme.toml"            "$CFG/yazi/theme.toml"
   backup_and_install "$REPO_DIR/configs/gtk-3.0/settings.ini"       "$CFG/gtk-3.0/settings.ini"
@@ -559,6 +625,18 @@ install_user_files() {
       sed -i 's/^DesktopNames=.*/DesktopNames=dwl;wlroots/' "$DATA/wayland-sessions/vmwm-dwl.desktop"
       sed -i 's/^Keywords=.*/Keywords=tiling;wayland;compositor;vmwm;dwl;minimal;/' "$DATA/wayland-sessions/vmwm-dwl.desktop"
     fi
+    write_wayland_session "$DATA/wayland-sessions/vmwm-wayfire.desktop" \
+      "Wayfire" "VMWM Wayfire session — Noctalia shell" \
+      "$BIN/vmwm-session wayfire"
+    write_wayland_session "$DATA/wayland-sessions/vmwm-somewm.desktop" \
+      "SomeWM" "VMWM SomeWM session — AwesomeWM-style Lua desktop" \
+      "$BIN/vmwm-session somewm"
+    if [[ "$DRY_RUN" -eq 0 ]]; then
+      sed -i 's/^DesktopNames=.*/DesktopNames=Wayfire;wlroots/' "$DATA/wayland-sessions/vmwm-wayfire.desktop"
+      sed -i 's/^Keywords=.*/Keywords=tiling;wayland;compositor;vmwm;wayfire;/' "$DATA/wayland-sessions/vmwm-wayfire.desktop"
+      sed -i 's/^DesktopNames=.*/DesktopNames=somewm/' "$DATA/wayland-sessions/vmwm-somewm.desktop"
+      sed -i 's/^Keywords=.*/Keywords=tiling;wayland;compositor;vmwm;somewm;/' "$DATA/wayland-sessions/vmwm-somewm.desktop"
+    fi
   fi
   info "Wayland sessions written to $DATA/wayland-sessions"
 }
@@ -624,7 +702,7 @@ fi
 echo
 info "Done."
 cat <<EOF
-  Configs     : $CFG/{hypr,noctalia,foot,yazi,gtk-3.0,fish,starship.toml}
+  Configs     : $CFG/{hypr,noctalia,foot,yazi,gtk-3.0,fish,somewm,starship.toml,wayfire.ini}
   Scripts     : $BIN/{vmwm-session,vmwm-autostart,vmwm-hypr-theme,vmwm-radius,vmwm-dwl-start}
   Themes      : $SHARE/creativity/themes  (active: $THEME)
   Sessions    : $DATA/wayland-sessions/vmwm-hyprland*.desktop

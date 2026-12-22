@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Niri
-Comment=VMWM lab Niri session (Noctalia shell)
-Exec=/usr/local/bin/vmwm-session niri
-Type=Application
-DesktopNames=niri

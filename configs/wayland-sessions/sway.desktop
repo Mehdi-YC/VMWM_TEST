@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Sway
-Comment=VMWM lab Sway session (Noctalia shell)
-Exec=/usr/local/bin/vmwm-session sway
-Type=Application
-DesktopNames=sway;wlroots

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=SomeWM
+Comment=VMWM lab SomeWM session (AwesomeWM-style Lua desktop)
+Exec=/usr/local/bin/vmwm-session somewm
+Type=Application
+DesktopNames=somewm

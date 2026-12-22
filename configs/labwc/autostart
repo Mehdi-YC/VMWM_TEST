@@ -1,3 +1,0 @@
-#!/bin/sh
-# VMWM lab - start shared demo apps once labwc is ready
-/usr/local/bin/vmwm-autostart labwc &

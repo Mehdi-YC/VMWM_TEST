@@ -46,13 +46,11 @@ sudo mkdir -p /etc/vmwm
 [[ -f /etc/vmwm/background ]] || echo lab | sudo tee /etc/vmwm/background >/dev/null
 
 # Per-WM user configs
-mkdir -p "$HOME/.config"/{hypr,sway,niri,labwc,foot,fish,noctalia,yazi}
+mkdir -p "$HOME/.config"/{hypr,somewm,foot,fish,noctalia,yazi}
+rm -rf "$HOME/.config/sway" "$HOME/.config/niri" "$HOME/.config/labwc"
 rm -f "$HOME/.config/hypr/hyprland.conf" "$HOME/.config/hypr/hyprland.lua"
 cp -a "$STAGE/hypr/."   "$HOME/.config/hypr/"
-cp -a "$STAGE/sway/."   "$HOME/.config/sway/"
-cp -a "$STAGE/niri/."   "$HOME/.config/niri/"
-cp -a "$STAGE/labwc/."  "$HOME/.config/labwc/"
-install -m755 "$STAGE/labwc/autostart"  "$HOME/.config/labwc/autostart"
+install -m644 "$STAGE/somewm/rc.lua"    "$HOME/.config/somewm/rc.lua"
 install -m644 "$STAGE/wayfire.ini"      "$HOME/.config/wayfire.ini"
 install -m644 "$STAGE/foot/foot.ini"    "$HOME/.config/foot/foot.ini"
 install -m644 "$STAGE/fish/config.fish" "$HOME/.config/fish/config.fish"
@@ -89,7 +87,11 @@ if [[ -d "$STAGE/wayland-sessions" ]]; then
 fi
 sudo rm -f /usr/share/wayland-sessions/hyprland.desktop \
            /usr/share/wayland-sessions/hyprland-uwsm.desktop \
-           /usr/share/wayland-sessions/river.desktop
+           /usr/share/wayland-sessions/river.desktop \
+           /usr/share/wayland-sessions/sway.desktop \
+           /usr/share/wayland-sessions/niri.desktop \
+           /usr/share/wayland-sessions/labwc.desktop \
+           /usr/local/share/wayland-sessions/somewm.desktop
 rm -rf "$HOME/.config/river"
 
 # fish as the login/interactive shell (tty1 autostart hook lives in config.fish)
@@ -145,4 +147,4 @@ REMOTE
 grep -q PROVISION_OK "$LOG" || { tail -20 "$LOG" >&2; die "provisioning failed (see $LOG)"; }
 info "configs installed in $VM"
 info "validating configs"
-"${SSH_CMD[@]}" 'if niri validate -c "$HOME/.config/niri/config.kdl" >/dev/null 2>&1; then echo "niri config: OK"; else echo "niri config: INVALID"; fi; if sway --validate -c "$HOME/.config/sway/config" 2>&1 | grep -qiE "error parsing|unknown command|invalid|syntax error"; then echo "sway config: INVALID"; else echo "sway config: OK"; fi'
+"${SSH_CMD[@]}" 'if somewm --check "$HOME/.config/somewm/rc.lua" >/dev/null 2>&1; then echo "somewm config: OK"; else echo "somewm config: INVALID"; fi' 

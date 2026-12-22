@@ -41,7 +41,7 @@ wallpapers.
 - **yazi**: square/flat theme (no icons/rounded pills) in the theme palette.
 - **keyboard**: French AZERTY (`fr`/`azerty`) in every theme and compositor,
   with workspace binds on both digits and `& é " '`. Tapping `Super` alone opens
-  the Noctalia launcher on Hyprland (also Sway/labwc where release binds exist).
+  the Noctalia launcher on Hyprland (Wayfire and dwl have no Super release bind; SomeWM uses its own desktop).
 
 No applications are auto-started: open foot, yazi or htop yourself with the
 usual shortcuts and they use the selected theme colours. `Super+Shift+E`
@@ -59,8 +59,9 @@ switches and sessions (default 8 px).
 Each theme is registered as a **Wayland session** for the Ly display manager
 (`Hyprland · hacker (creativity)`, `Hyprland · bw (creativity)`, …); these theme
 sessions are the only Hyprland choices at login (the plain non-theme entry is
-removed), alongside Sway, Niri, labwc, Wayfire and the minimal **dwl** session
-(no Noctalia: dwlb bar + wmenu search, lowest RAM).
+removed), alongside Wayfire (Noctalia), **SomeWM** (AwesomeWM-style Lua
+desktop) and the minimal **dwl** session (no Noctalia: dwlb bar + wmenu search,
+lowest RAM).
 
 ## Files
 
