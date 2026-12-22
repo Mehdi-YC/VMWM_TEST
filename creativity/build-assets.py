@@ -245,8 +245,8 @@ def noctalia_settings(c: dict) -> str:
     def arr(key, default):
         return ", ".join(f'"{x}"' for x in b.get(key, default))
     start_w = arr("start", ["launcher", "workspaces"])
-    center_w = arr("center", ["clock"])
-    end_w = arr("end", ["color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session"])
+    center_w = arr("center", CENTER_MID)
+    end_w = arr("end", END_MID)
     capsule_border_line = f'capsule_border = "{b["capsule_border"]}"\n' if b.get("capsule_border") else ""
     dock_block = ""
     dock = ui.get("dock")
@@ -404,6 +404,9 @@ button_borders = true
 card_borders = true
 popup_borders = true
 popup_shadows = true
+
+[shell.animation]
+enabled = false
 
 [shell.launcher]
 layout = "{ui.get("launcher_layout", "full")}"
@@ -756,8 +759,11 @@ N_LUNA, B_LUNA = ansi(
 N_AQUA, B_AQUA = ansi(
     ["#1d1d1f", "#ff3b30", "#28cd41", "#ffcc00", "#007aff", "#af52de", "#32ade6", "#f5f5f7"],
     ["#6e6e73", "#ff6961", "#5ee274", "#ffe066", "#4da3ff", "#c88cf0", "#70c9f5", "#ffffff"])
-UTIL_WIDGETS = ["color_picker", "screenshot", "annotate",
-                "themeswitch", "shortcuts", "network", "session"]
+END_MID = ["color_picker", "screenshot", "annotate", "shortcuts", "themeswitch",
+           "control-center", "session"]
+END_SIDE = ["color_picker", "screenshot", "annotate", "shortcuts", "themeswitch",
+            "control-center", "network", "clock", "session"]
+CENTER_MID = ["network", "clock"]
 
 
 def starship_for(user, host, directory, branch, ok, err, glyph="❯"):
@@ -1004,8 +1010,8 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  opacity=0.78, border="#ffffff", border_width=1.0, shadow=True, capsule=True,
                  capsule_fill="surface_container", capsule_opacity=0.72, capsule_padding=7.0,
                  capsule_thickness=0.84, compositor_blur=True, contact_shadow=True,
-                 start=["launcher", "workspaces"], center=["clock"],
-                 end=UTIL_WIDGETS + ["control-center"]),
+                 start=["launcher", "workspaces"], center=CENTER_MID,
+                 end=END_MID),
         foot=dict(alpha=0.92, term_bg="#fff7f8", term_fg="#2c1f23", term_cursor="#c85a7c",
                   term_cursor_text="#fff7f8", term_sel_bg="#ffd6e4", term_sel_fg="#401526",
                   ansi_normal=N_SAKURA, ansi_bright=B_SAKURA),
@@ -1039,8 +1045,8 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  opacity=0.94, border="#1e1c18", border_width=1.5, shadow=True, capsule=True,
                  capsule_fill="surface_container", capsule_opacity=0.94, capsule_padding=6.0,
                  capsule_thickness=0.80, compositor_blur=False, contact_shadow=True,
-                 start=["launcher", "workspaces"], center=["clock"],
-                 end=UTIL_WIDGETS + ["control-center"]),
+                 start=["launcher", "workspaces"], center=CENTER_MID,
+                 end=END_MID),
         foot=dict(alpha=0.96, term_bg="#f4efe6", term_fg="#1e1c18", term_cursor="#1f4fd1",
                   term_cursor_text="#f4efe6", term_sel_bg="#d7e0ff", term_sel_fg="#0a1a55",
                   ansi_normal=N_ATELIER, ansi_bright=B_ATELIER),
@@ -1075,8 +1081,8 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  capsule_fill="surface_container", capsule_opacity=0.78, capsule_padding=9.0,
                  capsule_thickness=0.80, capsule_border_width=0.0,
                  compositor_blur=False, contact_shadow=False,
-                 start=["launcher", "workspaces"], center=["clock"],
-                 end=UTIL_WIDGETS + ["control-center"]),
+                 start=["launcher", "workspaces"], center=CENTER_MID,
+                 end=END_MID),
         foot=dict(alpha=0.88, term_bg="#071a22", term_fg="#e0f7fa", term_cursor="#5ce1e6",
                   term_cursor_text="#071a22", term_sel_bg="#0f5b66", term_sel_fg="#d2fbff",
                   ansi_normal=N_ISLAND, ansi_bright=B_ISLAND),
@@ -1109,8 +1115,8 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  margin_ends=0, margin_edge=0, radius=0,
                  opacity=0.0, border="#dcd4c6", border_width=0.0, shadow=False, capsule=False,
                  compositor_blur=False, contact_shadow=False,
-                 start=["launcher", "workspaces"], center=["clock"],
-                 end=UTIL_WIDGETS + ["control-center"]),
+                 start=["launcher", "workspaces"], center=CENTER_MID,
+                 end=END_MID),
         foot=dict(alpha=0.95, term_bg="#f7f3ec", term_fg="#2b2823", term_cursor="#6f7f6a",
                   term_cursor_text="#f7f3ec", term_sel_bg="#e3dccf", term_sel_fg="#2b2823",
                   ansi_normal=N_FOLIO, ansi_bright=B_FOLIO),
@@ -1143,8 +1149,8 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  margin_ends=0, margin_edge=0, radius=0,
                  opacity=0.96, border="#77216f", border_width=0.0, shadow=False, capsule=False,
                  compositor_blur=False, contact_shadow=False,
-                 start=["launcher", "workspaces"], center=["clock"],
-                 end=UTIL_WIDGETS + ["control-center"]),
+                 start=["launcher", "workspaces"], center=CENTER_MID,
+                 end=END_MID),
         foot=dict(alpha=0.90, term_bg="#1e1b22", term_fg="#f6eff4", term_cursor="#e95420",
                   term_cursor_text="#211a26", term_sel_bg="#5a3a14", term_sel_fg="#ffe2c2",
                   ansi_normal=N_AUBERGINE, ansi_bright=B_AUBERGINE),
@@ -1178,7 +1184,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  opacity=0.80, border="#0a2a8a", border_width=1.0, shadow=True, capsule=False,
                  compositor_blur=True, contact_shadow=False,
                  start=["launcher", "workspaces"], center=[],
-                 end=UTIL_WIDGETS + ["control-center", "clock"]),
+                 end=END_SIDE),
         foot=dict(alpha=0.94, term_bg="#0d2460", term_fg="#f4f7ff", term_cursor="#3c9a3c",
                   term_cursor_text="#0d2460", term_sel_bg="#245edb", term_sel_fg="#ffffff",
                   ansi_normal=N_LUNA, ansi_bright=B_LUNA),
@@ -1212,7 +1218,7 @@ error_symbol = "[╰─❯](bold #ff6e8a)"
                  opacity=0.50, border="#ffffff", border_width=0.0, shadow=False, capsule=False,
                  compositor_blur=True, contact_shadow=False,
                  start=["launcher", "workspaces"], center=[],
-                 end=UTIL_WIDGETS + ["control-center", "clock"]),
+                 end=END_SIDE),
         foot=dict(alpha=0.96, term_bg="#f5f5f7", term_fg="#1d1d1f", term_cursor="#007aff",
                   term_cursor_text="#f5f5f7", term_sel_bg="#d6e8ff", term_sel_fg="#003a80",
                   ansi_normal=N_AQUA, ansi_bright=B_AQUA),
@@ -1570,13 +1576,13 @@ shadow = false
                        shadow=True, borders=True, border_color="primary", border_width=1.0),
             control_center=dict(width=540, show_shortcut_labels=False, hidden_tabs=["weather"]),
             clocks={
-                "hero_time": dict(cx=1700.0, cy=980.0, box_width=380.0, box_height=130.0,
-                                  format="%H:%M", color="#d3a6ff", background=False, shadow=True),
-                "hero_date": dict(cx=1700.0, cy=1080.0, box_width=380.0, box_height=48.0,
-                                  format="%A, %d %B", color="#8be9c7", background=False, shadow=True),
+                "hero_time": dict(cx=1700.0, cy=150.0, box_width=380.0, box_height=110.0,
+                                  format="%H:%M", color="#5ce1e6", background=False, shadow=True),
+                "hero_date": dict(cx=1700.0, cy=225.0, box_width=380.0, box_height=44.0,
+                                  format="%A, %d %B", color="#a5f3fc", background=False, shadow=True),
             }),
         lock=dict(
-            transition='[ "fade" ]', duration=0, tint_color="#080512",
+            transition='[ "fade" ]', duration=0, tint_color="#041116",
             tint_intensity=0.55, blur_intensity=0.45,
             widgets='''[lockscreen_widgets.widget.lock_clock]
 type = "clock"
@@ -1609,7 +1615,7 @@ rotation = 0.0
 
 [lockscreen_widgets.widget.lock_label.settings]
 title = "ISLANDS"
-description = "iOS-style widget islands · transparent bar · real island bg · press any key"
+description = "iOS-style widget islands · ocean blue · press any key"
 color = "#c8b8e8"
 background = false
 shadow = true
@@ -1674,7 +1680,7 @@ shadow = false
                        shadow=True, borders=True, border_color="primary", border_width=1.0),
             control_center=dict(width=520, show_shortcut_labels=True, hidden_tabs=["weather"]),
             extra_bars={
-                "side": dict(position="left", thickness=64, padding=8, spacing=10,
+                "side": dict(position="left", thickness=80, padding=8, spacing=12,
                              margin_ends=0, margin_edge=0, radius=0,
                              opacity=0.96, border="#77216f", border_width=0.0, shadow=False,
                              reserve_space=True, start=[],
@@ -1684,9 +1690,9 @@ shadow = false
             extra_widgets={
                 "app_foot": dict(custom_image="/usr/share/icons/hicolor/48x48/apps/foot.png",
                                  actions={"left": "exec foot"}),
-                "app_yazi": dict(custom_image="/usr/share/icons/hicolor/48x48/apps/yazi.png",
+                "app_yazi": dict(custom_image="/usr/share/icons/hicolor/256x256/apps/yazi.png",
                                  actions={"left": "exec sh -c 'foot --app-id=vmwm-yazi -e yazi ~/lab-demo'"}),
-                "app_thunar": dict(custom_image="/usr/share/icons/hicolor/48x48/apps/org.xfce.thunar.png",
+                "app_thunar": dict(custom_image="/usr/share/icons/hicolor/128x128/apps/org.xfce.thunar.png",
                                    actions={"left": "exec thunar"}),
                 "app_ladybird": dict(custom_image="/usr/share/icons/AdwaitaLegacy/48x48/legacy/applications-internet.png",
                                      actions={"left": "exec ladybird"}),
@@ -1849,7 +1855,7 @@ THEME_META = {
     "old-era": (40, "amber + magenta · gradient borders"),
     "sakura": (60, "soft light bloom · left side rail · no motion"),
     "atelier": (80, "abstract colour study · floating pill bar · no motion"),
-    "islands": (90, "floating islands · transparent bars · glass control center"),
+    "islands": (90, "iOS-style widget islands · ocean palette · top-right clock"),
     "folio": (100, "minimal editorial · no dock · pastel dune · no motion"),
     "aubergine": (110, "ubuntu-style top panel + side dock · aubergine/orange · no motion"),
     "luna": (130, "windows xp style · blue taskbar · green hill · no motion"),

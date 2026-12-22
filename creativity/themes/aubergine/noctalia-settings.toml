@@ -9,6 +9,9 @@ card_borders = true
 popup_borders = true
 popup_shadows = true
 
+[shell.animation]
+enabled = false
+
 [shell.launcher]
 layout = "full"
 search_position = "top"
@@ -160,13 +163,13 @@ left = "exec foot"
 
 [widget.app_yazi]
 type = "custom_button"
-custom_image = "/usr/share/icons/hicolor/48x48/apps/yazi.png"
+custom_image = "/usr/share/icons/hicolor/256x256/apps/yazi.png"
 [widget.app_yazi.actions]
 left = "exec sh -c 'foot --app-id=vmwm-yazi -e yazi ~/lab-demo'"
 
 [widget.app_thunar]
 type = "custom_button"
-custom_image = "/usr/share/icons/hicolor/48x48/apps/org.xfce.thunar.png"
+custom_image = "/usr/share/icons/hicolor/128x128/apps/org.xfce.thunar.png"
 [widget.app_thunar.actions]
 left = "exec thunar"
 
@@ -212,17 +215,17 @@ contact_shadow = false
 hover_highlight = true
 reserve_space = true
 start = [ "launcher", "workspaces" ]
-center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session", "control-center" ]
+center = [ "network", "clock" ]
+end = [ "color_picker", "screenshot", "annotate", "shortcuts", "themeswitch", "control-center", "session" ]
 [bar]
 order = [ "default", "side" ]
 
 [bar.side]
 enabled = true
 position = "left"
-thickness = 64
+thickness = 80
 padding = 8
-widget_spacing = 10
+widget_spacing = 12
 margin_ends = 0
 margin_edge = 0
 margin_opposite_edge = 0

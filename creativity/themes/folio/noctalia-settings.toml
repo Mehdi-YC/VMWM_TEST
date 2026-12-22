@@ -9,6 +9,9 @@ card_borders = true
 popup_borders = true
 popup_shadows = true
 
+[shell.animation]
+enabled = false
+
 [shell.launcher]
 layout = "simple"
 search_position = "top"
@@ -178,8 +181,8 @@ contact_shadow = false
 hover_highlight = true
 reserve_space = true
 start = [ "launcher", "workspaces" ]
-center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session", "control-center" ]
+center = [ "network", "clock" ]
+end = [ "color_picker", "screenshot", "annotate", "shortcuts", "themeswitch", "control-center", "session" ]
 [desktop_widgets]
 enabled = true
 

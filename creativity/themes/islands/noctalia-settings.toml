@@ -9,6 +9,9 @@ card_borders = true
 popup_borders = true
 popup_shadows = true
 
+[shell.animation]
+enabled = false
+
 [shell.launcher]
 layout = "full"
 search_position = "top"
@@ -49,7 +52,7 @@ transition_on_startup = false
 enabled = true
 transition = [ "fade" ]
 transition_duration = 0
-tint_color = "#080512"
+tint_color = "#041116"
 tint_intensity = 0.55
 blur_intensity = 0.45
 blurred_desktop = false
@@ -89,7 +92,7 @@ rotation = 0.0
 
 [lockscreen_widgets.widget.lock_label.settings]
 title = "ISLANDS"
-description = "iOS-style widget islands · transparent bar · real island bg · press any key"
+description = "iOS-style widget islands · ocean blue · press any key"
 color = "#c8b8e8"
 background = false
 shadow = true
@@ -182,8 +185,8 @@ contact_shadow = false
 hover_highlight = true
 reserve_space = true
 start = [ "launcher", "workspaces" ]
-center = [ "clock" ]
-end = [ "color_picker", "screenshot", "annotate", "themeswitch", "shortcuts", "network", "session", "control-center" ]
+center = [ "network", "clock" ]
+end = [ "color_picker", "screenshot", "annotate", "shortcuts", "themeswitch", "control-center", "session" ]
 [desktop_widgets]
 enabled = true
 
@@ -191,16 +194,16 @@ enabled = true
 type = "clock"
 output = "Virtual-1"
 cx = 1700.0
-cy = 980.0
+cy = 150.0
 box_width = 380.0
-box_height = 130.0
+box_height = 110.0
 rotation = 0.0
 enabled = true
 
 [desktop_widgets.widget.hero_time.settings]
 format = "%H:%M"
 clock_style = "digital"
-color = "#d3a6ff"
+color = "#5ce1e6"
 background = false
 shadow = true
 show_seconds = false
@@ -209,16 +212,16 @@ show_seconds = false
 type = "clock"
 output = "Virtual-1"
 cx = 1700.0
-cy = 1080.0
+cy = 225.0
 box_width = 380.0
-box_height = 48.0
+box_height = 44.0
 rotation = 0.0
 enabled = true
 
 [desktop_widgets.widget.hero_date.settings]
 format = "%A, %d %B"
 clock_style = "digital"
-color = "#8be9c7"
+color = "#a5f3fc"
 background = false
 shadow = true
 show_seconds = false
